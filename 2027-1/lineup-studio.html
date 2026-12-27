@@ -674,7 +674,6 @@ const TEACHER_POOL = [
   { n: '유은희', t: '담임 · 새로 맡음' },
   { n: '박진호', t: '담임 · 새로 맡음' },
   { n: '송가원', t: '담임 · 새로 맡음' },
-  { n: '고은솔', t: '담임 · 2026 1반 교사2' },
 ];
 // 반 배정과 무관한 특별 사역 — 허브·보드 상단에 안내용으로만 표시
 const SPECIAL_ROLES = [];
@@ -957,7 +956,7 @@ const STAGE_REQUIRES = { '7': ['5', '6'] };
 // 이 단계의 확정·확정 취소는 지정한 사람만 (서버에서도 막음)
 const STAGE_OWNERS = { '1': ['석준원'] };
 // 2027 교사 명단 최종 (명단 확인 버튼). 시트 '2027 교사 명단' 순서·번호 그대로, 활동/안식과 New(2027 신규)·복귀만 표시한다.
-const TEACHER_ROSTER_2027 = [{ n: '조계웅' }, { n: '안종범' }, { n: '석준원' }, { n: '오덕현' }, { n: '이유성' }, { n: '박대철' }, { n: '송진우' }, { n: '박승복' }, { n: '오은규' }, { n: '이승헌' }, { n: '최희승' }, { n: '전성희' }, { n: '이윤정' }, { n: '김광현' }, { n: '양지현' }, { n: '정유빈' }, { n: '변희원' }, { n: '고은솔' }, { n: '김성혁', tag: 'New' }, { n: '김세혁', tag: 'New' }, { n: '두나래', tag: 'New' }, { n: '이화영', tag: 'New' }, { n: '김다은', tag: 'New' }, { n: '김현진', tag: '복귀' }, { n: '유은희', tag: 'New' }, { n: '박진호', tag: '복귀' }, { n: '송가원', tag: 'New' }, { n: '박정향', rest: true }, { n: '박해니', rest: true }, { n: '김희원', rest: true }, { n: '이규리', rest: true }, { n: '김주영', rest: true }];
+const TEACHER_ROSTER_2027 = [{ n: '조계웅' }, { n: '안종범' }, { n: '석준원' }, { n: '오덕현' }, { n: '이유성' }, { n: '박대철' }, { n: '송진우' }, { n: '박승복' }, { n: '오은규' }, { n: '이승헌' }, { n: '최희승' }, { n: '전성희' }, { n: '이윤정' }, { n: '김광현' }, { n: '양지현' }, { n: '정유빈' }, { n: '변희원' }, { n: '김성혁', tag: 'New' }, { n: '김세혁', tag: 'New' }, { n: '두나래', tag: 'New' }, { n: '이화영', tag: 'New' }, { n: '김다은', tag: 'New' }, { n: '김현진', tag: '복귀' }, { n: '유은희', tag: 'New' }, { n: '박진호', tag: '복귀' }, { n: '송가원', tag: 'New' }, { n: '고은솔', rest: true }, { n: '박정향', rest: true }, { n: '박해니', rest: true }, { n: '김희원', rest: true }, { n: '이규리', rest: true }, { n: '김주영', rest: true }];
 const canSetStage = k => !STAGE_OWNERS[k] || STAGE_OWNERS[k].includes(localStorage.getItem('mock_teacher') || '');
 const STAGE_LABEL = { '1': '1', '2': '2', '6': '3', '3·4': '4', '5': '5', '7': '6' };
 async function loadStageStatus() {
