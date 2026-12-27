@@ -1126,7 +1126,7 @@ function cleanData(d) {
   if (!Array.isArray(x.pool)) x.pool = [];
   return x;
 }
-const sameData = (a, b) => JSON.stringify(sortKeys(cleanData(a))) === JSON.stringify(sortKeys(cleanData(b)));
+const sameData = (a, b) => { const f = d => JSON.stringify(sortKeys({ ...cleanData(d), notes: undefined })); return f(a) === f(b); };   // 보드 위 기록(notes)은 편성 비교에서 뺀다
 function flatData(d) {
   const m = new Map(), x = cleanData(d), put = (t, n, v) => m.set(t + '|' + n, { t, n, v });
   x.classes.forEach(c => { put('c', c.nm, '있음'); c.students.forEach(s => put('s', s, c.nm)); c.teachers.forEach(s => put('t', s, c.nm)); });
@@ -1139,11 +1139,23 @@ function diffData(a, b) {
   new Set([...A.keys(), ...B.keys()]).forEach(k => { const x = A.get(k), y = B.get(k); if ((x && x.v) !== (y && y.v)) out.push({ t: (x || y).t, n: (x || y).n, from: x ? x.v : null, to: y ? y.v : null }); });
   return out;
 }
+/* 보드 위 기록 — 저장 한 번이 한 줄. notes: [{ at, by, why 이유, c: [[이름, 전, 후]] }]. 분리·유지 제약은 적지 않는다 */
+let NOTE_WHY = '';
+const moved = d => BASE ? diffData(BASE, d).filter(x => x.t === 's' || x.t === 't').map(x => [x.n + (x.t === 't' ? ' 선생님' : ''), x.from, x.to]) : [];
+function addNote(d, prev) {
+  const c = moved(d);
+  d.notes = (prev.notes || []).concat(c.length ? [{ at: new Date().toISOString(), by: MY, why: NOTE_WHY, c }] : []).slice(-30);
+}
+function noteLine(x) {
+  const day = new Date(x.at).toLocaleDateString('en-US', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' });
+  const one = ([n, a, b]) => a && b ? `${n} ${a} → ${b}` : b ? `${n} ${b}에 넣음` : EARLY_UP.includes(n) ? `${n} ${a} → 대학부 조기등반` : `${n} ${a}에서 뺌`;
+  return `${day} ${x.by === LOG_OWNER ? '관리자' : '국장단'} ${x.by} · ${x.why ? x.why + ' · ' : ''}${x.c.slice(0, 6).map(one).join(', ')}${x.c.length > 6 ? ` 외 ${x.c.length - 6}명` : ''}`;
+}
 function adoptDraft(row) {
   DRAFT = row;
   DRAFT.data = cleanData(row.data);
   BASE = cleanData(row.data);
-  STALE = null; UNDO = []; SELECTED = null;
+  STALE = null; UNDO = []; SELECTED = null; NOTE_WHY = '';
   clearDirty();
   render();
 }
@@ -1156,7 +1168,7 @@ async function watchDraft() {
     if (!head || Date.parse(head.updated_at) === Date.parse(STALE ? STALE.updated_at : seen)) return;
     const row = await LDB.getDraft(id);
     if (!row || SAVING || DRAFT.id !== id || DRAFT.updated_at !== seen) return;
-    if (sameData(row.data, BASE)) { DRAFT.updated_at = row.updated_at; DRAFT.status = row.status; return; }
+    if (sameData(row.data, BASE)) { DRAFT.updated_at = row.updated_at; DRAFT.status = row.status; DRAFT.data.notes = BASE.notes = row.data.notes; return; }
     if (DIRTY) { STALE = row; renderGuide(); return; }
     if (SELECTED || document.querySelector('.dragging')) return;
     adoptDraft(row);
@@ -1483,19 +1495,26 @@ async function saveDraft(saveAs) {
     id = 'D' + Date.now();
   }
   const sent = JSON.stringify(DRAFT.data), row = { id, name, data: JSON.parse(sent) };
+  if (moved(row.data).length) {
+    const why = prompt('왜 옮겼는지 한 줄로 적어 주세요. 편성 보드 위에 표시됩니다.\n예: 두 학생 분리 (같은 반이었음)', NOTE_WHY);
+    if (why === null) return false;
+    NOTE_WHY = why.trim().slice(0, 80);
+  }
+  addNote(row.data, row.data);
   SAVING = true;
   try {
     let r = await LDB.saveDraft(row, fresh ? null : DRAFT.updated_at);
     if (!r) {
       const cur = await LDB.getDraft(id);
-      if (cur && sameData(cur.data, row.data)) r = cur;                                             // 같은 내용이 이미 저장됨
-      else if (cur && sameData(cur.data, BASE)) r = await LDB.saveDraft(row, cur.updated_at);        // 편성은 그대로이고 발행 표시만 바뀜
+      if (cur && sameData(cur.data, row.data)) { r = cur; row.data = cur.data; }                                             // 같은 내용이 이미 저장됨
+      else if (cur && sameData(cur.data, BASE)) { addNote(row.data, cur.data); r = await LDB.saveDraft(row, cur.updated_at); }        // 편성은 그대로이고 발행 표시만 바뀜
       if (!r) { openConflict(cur || null); return false; }
     }
     DRAFT.id = id; DRAFT.name = name; DRAFT.updated_at = r.updated_at;
     if (fresh) DRAFT.status = 'draft';
     BASE = cleanData(row.data); STALE = null;
     if (JSON.stringify(DRAFT.data) === sent) clearDirty();
+    DRAFT.data.notes = row.data.notes; NOTE_WHY = ''; render();
   } catch (e) { if (!showApart(e)) showToast('저장 실패 — ' + ldbErrorText(e)); return false; }
   finally { SAVING = false; }
   await loadDraftList(id);
@@ -1560,7 +1579,7 @@ function swapStudents(a, b) {
 }
 function undoMove() {
   if (!UNDO.length) { showToast('되돌릴 작업이 없습니다'); return; }
-  DRAFT.data = JSON.parse(UNDO.pop());
+  DRAFT.data = { ...JSON.parse(UNDO.pop()), notes: data().notes };
   markDirty();
   render();
   showToast('실행취소');
@@ -1730,7 +1749,9 @@ function render() {
   const infoParts = [];
   if (splits.length) infoParts.push('유지 그룹이 나뉘어 있음: ' + splits.map(g => g.join('+')).join(' · '));
   if (missing.length) infoParts.push('편성 누락: ' + missing.join(', '));
-  if (EARLY_UP.length) infoParts.push('대학부 조기등반: ' + EARLY_UP.join(', '));
+  const notes = data().notes || [], early = EARLY_UP.filter(n => !notes.some(x => x.c.some(c => c[0] === n)));
+  if (early.length) infoParts.push('대학부 조기등반: ' + early.join(', '));
+  notes.slice(-8).forEach(x => infoParts.push(noteLine(x)));
   if (infoParts.length) { ib.classList.add('show'); ib.innerHTML = infoParts.map(esc).join('<br>'); }
   else ib.classList.remove('show');
   document.getElementById('undo-btn').disabled = !UNDO.length;
@@ -1953,7 +1974,7 @@ function runAuto() {
   } else {
     autoPartition(all, k12, true).forEach((b, i) => classes.push({ nm: (i + 1) + '반', students: sortRoster(b), teachers: [] }));
   }
-  DRAFT.data = { classes, pool: [], constraints: data().constraints };
+  DRAFT.data = { ...data(), classes, pool: [] };
   markDirty();
   closeModal('auto-ovl');
   render();
