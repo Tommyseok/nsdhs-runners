@@ -1,0 +1,12 @@
+{
+  "_doc": "내수동 고등부 공지사항. 새 공지 추가: items 배열 맨 위에 객체 추가 (최신순). 오래된 공지는 active:false 또는 삭제.",
+  "_format": {
+    "id": "고유 ID (N001, N002 등)",
+    "date": "YYYY-MM-DD (등록일)",
+    "author": "작성자",
+    "title": "공지 제목",
+    "body": "공지 내용 (여러 줄은 \\n 사용)",
+    "active": "true/false"
+  },
+  "items": []
+}

@@ -1,0 +1,18 @@
+{
+  "_doc": "내수동 고등부 일정. 새 일정 추가: items 배열에 객체 추가. 지난 일정은 active:false 로 두거나 삭제.",
+  "_format": {
+    "date": "YYYY-MM-DD",
+    "title": "일정 제목",
+    "note": "설명 (선택)",
+    "location": "장소 (선택)",
+    "active": "true/false (false 면 화면에 안 나옴)"
+  },
+  "items": [
+    {"date": "2026-06-07", "title": "주일예배 · 수련회 준비모임", "active": true},
+    {"date": "2026-06-14", "title": "수련회 세부 프로그램 논의", "active": true},
+    {"date": "2026-06-21", "title": "수련회 홍보 및 신청 시작", "active": true},
+    {"date": "2026-07-31", "title": "여름수련회 1일차 (금)", "active": true},
+    {"date": "2026-08-01", "title": "여름수련회 2일차 (토)", "active": true},
+    {"date": "2026-08-02", "title": "여름수련회 3일차 (일)", "active": true}
+  ]
+}

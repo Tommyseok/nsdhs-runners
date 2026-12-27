@@ -1,0 +1,17 @@
+{
+  "_doc": "다함께 기도제목 + 선생님 개인 기도제목 + 대가족 공유. items 배열에 추가/수정.",
+  "_format": {
+    "id": "고유 ID (P001 ... 또는 P1234567890)",
+    "date": "YYYY-MM-DD",
+    "type": "'student' (학생 기도) | 'teacher' (선생님 본인 기도)",
+    "student": "학생 이름 또는 '선생님 이름 선생님'",
+    "cell": "셀 1 / Sp 3 등 (선생님의 담당 셀)",
+    "family": "1~6 (대가족 번호, 자동 계산)",
+    "teacher": "작성자 선생님 이름",
+    "text": "기도 내용",
+    "share": "true/false (다함께 기도해주세요)",
+    "urgent": "true/false (긴급)",
+    "active": "true/false"
+  },
+  "items": []
+}

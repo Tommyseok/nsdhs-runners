@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="ko" class="rg-on" data-theme="run" data-page="prayer">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 학생상황·기도</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<style>
+  /* 학생상황·기도 전용 */
+  .p-head { padding: 8px 0 14px; }
+  .p-head h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1.3; }
+  .p-sub { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--r-muted); font-weight: 600; }
+  .p-sub .r-tag:empty { display: none; }
+
+  /* 탭 */
+  .tab-bar { display: flex; gap: 4px; background: var(--r-card); padding: 4px; border-radius: 16px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn { flex: 1 0 auto; border: 0; background: none; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14px; color: var(--r-muted); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+  .tab-btn:hover { color: var(--r-ink); }
+  .tab-btn.active { background: var(--r-accent); color: #fff; }
+
+  /* 배치: 모바일 1단, PC 2단(입력 왼쪽 · 목록 오른쪽) */
+  .p-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  .p-main { min-width: 0; }
+
+  /* 입력 카드 */
+  .new-prayer .r-tile-h { margin-bottom: 14px; }
+  .type-row { display: flex; gap: 4px; background: var(--r-sunken); padding: 4px; border-radius: 14px; }
+  .type-btn { flex: 1; border: 0; background: none; padding: 9px 8px; border-radius: 10px; font-weight: 700; font-size: 13.5px; color: var(--r-muted); cursor: pointer; transition: background .2s, color .2s; }
+  .type-btn.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 3px rgba(23,23,26, .14); }
+  .r-textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
+
+  .toggle-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--r-sunken); cursor: pointer; transition: background .2s; }
+  .toggle-row input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--r-accent); }
+  .toggle-row .toggle-text { font-size: 14px; font-weight: 700; color: var(--r-ink); }
+  .toggle-row .toggle-hint { display: block; font-size: 12.5px; font-weight: 500; color: var(--r-muted); margin-top: 2px; }
+  .share-row .toggle-row.checked { background: var(--r-accent-soft); }
+  .urgent-row .toggle-row input[type=checkbox] { accent-color: var(--r-warn); }
+  .urgent-row .toggle-row.checked { background: var(--r-warn-soft); }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  /* 이번 주 체크리스트 */
+  .week-checklist { margin-top: 16px; }
+  .wc-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .wc-title { font-size: 14px; font-weight: 700; color: var(--r-ink); }
+  .wc-progress { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--r-accent-ink); background: var(--r-accent-soft); padding: 3px 10px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+  .wc-hint { font-size: 12.5px; color: var(--r-muted); margin-bottom: 10px; }
+  .wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+  .wc-tile { background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 16px; padding: 10px; min-width: 0; transition: border-color .2s, background .2s; }
+  .wc-tile.done { background: var(--r-accent-soft); }
+  .wc-tile.expanded { grid-column: 1 / -1; background: var(--r-card); border-color: var(--r-accent); }
+  .wc-tile-head { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+  .wc-name { font-size: 14px; font-weight: 700; color: var(--r-ink); flex: 1; min-width: 0; line-height: 1.3; }
+  .wc-check { width: 20px; height: 20px; border-radius: 99px; flex: none; box-shadow: inset 0 0 0 2px var(--r-line); background: var(--r-card); position: relative; }
+  .wc-tile.done .wc-check { background: var(--r-accent); box-shadow: none; }
+  .wc-tile.done .wc-check::after { content: ""; position: absolute; left: 7px; top: 4px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .wc-preview { margin-top: 6px; font-size: 12.5px; color: var(--r-ink2); white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
+  .wc-form { margin-top: 10px; }
+  .wc-toggles { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .wc-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--r-muted); background: var(--r-sunken); border-radius: 99px; padding: 7px 12px; cursor: pointer; transition: background .2s, color .2s; }
+  .wc-chip input { margin: 0; width: 15px; height: 15px; accent-color: var(--r-accent); }
+  .wc-chip.urgent input { accent-color: var(--r-warn); }
+  .wc-chip.on, .wc-chip:has(input:checked) { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .wc-chip.urgent.on, .wc-chip.urgent:has(input:checked) { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .wc-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .wc-actions button { border: 0; padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .wc-actions .wc-save { background: var(--r-accent); color: #fff; }
+  .wc-actions .wc-del { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .wc-actions .wc-cancel { background: var(--r-sunken); color: var(--r-ink2); margin-left: auto; }
+
+  /* 필터 */
+  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; scrollbar-width: none; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn { font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 99px; background: var(--r-card); color: var(--r-muted); white-space: nowrap; border: 0; cursor: pointer; transition: background .2s, color .2s; }
+  .filter-btn:hover { color: var(--r-ink); }
+  .filter-btn.active { background: var(--r-accent); color: #fff; }
+
+  /* 학생별 모아보기 */
+  .student-picker { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 12px; }
+  .student-picker input[type=search] { width: 100%; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 12px; padding: 12px 14px; font-size: 15px; margin-bottom: 12px; }
+  .student-picker input[type=search]:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .student-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .student-tile { background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 16px; padding: 12px 6px 10px; text-align: center; cursor: pointer; color: var(--r-ink); transition: border-color .2s, background .2s; min-width: 0; }
+  .student-tile:hover { border-color: var(--r-line); background: #fff; }
+  .student-tile.active { border-color: var(--r-accent); background: var(--r-accent-soft); }
+  .student-tile .st-name { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+  .student-tile .st-name .r-tag { display: block; width: max-content; margin: 3px auto 0 !important; }
+  .student-tile .st-meta { font-size: 12px; color: var(--r-muted); }
+  .student-tile .st-count { margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; display: inline-block; font-variant-numeric: tabular-nums; }
+  .student-tile .st-count.has { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .student-tile .st-count.zero { background: var(--r-card); color: var(--r-faint); }
+  .p-scope { grid-column: 1 / -1; font-size: 13px; font-weight: 600; padding: 10px 12px; border-radius: 12px; background: var(--r-sunken); color: var(--r-ink2); }
+  .p-scope.admin { background: var(--r-note-soft); color: var(--r-note); }
+  .p-scope.fam { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .p-scope.none { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .student-grid .empty { grid-column: 1 / -1; }
+
+  .picked-student { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 4px; }
+  .picked-student .ps-name { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: -.03em; }
+  .picked-student .ps-back { margin-left: auto; border: 0; background: var(--r-sunken); color: var(--r-ink2); padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .picked-student .ps-back:hover { color: var(--r-ink); }
+  .picked-student .ps-att { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .picked-student .ps-att .ps-stat { background: var(--r-sunken); padding: 4px 10px; border-radius: 99px; }
+  .picked-student .ps-att .stat-num { font-weight: 700; color: var(--r-ink); font-variant-numeric: tabular-nums; }
+
+  /* 기록 목록 */
+  .timeline { display: flex; flex-direction: column; gap: 8px; }
+  .timeline-group { font-size: 13px; font-weight: 700; color: var(--r-muted); margin: 10px 4px 0; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
+  .timeline-group:first-child { margin-top: 0; }
+  .timeline-group .cnt { font-weight: 600; color: var(--r-faint); }
+  .timeline-item { min-width: 0; }
+  .prayer-card { background: var(--r-card); border-radius: 18px; padding: 14px 16px; border: 1.5px solid transparent; }
+  .prayer-card.urgent { border-color: #EBC1BD; }
+  .prayer-card.teacher { background: #fff; }
+  .prayer-card.editing { border-color: var(--r-accent); }
+  .prayer-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+  .prayer-student { font-size: 15px; font-weight: 700; color: var(--r-ink); display: inline-flex; align-items: center; gap: 6px; }
+  .prayer-source { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .prayer-date { margin-left: auto; font-size: 12.5px; color: var(--r-faint); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .prayer-text { margin-top: 8px; font-size: 14.5px; color: var(--r-ink2); white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+  .prayer-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .prayer-tags:empty { display: none; }
+  .prayer-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .prayer-actions button { border: 0; background: var(--r-sunken); color: var(--r-ink2); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .prayer-actions button:hover { color: var(--r-ink); }
+  .prayer-actions button.toggle-share.on { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .prayer-actions button.delete { color: var(--r-warn-ink); }
+  .prayer-actions button.save { background: var(--r-accent); color: #fff; }
+  .prayer-edit-area { margin-top: 10px; min-height: 90px; }
+  .empty { background: var(--r-card); border-radius: 18px; padding: 22px 16px; color: var(--r-muted); font-size: 14px; text-align: center; line-height: 1.6; }
+  .student-grid .empty { background: var(--r-sunken); }
+
+  /* 알림 — 모바일 하단 탭바 위로 */
+  .toast { position: fixed; left: 50%; bottom: calc(var(--r-tabs-h) + 22px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); z-index: 70;
+    max-width: calc(100vw - 32px); background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 14px; font-weight: 700;
+    box-shadow: 0 10px 30px -10px rgba(23,23,26, .4); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--r-ease); text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.pink { background: var(--r-warn); }
+  .toast.orange { background: var(--r-note); }
+
+  @media (min-width: 880px) {
+    .p-head h1 { font-size: 34px; }
+    .tab-bar { display: inline-flex; margin-bottom: 16px; }
+    .tab-btn { flex: 0 0 auto; padding: 9px 16px; }
+    .p-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .p-grid:has(> #new-prayer[style*="none"]) { grid-template-columns: minmax(0, 1fr); }
+    .toast { bottom: 28px; }
+  }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
+
+<!-- 로그인 화면 -->
+<div id="gate-root">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+      <h1>학생상황·기도</h1>
+      <p class="r-gate-sub">학생 상황과 기도제목을 적고 대가족과 함께 봐요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="login()">들어가기</button>
+      <div id="gate-err" class="r-err gate-err" style="margin-top:10px;text-align:center"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 메인 -->
+<div id="app-root" style="display:none">
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="p-head has-pic">
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/pray.png"><img src="assets/run/pray.webp" width="364" height="340" alt=""></picture>
+      <h1>학생상황·기도</h1>
+      <div class="p-sub">
+        <span id="my-name">…</span>
+        <span id="my-cell-badge" class="r-tag my-cell"></span>
+        <span id="my-fam-badge" class="r-tag r-tag-ok my-fam"></span>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="mine" onclick="switchTab('mine')">우리 셀</button>
+      <button class="tab-btn" data-tab="family" onclick="switchTab('family')">우리 대가족</button>
+      <button class="tab-btn" data-tab="byStudent" onclick="switchTab('byStudent')">학생별 모아보기</button>
+    </div>
+
+    <div class="p-grid">
+      <!-- 새 기록 입력 (우리 셀 탭에서만) -->
+      <section class="r-tile new-prayer" id="new-prayer">
+        <h2 class="r-tile-h">새 기록 추가</h2>
+        <div class="r-field">
+          <label>종류</label>
+          <div class="type-row">
+            <button type="button" class="type-btn active" id="type-student" onclick="setType('student')">학생 상황·기도</button>
+            <button type="button" class="type-btn" id="type-teacher" onclick="setType('teacher')">내 개인 기도</button>
+          </div>
+        </div>
+
+        <!-- 학생 상황·기도: 이번 주 체크리스트 (한 명씩 돌아가며 입력) -->
+        <div id="student-row">
+          <div class="week-checklist" id="week-checklist">
+            <div class="wc-header">
+              <span class="wc-title">이번 주(<span id="wc-week-label"></span>) 체크리스트</span>
+              <span class="wc-progress" id="wc-progress"></span>
+            </div>
+            <div class="wc-hint">한 명씩 눌러서 적고 저장하면 체크돼요. 이미 적은 학생을 다시 누르면 고칠 수 있어요. 전체 공유하지 않은 글도 목사님은 보실 수 있어요.</div>
+            <div class="wc-grid" id="wc-grid"></div>
+          </div>
+        </div>
+
+        <!-- 내 개인 기도 -->
+        <div id="teacher-only-fields" style="display:none">
+          <div class="r-field">
+            <label for="form-content">상황·기도 내용</label>
+            <textarea id="form-content" class="r-textarea" placeholder="예: 신앙 고민, 가정 상황, 사역 부담 등"></textarea>
+          </div>
+          <div class="r-field share-row">
+            <label class="toggle-row" id="form-share-row">
+              <input type="checkbox" id="form-share" onchange="toggleShareUi()">
+              <span class="toggle-text">
+                전체 공유
+                <span class="toggle-hint">체크하면 모든 선생님 대시보드에도 보여요. 대가족 공유는 기본이에요.</span>
+              </span>
+            </label>
+          </div>
+          <div class="r-field urgent-row">
+            <label class="toggle-row" id="form-urgent-row">
+              <input type="checkbox" id="form-urgent" onchange="toggleUrgentUi()">
+              <span class="toggle-text">
+                긴급
+                <span class="toggle-hint">대시보드에 빨간 박스로 강조돼요.</span>
+              </span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="r-btn r-btn-soft clear" onclick="clearForm()">취소</button>
+            <button class="r-btn r-btn-accent add" onclick="addPrayer()">추가</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="p-main">
+        <div id="family-filter-bar" style="display:none"></div>
+
+        <div class="filter-bar" id="view-toggle-row" style="display:none">
+          <button class="filter-btn active" id="vt-week" onclick="setItemView('week')">주차별</button>
+          <button class="filter-btn" id="vt-student" onclick="setItemView('byStudentGroup')">학생별</button>
+        </div>
+
+        <!-- 학생별 모아보기 - 학생 선택기 -->
+        <div class="student-picker" id="student-picker" style="display:none">
+          <input type="search" id="student-search" placeholder="학생 이름으로 검색" oninput="renderStudentPicker()">
+          <div class="student-grid" id="student-grid"></div>
+        </div>
+
+        <!-- 학생별 모아보기 - 선택된 학생 헤더 -->
+        <div class="picked-student" id="picked-student" style="display:none"></div>
+
+        <div class="prayer-list" id="prayer-list"></div>
+      </div>
+    </div>
+
+    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/janggyeol.js"></script>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=16"></script>
+<script>
+/* ============================================================
+ * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
+ *    업로드는 dashboard '내 반' 뷰에서. 여기선 이름 옆 아바타 표시만.
+ * ============================================================ */
+const Photos = (function () {
+  const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+  const BUCKET = 'student-photos';
+  const REST = URL_BASE + '/storage/v1';
+  const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON };
+  let _vers = new Map();
+  function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
+  function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
+  function defaultAvatar(gender) {
+    const isF = gender === '여'; const bg = isF ? '#FBE9EE' : '#E6EEF8'; const fg = isF ? '#E79AB0' : '#8DAAD3';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="' + bg + '"/><circle cx="32" cy="25" r="11" fill="' + fg + '"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="' + fg + '"/></svg>';
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+  function avatarImg(name, gender, size) {
+    size = size || 28; const def = RunFaces.by(name, gender); const ver = _vers.get(slug(name));
+    const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
+    return '<img class="stu-photo" data-name="' + nm + '" data-gender="' + (gender || '') + '" src="' + src + '" data-def="' + def + '" ' +
+      'onerror="this.onerror=null;this.src=this.dataset.def;" title="클릭하면 크게 보기" ' +
+      'style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#F2F4F1;vertical-align:middle;cursor:zoom-in;" alt="">';
+  }
+  function refresh() {
+    document.querySelectorAll('img.stu-photo[data-name]').forEach(img => {
+      const ver = _vers.get(slug(img.getAttribute('data-name')));
+      if (ver) img.src = publicUrl(img.getAttribute('data-name'), ver);
+    });
+  }
+  async function load() {
+    try {
+      const res = await fetch(REST + '/object/list/' + BUCKET, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ prefix: '', limit: 1000 }) });
+      if (res.ok) { const arr = await res.json(); const m = new Map(); (arr || []).forEach(o => { if (o && o.name && /\.jpg$/i.test(o.name)) m.set(o.name.replace(/\.jpg$/i, ''), o.updated_at || o.created_at || ''); }); _vers = m; refresh(); }
+    } catch (e) { console.warn('photo load failed', e); }
+    return _vers;
+  }
+  // 클릭 확대 라이트박스
+  function openLightbox(src, name) {
+    let lb = document.getElementById('photo-lb');
+    if (!lb) {
+      lb = document.createElement('div'); lb.id = 'photo-lb';
+      lb.innerHTML = '<div class="lb-inner"><img id="photo-lb-img" alt=""><div id="photo-lb-cap"></div><div class="lb-hint">아무 곳이나 누르면 닫힘</div></div>';
+      lb.addEventListener('click', () => lb.classList.remove('show'));
+      document.body.appendChild(lb);
+      const st = document.createElement('style');
+      st.textContent = '#photo-lb{position:fixed;inset:0;background:rgba(24,32,27,.82);display:none;align-items:center;justify-content:center;z-index:10000;padding:24px}#photo-lb.show{display:flex}#photo-lb .lb-inner{text-align:center}#photo-lb img{max-width:min(86vw,400px);max-height:74vh;border-radius:18px;border:3px solid #fff;background:#F2F4F1;box-shadow:0 20px 60px rgba(0,0,0,.6);object-fit:contain}#photo-lb #photo-lb-cap{margin-top:14px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.6)}#photo-lb .lb-hint{margin-top:6px;color:#cbd5e1;font-size:12px}';
+      document.head.appendChild(st);
+    }
+    document.getElementById('photo-lb-img').src = src;
+    document.getElementById('photo-lb-cap').textContent = name || '';
+    lb.classList.add('show');
+  }
+  function enableLightbox() {
+    if (window.__photoLbOn) return; window.__photoLbOn = true;
+    document.addEventListener('click', e => {
+      const img = e.target.closest && e.target.closest('img.stu-photo');
+      if (!img || img.closest('.photo-edit')) return;
+      openLightbox(img.src, img.getAttribute('data-name'));
+    });
+  }
+  return { slug, publicUrl, defaultAvatar, avatarImg, load, refresh, openLightbox, enableLightbox };
+})();
+Photos.load();
+Photos.enableLightbox();
+
+// 학생 성별 (디폴트 아바타용) — dashboard.html CELL_STUDENTS 와 동일
+const STUDENT_GENDER = {
+  '권하율':'남','하은유':'여','홍기진':'남','서이수':'여','장지현':'여','김은':'여',
+  '강은교':'여','명주원':'남','조인상':'여','연해준':'남','유나린':'여',
+  '박지호':'여','한채은':'여','김준수':'남','김라일':'남','안민혁':'남',
+  '원대연':'남','이준호':'남','전지훈':'남','오현우':'남','이빛가온':'남',
+  '민예원':'여','김도연':'여','최지은':'여','김나현':'여','윤서희':'여',
+  '조한나':'여','김한결':'남','이서후':'여','임태민':'남','박지웅':'남',
+  '조강인':'남','이에녹':'남','최민호':'남','김정록':'남','정태율':'남',
+  '심희은':'여','김은우':'여','최가은':'여','양소희':'여','오은수':'여',
+  '나정인':'여','주성':'남','곽지원':'남','양인혁':'남','김다은':'여','박재영':'남',
+  '이주형':'여','윤성하':'남','나호윤':'남','이소현':'여','배유나':'여',
+  '최유현':'여','이가영':'여','최수지':'여','박동하':'남','송준원':'남',
+  '정승빈':'여','김주하':'여','김채은':'여','유재희':'여','김강은':'여',
+  '고예나':'여','김민채':'여','송성모':'남','최승아':'여',
+  '최지윤':'여','최서윤':'여','백결':'남','조혁준':'남',
+  '김재원':'남','김유진':'여','김강희':'여','박서연':'여',
+  '박시우':'남','하어림':'남','박진서':'여','임소명':'여',
+  '오희수':'여','박민주':'여','장세민':'남','정원영':'남',
+  '이서현':'여','이소민':'여','김도헌':'남','이하준':'남',
+};
+
+const PRIVATE_KEY = 'runners2026@jesus';
+
+/* ===== 데이터 ===== */
+const TEACHERS = [
+  // 관리자 6명 — 학생별 모아보기 전체 학생 볼 수 있음
+  {name:'안종범', cell:null,    role:'부장집사',    admin:true},
+  {name:'조계웅', cell:null,    role:'목사',    admin:true},
+  {name:'석준원', cell:'6반',   role:'교사 · 총무',  admin:true},
+  {name:'김광현', cell:'5반',   role:'교사 · 교육국장', admin:true},
+  {name:'송진우', cell:'3반',   role:'교사 · 예배국장', admin:true},
+  {name:'오덕현', cell:null,    role:'찬양팀 지도 · 미디어국장', admin:true},
+  {name:'이유성', cell:'1반',   role:'교사 · 홍보국장', admin:true},
+  // 담임(고3)/교사(1~6반) — 학생별 모아보기는 본인 대가족만
+  {name:'이윤정', cell:'2반',   role:'교사'},{name:'박해니', cell:'2반',   role:'교사'},
+  {name:'정명경', cell:null,    role:'교사 (안식)'},{name:'조세경', cell:null,    role:'교사 (안식)'},
+  {name:'전성희', cell:'고3-2', role:'담임'},
+  {name:'박대철', cell:'4반',   role:'교사'},{name:'김희원', cell:'4반',   role:'교사'},
+  {name:'이수지', cell:null,    role:'교사 (안식)'},
+  {name:'정유빈', cell:'3반',   role:'교사'},
+  {name:'양지현', cell:'고3-4', role:'담임'},
+  {name:'이규리', cell:'고3-1', role:'담임'},
+  {name:'김주영', cell:'5반',   role:'교사'},
+  {name:'최희승', cell:'고3-3', role:'담임'},
+  {name:'고은솔', cell:'1반',   role:'교사'},{name:'오은규', cell:'6반',   role:'교사'},
+  {name:'이승헌', cell:null, role:'교사 (안식)'},
+  {name:'박진호', cell:null, role:'(27년 섬김)'},
+  {name:'송가원', cell:null, role:'(27년 섬김)'},
+  {name:'박승복', cell:null, role:'교사 (새로 오심)'},
+  {name:'김성혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김세혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'두나래', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'이화영', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김다은', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김현진', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'유은희', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'변희원', cell:null, role:'교사 (새로 오심)'},
+];
+
+const CELL_STUDENTS = {
+  '1반':   ['오은수','김나현','김채은','박지웅','이가영','민예원','이서현','이소현','김라일'],
+  '2반':   ['김정록','안민혁','박민주','전지훈','이주형','박동하','김강은','원대연','유재희'],
+  '3반':   ['김한결','최지은','최민호','김강희','배유나','박재영','조한나','하은유','장지현'],
+  '4반':   ['고예나','이빛가온','최수지','윤서희','김재원','하어림','오현우','연해준','송준원'],
+  '5반':   ['윤성하','김은','김유진','임태민','강은교','유나린','권하율','김주하','정태율'],
+  '6반':   ['나호윤','이서후','최유현','김도연','양소희','홍기진','이준호','박시우','이하준'],
+  '고3-1': ['송성모','김도헌','이소민','박지호','한채은','김준수','박진서','임소명'],
+  '고3-2': ['이에녹','백결','조혁준','최승아','조강인','정승빈','서이수','김민채'],
+  '고3-3': ['곽지원','김다은','장세민','정원영','주성','나정인','명주원'],
+  '고3-4': ['최가은','김은우','최지윤','최서윤','오희수','심희은','조인상','양인혁'],
+};
+
+// 반 → 대가족 매핑 (1+2반, 3+4반, 5+6반, 고3 전체)
+const CELL_FAMILY = {
+  '1반':1,'2반':1,
+  '3반':2,'4반':2,
+  '5반':3,'6반':3,
+  '고3-1':4,'고3-2':4,'고3-3':4,'고3-4':4,
+};
+
+function myFamily(me) {
+  return me && me.cell ? CELL_FAMILY[me.cell] : null;
+}
+function familyCells(famNum) {
+  return Object.keys(CELL_FAMILY).filter(c => CELL_FAMILY[c] === famNum);
+}
+
+// 장결(장기결석) 케어 대상 — Sp 특별반은 폐지했지만 라벨로 표시 (students.html STUDENTS의 la:1과 동일 명단)
+const JANGGYEOL = new Set(window.RUNNERS_JANGGYEOL || []); // assets/janggyeol.js 한 곳에서 관리
+function specialTag(name) {
+  if (!JANGGYEOL.has(name)) return '';
+  return '<span class="r-tag r-tag-note" title="장기결석(장결) 케어 대상" style="margin-left:5px">장결</span>';
+}
+
+/* ===== 상태 ===== */
+let MY = null;
+let CURRENT_TAB = 'mine';
+let CURRENT_TYPE = 'student';
+let PICKED_STUDENT = null; // 학생별 모아보기에서 선택된 학생
+let SHARED_PRAYERS = null; // GitHub data/prayers.json fetch 결과
+let FAMILY_CELL_FILTER = null; // 우리 대가족 탭 반별 필터 (null=전체)
+let ITEM_VIEW = 'week'; // 우리 셀/우리 대가족 탭 표시 방식: 'week'(주차별) | 'byStudentGroup'(학생별)
+
+// 모든 학생 + 셀 매핑
+const ALL_STUDENTS_FLAT = [];
+Object.entries(CELL_STUDENTS).forEach(([cell, list]) => {
+  list.forEach(name => ALL_STUDENTS_FLAT.push({name, cell}));
+});
+
+/* ===== 로그인 ===== */
+function fillSelect() {
+  const sel = document.getElementById('teacher-select');
+  sel.innerHTML = '<option value="">— 본인 선택 —</option>';
+  TEACHERS.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.name;
+    opt.textContent = `${t.name} · ${t.cell} ${t.role}`;
+    sel.appendChild(opt);
+  });
+  const saved = localStorage.getItem('mock_teacher');
+  if (saved) sel.value = saved;
+}
+
+function login() {
+  const pin = (document.getElementById('pin-input').value || '').trim();
+  const name = document.getElementById('teacher-select').value;
+  const errEl = document.getElementById('gate-err');
+  if (pin !== PRIVATE_KEY) { errEl.textContent = '접근 코드가 맞지 않아요'; return; }
+  if (!name) { errEl.textContent = '이름을 선택해 주세요'; return; }
+  const me = TEACHERS.find(t => t.name === name);
+  if (!me) { errEl.textContent = '목록에 없는 이름이에요'; return; }
+  errEl.textContent = '';
+  localStorage.setItem('mock_teacher', name);
+  localStorage.setItem('access_pin', pin);
+  MY = me;
+  showApp();
+}
+
+/* ===== Storage ===== */
+function loadPrayers() {
+  try { return JSON.parse(localStorage.getItem('prayer_data') || '[]'); }
+  catch { return []; }
+}
+function savePrayers(arr) {
+  localStorage.setItem('prayer_data', JSON.stringify(arr));
+}
+
+/* ===== 공유 기도 (Supabase prayers 자동 공유 + data/prayers.json 관리자 채널) ===== */
+const PrayerDB = (function () {
+  const REST = 'https://hycwzggbgnimuuhporwf.supabase.co/rest/v1';
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+  const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
+  function toRow(p, active) {
+    return { id: p.id, date: p.date, type: p.type || 'student', student: p.student, cell: p.cell || null, family: p.family || null, teacher: p.author || p.teacher || '', text: p.content || p.text || '', share: !!p.share, urgent: !!p.urgent, active: active !== false };
+  }
+  // 전체(share 여부 무관)를 불러온다 — 같은 반/대가족 co-teacher끼리 서로 볼 수 있어야 하므로.
+  // share 필드는 '대시보드/관리자 등 전체 공개' 여부만 별도로 통제 (dashboard.html/admin.html 쿼리는 그대로 share=eq.true 유지)
+  async function loadAll() {
+    try { const r = await fetch(REST + '/prayers?select=*&active=eq.true', { headers: H }); return r.ok ? await r.json() : []; } catch (e) { return []; }
+  }
+  function upsert(p, active) {
+    return fetch(REST + '/prayers', { method: 'POST', headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, H), body: JSON.stringify(toRow(p, active)) }).then(function (r) { if (!r.ok) throw new Error('prayers ' + r.status); }).catch(function (e) { console.warn(e); showToast('저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); });
+  }
+  function update(id, patch) {
+    return fetch(REST + '/prayers?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }).then(function (r) { if (!r.ok) throw new Error('prayers ' + r.status); }).catch(function (e) { console.warn(e); showToast('저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); });
+  }
+  return { loadAll, upsert, update };
+})();
+
+// 학생상황·기도: Supabase(전체 자동 동기화) + data/prayers.json(관리자 채널) 병합
+async function fetchSharedPrayers() {
+  const [gh, sb] = await Promise.all([
+    fetch('data/prayers.json?cb=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    PrayerDB.loadAll(),
+  ]);
+  const ghItems = (gh && gh.items || []).filter(p => p.active !== false).map(p => ({ ...p, _staticFile: true }));
+  const map = new Map();
+  [...sb, ...ghItems].forEach(p => { if (!map.has(p.id)) map.set(p.id, p); });
+  return [...map.values()];
+}
+
+/* ===== 폼 ===== */
+function setType(t) {
+  CURRENT_TYPE = t;
+  document.getElementById('type-student').classList.toggle('active', t === 'student');
+  document.getElementById('type-teacher').classList.toggle('active', t === 'teacher');
+  document.getElementById('student-row').style.display = t === 'student' ? '' : 'none';
+  document.getElementById('teacher-only-fields').style.display = t === 'teacher' ? '' : 'none';
+  if (t === 'student') renderWeekChecklist();
+}
+
+function addPrayer() {
+  // (개인 기도 전용 — 학생 상황·기도는 '이번 주 체크리스트'에서 입력)
+  const content = document.getElementById('form-content').value.trim();
+  const share = document.getElementById('form-share').checked;
+  const urgent = document.getElementById('form-urgent').checked;
+  const cell = MY.cell;
+  const student = MY.name + ' 선생님';
+  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
+  const prayers = loadPrayers();
+  const newP = {
+    id: 'P' + Date.now(),
+    date: localDateStr(),
+    type: CURRENT_TYPE,
+    student,
+    cell,
+    family: CELL_FAMILY[cell] || null,
+    author: MY.name,
+    content,
+    share,
+    urgent,
+  };
+  prayers.unshift(newP);
+  savePrayers(prayers);
+  PrayerDB.upsert(newP, true);  // 항상 Supabase 동기화 (share는 전체 공개 여부만 별도 통제)
+  clearForm();
+  renderPrayers();
+  showToast('추가했어요');
+}
+
+function clearForm() {
+  document.getElementById('form-content').value = '';
+  document.getElementById('form-share').checked = false;
+  document.getElementById('form-urgent').checked = false;
+  toggleShareUi();
+  toggleUrgentUi();
+}
+
+function toggleShareUi() {
+  document.getElementById('form-share-row').classList.toggle('checked', document.getElementById('form-share').checked);
+}
+function toggleUrgentUi() {
+  document.getElementById('form-urgent-row').classList.toggle('checked', document.getElementById('form-urgent').checked);
+}
+
+async function deletePrayer(id) {
+  if (!confirm('이 기록을 삭제하시겠습니까?')) return;
+  savePrayers(loadPrayers().filter(x => x.id !== id));
+  await PrayerDB.update(id, { active: false });  // 항상 서버에도 반영 (모든 기록이 동기화되므로)
+  if (EDITING_ID === id) EDITING_ID = null;
+  SHARED_PRAYERS = await fetchSharedPrayers();
+  renderPrayers();
+  showToast('삭제했어요');
+}
+
+function toggleShare(id) {
+  const prayers = loadPrayers();
+  const p = prayers.find(x => x.id === id);
+  if (!p) return;
+  p.share = !p.share;
+  savePrayers(prayers);
+  PrayerDB.upsert(p, true);  // share 값 반영 — OFF면 대시보드 등 전체공개 목록에서만 제외 (같은 반/대가족 안에서는 계속 보임)
+  renderPrayers();
+  showToast(p.share ? '전체 공유 켬 (모든 선생님에게 보임)' : '전체 공유 끔');
+}
+
+/* ===== 이번 주 체크리스트 (한 명씩 돌아가며 입력/수정) ===== */
+let WC_OPEN = null;
+// 주의: new Date().toISOString()는 UTC 기준이라 한국시간 오전 9시 이전엔 하루 전 날짜로 밀리는 버그가 있었음 — 반드시 로컬 기준으로 계산
+function localDateStr(d) {
+  d = d || new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function currentSunday() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - d.getDay());
+  return localDateStr(d);
+}
+function weekEntryFor(name, week) {
+  return allPrayers().find(p => p.student === name && p.type !== 'teacher' && p.date === week);
+}
+function toggleWcTile(name) {
+  WC_OPEN = (WC_OPEN === name) ? null : name;
+  renderWeekChecklist();
+}
+function renderWeekChecklist() {
+  const section = document.getElementById('week-checklist');
+  if (!section) return;
+  if (!MY || !MY.cell || !CELL_STUDENTS[MY.cell]) { section.style.display = 'none'; return; }
+  section.style.display = '';
+  const week = currentSunday();
+  document.getElementById('wc-week-label').textContent = week.substring(5).replace('-', '/');
+  const students = CELL_STUDENTS[MY.cell];
+  const wrap = document.getElementById('wc-grid');
+  let doneN = 0;
+  wrap.innerHTML = students.map(name => {
+    const entry = weekEntryFor(name, week);
+    if (entry) doneN++;
+    const isOpen = WC_OPEN === name;
+    const snippet = entry ? escapeHtml(entry.content.length > 44 ? entry.content.slice(0, 44) + '…' : entry.content) : '';
+    return `
+      <div class="wc-tile ${entry ? 'done' : ''} ${isOpen ? 'expanded' : ''}">
+        <div class="wc-tile-head" onclick="toggleWcTile('${name}')">
+          ${Photos.avatarImg(name, STUDENT_GENDER[name], 30)}
+          <span class="wc-name">${escapeHtml(name)}${specialTag(name)}</span>
+          <span class="wc-check" aria-label="${entry ? '입력함' : '아직'}"></span>
+        </div>
+        ${entry && !isOpen ? `<div class="wc-preview">${snippet}</div>` : ''}
+        ${isOpen ? `
+          <div class="wc-form">
+            <textarea id="wc-text-${name}" class="r-textarea" placeholder="예: 학업 회복, 가정 평안 등">${entry ? escapeHtml(entry.content) : ''}</textarea>
+            <div class="wc-toggles">
+              <label class="wc-chip ${entry && entry.share ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-share-${name}" ${entry && entry.share ? 'checked' : ''}> 전체 공유</label>
+              <label class="wc-chip urgent ${entry && entry.urgent ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-urgent-${name}" ${entry && entry.urgent ? 'checked' : ''}> 긴급</label>
+            </div>
+            <div class="wc-actions">
+              <button class="wc-save" onclick="saveWcEntry('${name}','${entry ? escJs(entry.id) : ''}')">저장</button>
+              ${entry ? `<button class="wc-del" onclick="deleteWcEntry('${escJs(entry.id)}')">삭제</button>` : ''}
+              <button class="wc-cancel" onclick="toggleWcTile('${name}')">닫기</button>
+            </div>
+          </div>` : ''}
+      </div>`;
+  }).join('');
+  document.getElementById('wc-progress').textContent = `${doneN}/${students.length}명 입력완료`;
+}
+async function saveWcEntry(name, existingId) {
+  const week = currentSunday();
+  const content = (document.getElementById('wc-text-' + name).value || '').trim();
+  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
+  const share = document.getElementById('wc-share-' + name).checked;
+  const urgent = document.getElementById('wc-urgent-' + name).checked;
+  const cell = MY.cell;
+  const prayers = loadPrayers();
+  let p;
+  if (existingId) {
+    const idx = prayers.findIndex(x => x.id === existingId);
+    p = idx >= 0 ? prayers[idx] : (allPrayers().find(x => x.id === existingId) || { id: existingId, date: week, type: 'student', student: name, cell, family: CELL_FAMILY[cell] || null, author: MY.name });
+    p.content = content; p.share = share; p.urgent = urgent;
+    if (idx >= 0) prayers[idx] = p; else prayers.unshift(p);
+  } else {
+    p = { id: 'P' + Date.now(), date: week, type: 'student', student: name, cell, family: CELL_FAMILY[cell] || null, author: MY.name, content, share, urgent };
+    prayers.unshift(p);
+  }
+  savePrayers(prayers);
+  await PrayerDB.upsert(p, true);
+  WC_OPEN = null;
+  SHARED_PRAYERS = await fetchSharedPrayers();
+  renderPrayers();
+  showToast('저장했어요' + (share ? ' (전체 공유)' : ''));
+}
+async function deleteWcEntry(id) {
+  if (!confirm('이 기록을 삭제하시겠습니까?')) return;
+  savePrayers(loadPrayers().filter(x => x.id !== id));
+  await PrayerDB.update(id, { active: false });
+  WC_OPEN = null;
+  SHARED_PRAYERS = await fetchSharedPrayers();
+  renderPrayers();
+  showToast('삭제했어요');
+}
+
+/* ===== 카드 인라인 수정 ===== */
+let EDITING_ID = null;
+function startEditCard(id) { EDITING_ID = id; renderPrayers(); }
+function cancelEditCard() { EDITING_ID = null; renderPrayers(); }
+async function saveEditCard(id) {
+  const el = document.getElementById('edit-text-' + id);
+  const content = (el.value || '').trim();
+  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
+  const prayers = loadPrayers();
+  const idx = prayers.findIndex(x => x.id === id);
+  if (idx >= 0) { prayers[idx].content = content; savePrayers(prayers); }
+  await PrayerDB.update(id, { text: content });
+  EDITING_ID = null;
+  SHARED_PRAYERS = await fetchSharedPrayers();
+  renderPrayers();
+  showToast('고쳤어요');
+}
+
+/* ===== 학생별 모아보기 ===== */
+function canViewStudent(name) {
+  if (MY.admin) return true;
+  const stInfo = ALL_STUDENTS_FLAT.find(s => s.name === name);
+  if (!stInfo) return false;
+  const myFam = myFamily(MY);
+  if (!myFam) return false;
+  return CELL_FAMILY[stInfo.cell] === myFam;
+}
+
+function pickStudent(name) {
+  if (!canViewStudent(name)) {
+    showToast('우리 대가족 학생만 볼 수 있어요', 'pink');
+    return;
+  }
+  PICKED_STUDENT = name;
+  renderPrayers();
+}
+function unpickStudent() {
+  PICKED_STUDENT = null;
+  renderPrayers();
+}
+function renderStudentPicker() {
+  const q = (document.getElementById('student-search').value || '').trim();
+  const all = allPrayers();
+  const counts = {};
+  all.forEach(p => {
+    if (p.type === 'teacher') return;
+    counts[p.student] = (counts[p.student] || 0) + 1;
+  });
+
+  // 권한 필터: 관리자 → 전체, 비관리자 → 본인 대가족만
+  const myFam = myFamily(MY);
+  const myFamCells = myFam ? familyCells(myFam) : [];
+  const isAdmin = !!MY.admin;
+  let scoped;
+  if (isAdmin) {
+    scoped = ALL_STUDENTS_FLAT;
+  } else if (myFam) {
+    scoped = ALL_STUDENTS_FLAT.filter(s => myFamCells.includes(s.cell));
+  } else {
+    scoped = [];
+  }
+  const filtered = scoped.filter(s => !q || s.name.includes(q));
+
+  const grid = document.getElementById('student-grid');
+  // 권한 안내 배너
+  const scopeBanner = isAdmin
+    ? `<div class="p-scope admin">관리자 권한: 전체 학생 ${ALL_STUDENTS_FLAT.length}명을 볼 수 있어요.</div>`
+    : myFam
+      ? `<div class="p-scope fam">대가족 ${myFam} 학생 ${scoped.length}명만 볼 수 있어요. 전체 조회는 관리자에게 문의하세요.</div>`
+      : `<div class="p-scope none">담당 셀이 없어 학생을 볼 수 없어요.</div>`;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = scopeBanner + '<div class="empty">찾는 학생이 없어요</div>';
+    return;
+  }
+  grid.innerHTML = scopeBanner + filtered.map(s => {
+    const n = counts[s.name] || 0;
+    return `
+      <button class="student-tile ${PICKED_STUDENT === s.name ? 'active' : ''}" onclick="pickStudent('${s.name}')">
+        <div style="display:flex;justify-content:center;margin-bottom:6px">${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 42)}</div>
+        <div class="st-name">${escapeHtml(s.name)}${specialTag(s.name, s.cell)}</div>
+        <div class="st-meta">${escapeHtml(s.cell)}</div>
+        <span class="st-count ${n > 0 ? 'has' : 'zero'}">${n}건</span>
+      </button>
+    `;
+  }).join('');
+}
+
+/* ===== 렌더링 ===== */
+function allPrayers() {
+  // 본인 localStorage + 시트(다른 선생님 공유)
+  const local = loadPrayers();
+  const shared = (SHARED_PRAYERS || []).map(p => ({
+    id: p.id,
+    date: p.date,
+    type: p.type || 'student',
+    student: p.student,
+    cell: p.cell,
+    family: p.family || CELL_FAMILY[p.cell] || null,
+    author: p.teacher,
+    content: p.text,
+    share: !!p.share,
+    urgent: !!p.urgent,
+    fromGithub: !!p._staticFile, // 정적 data/prayers.json 항목만 true (수정·삭제 불가 처리용) — Supabase 실시간 동기화 항목은 false
+  }));
+  // 중복 제거 (같은 ID)
+  const map = new Map();
+  [...local, ...shared].forEach(p => {
+    if (!map.has(p.id)) map.set(p.id, p);
+  });
+  return [...map.values()];
+}
+
+function prayerCardHtml(p, opts={}) {
+  const isMine = p.author === MY.name && !p.fromGithub;
+  const isTeacherPrayer = p.type === 'teacher';
+  const cardCls = (p.share ? 'shared ' : '') + (p.urgent ? 'urgent ' : '') + (isTeacherPrayer ? 'teacher' : '');
+  if (isMine && EDITING_ID === p.id) {
+    return `
+    <div class="prayer-card ${cardCls} editing">
+      <div class="prayer-head">
+        <span class="prayer-student">${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}${escapeHtml(p.student)}</span>
+        <span class="prayer-source">${escapeHtml(p.cell || '')}${p.author ? ` · ${escapeHtml(p.author)}T` : ''}</span>
+        <span class="prayer-date">${escapeHtml((p.date||'').substring(5))}</span>
+      </div>
+      <textarea class="r-textarea prayer-edit-area" id="edit-text-${escapeHtml(p.id)}">${escapeHtml(p.content)}</textarea>
+      <div class="prayer-actions">
+        <button class="save" onclick="saveEditCard('${escJs(p.id)}')">저장</button>
+        <button onclick="cancelEditCard()">취소</button>
+      </div>
+    </div>
+  `;
+  }
+  return `
+    <div class="prayer-card ${cardCls}">
+      <div class="prayer-head">
+        <span class="prayer-student">${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}${escapeHtml(p.student)}</span>
+        <span class="prayer-source">${escapeHtml(p.cell || '')}${p.author ? ` · ${escapeHtml(p.author)}T` : ''}</span>
+        <span class="prayer-date">${escapeHtml((p.date||'').substring(5))}</span>
+      </div>
+      <div class="prayer-text">${escapeHtml(p.content)}</div>
+      <div class="prayer-tags">
+${isTeacherPrayer ? '<span class="r-tag r-tag-note">선생님 본인</span>' : ''}${p.share ? '<span class="r-tag r-tag-ok">전체 공유</span>' : ''}${p.family ? `<span class="r-tag">대가족 ${p.family}</span>` : ''}${isMine ? '<span class="r-tag">내가 등록</span>' : ''}
+      </div>
+      ${isMine ? `
+        <div class="prayer-actions">
+          <button class="edit" onclick="startEditCard('${escJs(p.id)}')">수정</button>
+          <button class="toggle-share ${p.share ? 'on' : ''}" onclick="toggleShare('${escJs(p.id)}')">${p.share ? '전체 공유 중' : '전체 공유하기'}</button>
+          <button class="delete" onclick="deletePrayer('${escJs(p.id)}')">삭제</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function familyFilterBarHtml(famCells) {
+  return `<div class="filter-bar">` +
+    `<button class="filter-btn ${!FAMILY_CELL_FILTER ? 'active' : ''}" onclick="setFamilyCellFilter(null)">전체</button>` +
+    famCells.map(c => `<button class="filter-btn ${FAMILY_CELL_FILTER === c ? 'active' : ''}" onclick="setFamilyCellFilter('${c}')">${escapeHtml(c)}</button>`).join('') +
+    `</div>`;
+}
+function setFamilyCellFilter(c) { FAMILY_CELL_FILTER = c; renderPrayers(); }
+function setItemView(v) { ITEM_VIEW = v; renderPrayers(); }
+function renderByStudentGroup(items, listEl) {
+  const groups = {};
+  items.forEach(p => { (groups[p.student] = groups[p.student] || []).push(p); });
+  const names = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'ko'));
+  let html = '<div class="timeline">';
+  names.forEach(name => {
+    const g = groups[name].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    html += `<div class="timeline-group">${escapeHtml(name)} <span class="cnt">${g.length}건</span></div>`;
+    g.forEach(p => { html += `<div class="timeline-item">${prayerCardHtml(p)}</div>`; });
+  });
+  html += '</div>';
+  listEl.innerHTML = html;
+}
+
+function renderPrayers() {
+  if (!MY) return;
+  renderWeekChecklist();
+  const all = allPrayers();
+  const myFam = myFamily(MY);
+  const famCells = myFam ? familyCells(myFam) : [];
+  let items;
+  const list = document.getElementById('prayer-list');
+  const pickedEl = document.getElementById('picked-student');
+  const pickerEl = document.getElementById('student-picker');
+  const famFilterEl = document.getElementById('family-filter-bar');
+  const viewToggleEl = document.getElementById('view-toggle-row');
+  famFilterEl.style.display = 'none';
+  viewToggleEl.style.display = 'none';
+
+  if (CURRENT_TAB === 'mine') {
+    pickerEl.style.display = 'none';
+    pickedEl.style.display = 'none';
+    viewToggleEl.style.display = '';
+    items = all.filter(p =>
+      p.cell === MY.cell || (p.type === 'teacher' && p.author === MY.name)
+    );
+  } else if (CURRENT_TAB === 'family') {
+    pickerEl.style.display = 'none';
+    pickedEl.style.display = 'none';
+    viewToggleEl.style.display = '';
+    if (famCells.length > 1) {
+      famFilterEl.style.display = '';
+      famFilterEl.innerHTML = familyFilterBarHtml(famCells);
+    }
+    items = all.filter(p =>
+      famCells.includes(p.cell) ||
+      (p.type === 'teacher' && TEACHERS.find(t => t.name === p.author && CELL_FAMILY[t.cell] === myFam))
+    );
+    if (FAMILY_CELL_FILTER) items = items.filter(p => p.cell === FAMILY_CELL_FILTER);
+  } else if (CURRENT_TAB === 'byStudent') {
+    // 학생별 모아보기
+    if (!PICKED_STUDENT) {
+      pickerEl.style.display = '';
+      pickedEl.style.display = 'none';
+      renderStudentPicker();
+      list.innerHTML = '<div class="empty">학생을 고르면 그 학생의 기록을 날짜순으로 모아 보여줘요.</div>';
+      return;
+    }
+    pickerEl.style.display = 'none';
+    pickedEl.style.display = '';
+    items = all.filter(p => p.student === PICKED_STUDENT && p.type !== 'teacher');
+    items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    // 선택된 학생 헤더
+    const stInfo = ALL_STUDENTS_FLAT.find(s => s.name === PICKED_STUDENT);
+    const famNum = stInfo ? CELL_FAMILY[stInfo.cell] : null;
+    const cumRate = getCumulativeRate(PICKED_STUDENT);
+    pickedEl.innerHTML = `
+      <div class="ps-name">
+        ${Photos.avatarImg(PICKED_STUDENT, STUDENT_GENDER[PICKED_STUDENT], 40)} ${escapeHtml(PICKED_STUDENT)}
+        ${stInfo ? `<span class="r-tag r-tag-ok">${escapeHtml(stInfo.cell)} · 대가족 ${famNum}</span>` : ''}${specialTag(PICKED_STUDENT, stInfo && stInfo.cell)}
+        <button class="ps-back" onclick="unpickStudent()">다른 학생 고르기</button>
+      </div>
+      <div class="ps-att">
+        <span class="ps-stat">총 기록 <span class="stat-num">${items.length}</span>건</span>
+        ${cumRate !== null ? `<span class="ps-stat">누적 출석률 <span class="stat-num">${cumRate}%</span></span>` : ''}
+      </div>
+    `;
+  }
+
+  if (CURRENT_TAB === 'mine' || CURRENT_TAB === 'family') {
+    document.getElementById('vt-week').classList.toggle('active', ITEM_VIEW === 'week');
+    document.getElementById('vt-student').classList.toggle('active', ITEM_VIEW === 'byStudentGroup');
+  }
+
+  if (!items || items.length === 0) {
+    if (CURRENT_TAB === 'byStudent') {
+      list.innerHTML = '<div class="empty">이 학생의 기록이 아직 없어요.<br>우리 셀 탭에서 추가해 주세요.</div>';
+    } else {
+      const emptyMsg = CURRENT_TAB === 'mine'
+        ? '아직 기록이 없어요. 새 기록 추가에서 적어 주세요.'
+        : '우리 대가족 기록이 아직 없어요.';
+      list.innerHTML = `<div class="empty">${emptyMsg}</div>`;
+    }
+    return;
+  }
+
+  if ((CURRENT_TAB === 'mine' || CURRENT_TAB === 'family') && ITEM_VIEW === 'byStudentGroup') {
+    renderByStudentGroup(items, list);
+    return;
+  }
+
+  // 주차별 표시 (기본): 최신 주차순 정렬 + 날짜별 그룹 헤더
+  items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  let html = '<div class="timeline">';
+  let lastDate = '';
+  items.forEach(p => {
+    if (p.date !== lastDate) {
+      html += `<div class="timeline-group">${escapeHtml(p.date || '날짜 없음')}</div>`;
+      lastDate = p.date;
+    }
+    html += `<div class="timeline-item">${prayerCardHtml(p)}</div>`;
+  });
+  html += '</div>';
+  list.innerHTML = html;
+}
+
+// 학생 누적 출석률 (1학기 historical + 2학기 localStorage)
+function getCumulativeRate(name) {
+  const HIST_LEN = 21;
+  let total = 0, sum = 0;
+  // 1학기 historical 데이터는 attendance.html에 있는 것과 동일 — 여기선 localStorage 만 사용
+  try {
+    const userData = JSON.parse(localStorage.getItem('attendance_data') || '{}');
+    Object.keys(userData).forEach(w => {
+      const rec = userData[w][name];
+      if (!rec || !rec.status) return;
+      total++;
+      if (rec.status === 'full') sum++;
+      else if (rec.status === 'partial') sum += 0.5;
+    });
+  } catch {}
+  if (total === 0) return null;
+  return Math.round(sum / total * 100);
+}
+
+function switchTab(tab) {
+  if (CURRENT_TAB === tab) return;
+  CURRENT_TAB = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  document.getElementById('new-prayer').style.display = tab === 'mine' ? '' : 'none';
+  if (tab !== 'byStudent') PICKED_STUDENT = null;
+  renderPrayers();
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ===== 진입 ===== */
+// 접속 기록 (Supabase access_log, 30분 쓰로틀)
+function logAccess(teacher, page) {
+  if (!teacher) return;
+  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+  try { const k = 'lastlog_' + page, n = Date.now(); if (n - (+(localStorage.getItem(k) || 0)) < 1800000) return; localStorage.setItem(k, String(n)); } catch (e) {}
+  fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/access_log', { method: 'POST', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ teacher: teacher, page: page }) }).catch(function () {});
+}
+
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  // PIN은 유지 (한 번 입력하면 학기 동안 유효)
+  MY = null;
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
+  fillSelect();
+}
+
+async function showApp() {
+  if (!MY) { const n = localStorage.getItem('mock_teacher'); MY = TEACHERS.find(t => t.name === n) || null; }
+  if (!MY) { logout(); return; }
+  document.getElementById('gate-root').style.display = 'none';
+  document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
+  document.getElementById('my-name').textContent = MY.name + ' 선생님';
+  logAccess(MY.name, 'prayer');
+  if (MY.cell) {
+    document.getElementById('my-cell-badge').textContent = MY.cell + ' · ' + MY.role;
+  }
+  const fam = myFamily(MY);
+  if (fam) {
+    document.getElementById('my-fam-badge').textContent = '대가족 ' + fam;
+  }
+  if (!MY.cell || !CELL_STUDENTS[MY.cell]) {
+    // 헬퍼/관리자: 셀 없음
+    document.getElementById('new-prayer').style.display = 'none';
+    document.getElementById('my-cell-badge').style.display = 'none';
+  }
+  // 시트 데이터 fetch
+  SHARED_PRAYERS = await fetchSharedPrayers();
+  renderPrayers();
+}
+
+function checkAutoLogin() {
+  const pin = localStorage.getItem('access_pin');
+  const name = localStorage.getItem('mock_teacher');
+  if (pin === PRIVATE_KEY && name) {
+    const me = TEACHERS.find(t => t.name === name);
+    if (me) { MY = me; showApp(); return; }
+  }
+  fillSelect();
+  document.getElementById('pin-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') login();
+  });
+}
+
+fillSelect();
+checkAutoLogin();
+</script>
+</body>
+</html>

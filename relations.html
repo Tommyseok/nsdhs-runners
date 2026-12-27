@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="ko" class="rg-on" data-theme="run" data-page="relations">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 관계도</title>
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<style>
+  /* ===== 관계도 전용 ===== */
+  .rel-main { max-width: 1360px; }
+  .rel-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding: 8px 0 14px; }
+  .rel-head .r-hello { padding: 0; flex: 1 1 220px; min-width: 0; }
+  .rel-head .r-hello-sub { margin-top: 4px; }
+  .rel-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rel-actions .r-btn { padding: 9px 13px; font-size: 13.5px; border-radius: 12px; background: var(--r-card); }
+  .rel-actions .r-btn svg { width: 17px; height: 17px; }
+  [data-ic] { display: inline-flex; }
+
+  .icon-btn { background: var(--r-sunken); border: 0; color: var(--r-ink); width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+
+  /* 학기 토글 */
+  .term-bar { background: var(--r-card); border-radius: var(--r-radius-sm); padding: 8px 10px 8px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; margin-bottom: 10px; }
+  .term-bar .label { color: var(--r-muted); font-weight: 700; }
+  .term-toggle { display: inline-flex; background: var(--r-sunken); border-radius: 12px; padding: 3px; gap: 2px; }
+  .term-toggle button { background: transparent; color: var(--r-muted); border: 0; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; border-radius: 9px; white-space: nowrap; }
+  .term-toggle button.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 4px rgba(23,23,26,.12); }
+  .term-bar .back-link { margin-left: auto; color: var(--r-muted); font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 10px; }
+  .term-bar .back-link:hover { color: var(--r-ink); background: var(--r-sunken); }
+
+  /* 공지 배너 */
+  .ann-banner { background: var(--r-card); border-radius: var(--r-radius); padding: 14px 16px 12px; margin-bottom: 10px; }
+  .ann-banner:empty { display: none; }
+  .ann-banner-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .ann-banner-title .ann-icon { color: var(--r-accent); display: inline-flex; }
+  .ann-banner-title .ann-help { margin-left: auto; background: var(--r-sunken); border: 0; color: var(--r-ink2); font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 10px; cursor: pointer; }
+  .ann-list { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .ann-list::-webkit-scrollbar { display: none; }
+  .ann-card { flex-shrink: 0; background: var(--r-sunken); border-radius: 14px; padding: 10px 12px; min-width: 160px; max-width: 220px; cursor: pointer; transition: transform .16s var(--r-ease), background .2s; scroll-snap-align: start; position: relative; }
+  .ann-card:hover { background: var(--run-press); }
+  .ann-card:active { transform: scale(.97); }
+  .ann-card.has-new::before { content: ''; position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; background: var(--r-warn); border-radius: 50%; }
+  .ann-card .ann-role { font-size: 11.5px; font-weight: 700; color: var(--r-muted); margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
+  .ann-card .ann-role .ann-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .ann-card .ann-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .ann-card .ann-latest { font-size: 12px; color: var(--r-ink2); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .ann-card .ann-deadline { font-size: 11.5px; color: var(--r-note); margin-top: 4px; font-weight: 700; }
+  .ann-card .ann-empty { font-size: 12px; color: var(--r-faint); }
+
+  /* 생일 알림 */
+  .bd-banner { background: var(--r-sunken); border-radius: var(--r-radius-sm); padding: 10px 14px; margin-bottom: 10px; color: var(--r-ink2); display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; font-size: 13px; }
+  .bd-banner:empty { display: none; }
+  .rel-lock { margin: 0 0 14px; padding: 14px 16px; border-radius: var(--r-radius-sm); background: var(--r-sunken); }
+  .rel-lock[hidden] { display: none; }
+  .rel-lock label { display: block; font-size: 13.5px; line-height: 1.55; color: var(--r-ink2); }
+  .rel-lock-row { display: flex; gap: 8px; margin-top: 10px; max-width: 420px; }
+  .rel-lock-row .r-input { flex: 1; min-width: 0; background: #fff; }
+  .rel-lock-err { font-size: 12.5px; font-weight: 600; color: var(--r-warn-ink); margin-top: 6px; }
+  .rel-lock-err:empty { display: none; }
+  .bd-banner .bd-icon { display: inline-flex; color: var(--r-accent); }
+  .bd-banner .bd-title { font-weight: 700; }
+  .bd-banner .bd-list { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .bd-banner .bd-item { background: #fff; padding: 5px 10px; border-radius: 99px; cursor: pointer; white-space: nowrap; font-weight: 700; color: var(--r-ink); transition: transform .16s var(--r-ease); }
+  .bd-banner .bd-item:active { transform: scale(.95); }
+  .bd-banner .bd-item .d-day { color: var(--r-accent); font-weight: 700; margin-left: 2px; font-size: 12px; }
+  .bd-banner .bd-item.today { background: var(--r-accent); color: #fff; }
+  .bd-banner .bd-item.today .d-day { color: #fff; }
+  .bd-banner .bd-empty { color: var(--r-muted); font-size: 12.5px; }
+
+  /* 도구: 검색·그룹화·필터 */
+  .rel-tools { padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
+  .search-row { display: flex; gap: 8px; align-items: center; }
+  .search-row input { flex: 1; }
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; align-items: center; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; background: var(--r-sunken); color: var(--r-muted); border: 0; border-radius: 99px; padding: 8px 13px; font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; white-space: nowrap; scroll-snap-align: start; }
+  .chip:hover { color: var(--r-ink); }
+  .chip.active { background: var(--r-accent); color: #fff; }
+  .chip-label { color: var(--r-muted); font-size: 12px; font-weight: 700; flex-shrink: 0; padding-right: 2px; }
+  .grade-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .grade-pill { background: var(--r-card); color: var(--r-faint); border: 1.5px solid var(--r-line); border-radius: 99px; padding: 5px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .grade-pill .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .grade-pill.active { color: var(--r-ink); border-color: var(--r-line); background: var(--r-card); }
+  .grade-pill.off { opacity: .45; text-decoration: line-through; background: var(--r-sunken); border-color: transparent; }
+  .toggle-line { background: var(--r-sunken); color: var(--r-muted); border: 0; border-radius: 99px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; margin-left: auto; }
+  .toggle-line.active { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+
+  /* 본문 3단 */
+  .rel-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr) 320px; gap: 10px; height: calc(100dvh - 92px); min-height: 560px; position: relative; margin-bottom: 10px; }
+  aside.left, aside.right { background: var(--r-card); border-radius: var(--r-radius); overflow-y: auto; padding: 14px; min-height: 0; scrollbar-width: thin; }
+  aside.left h2, aside.right h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+  aside.left h2 { position: sticky; top: -14px; background: var(--r-card); z-index: 2; padding: 14px 0 6px; margin-top: -14px; }
+  aside.right .empty { color: var(--r-muted); font-size: 13.5px; text-align: center; padding: 40px 12px; line-height: 1.6; }
+  .index-tabs { display: flex; gap: 2px; margin-bottom: 10px; background: var(--r-sunken); padding: 3px; border-radius: 12px; }
+  .index-tabs button { flex: 1; background: transparent; color: var(--r-muted); border: 0; padding: 7px 4px; font-size: 12.5px; font-weight: 700; border-radius: 9px; cursor: pointer; }
+  .index-tabs button.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 4px rgba(23,23,26,.12); }
+  .index-class { margin-bottom: 10px; }
+  .index-class-header { font-size: 12px; font-weight: 700; color: var(--r-ink2); padding: 6px 8px; background: var(--r-sunken); border-radius: 9px; display: flex; justify-content: space-between; gap: 6px; }
+  .index-class-header .count { color: var(--r-muted); font-weight: 600; font-size: 11.5px; flex: none; }
+  .index-class-list { padding: 3px 0 4px; }
+  .index-item { display: flex; align-items: center; gap: 6px; padding: 7px 8px; margin: 1px 0; border-radius: 9px; cursor: pointer; font-size: 13px; color: var(--r-ink); transition: background .15s; }
+  .index-item:hover { background: var(--r-sunken); }
+  .index-item.active { background: var(--r-accent-soft); color: var(--r-accent-ink); font-weight: 700; }
+  .index-item .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .index-item .dot.square { border-radius: 2px; }
+  .index-item .att-bar { width: 16px; height: 4px; border-radius: 2px; margin-left: 4px; flex-shrink: 0; }
+  .index-item .meta { color: var(--r-faint); font-size: 11px; margin-left: auto; white-space: nowrap; }
+  .mk { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 6px; line-height: 1.5; flex: none; }
+  .mk-bd { background: var(--r-sunken); color: var(--r-accent); }
+  .mk-star { background: var(--r-note-soft); color: var(--r-note); }
+  .mk-out { background: var(--r-sunken); color: var(--r-muted); }
+  .mk-urgent { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+
+  /* 관계도 캔버스 */
+  .canvas-wrap { position: relative; overflow: auto; background: var(--r-card); border-radius: var(--r-radius); padding: 12px; -webkit-overflow-scrolling: touch; min-height: 0; scrollbar-width: thin; }
+  .canvas-inner { position: relative; min-height: 100%; }
+  .relations-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; transition: opacity .25s; }
+  .relations-svg.hidden { opacity: 0; }
+  .group-block { background: rgba(255,255,255,.72); border-radius: 18px; padding: 12px; margin-bottom: 10px; position: relative; }
+  .group-title { font-size: 14px; font-weight: 700; color: var(--r-ink); margin: 0 0 10px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .group-title .count { background: var(--r-card); color: var(--r-muted); font-size: 11.5px; padding: 1px 8px; border-radius: 99px; font-weight: 700; }
+  .group-title .sub { color: var(--r-muted); font-size: 12px; font-weight: 600; }
+  .group-title .sub:empty { display: none; }
+  .card-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .card { background: var(--r-card); border: 1.5px solid transparent; border-radius: 14px; padding: 9px 11px 9px 13px; min-width: 150px; cursor: pointer; position: relative; z-index: 2; touch-action: manipulation; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(23,23,26,.06); transition: transform .16s var(--r-ease), box-shadow .2s, border-color .2s, opacity .2s; }
+  .card:active { transform: scale(.97); }
+  @media (hover: hover) { .card:hover { box-shadow: 0 8px 18px -10px rgba(23,23,26,.3); transform: translateY(-1px); } }
+  .card.active { border-color: var(--r-accent); box-shadow: 0 0 0 3px var(--r-accent-soft); }
+  .card.dimmed { opacity: .25; }
+  .card .att-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .card .card-name { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; line-height: 1.3; }
+  .card .card-name .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .card .card-name .dot.square { border-radius: 3px; }
+  .card .card-meta { font-size: 11.5px; color: var(--r-muted); margin-top: 3px; line-height: 1.4; }
+  .card .card-school { font-size: 11px; color: var(--r-muted); margin-top: 1px; font-weight: 600; }
+  .card .card-att { font-size: 11px; margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+  .card .card-att .att-label { font-weight: 700; padding: 1px 7px; border-radius: 7px; }
+  .card .card-att .att-raw { color: var(--r-faint); font-size: 11px; }
+  .card .card-badges { order: 5; display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+  .card .card-badges:empty { display: none; }
+  .badge-mini { font-size: 10.5px; padding: 1px 6px; border-radius: 6px; font-weight: 700; line-height: 1.5; }
+  .badge-mini.star { background: var(--r-note-soft); color: var(--r-note); }
+  .badge-mini.absent { background: var(--r-sunken); color: var(--r-muted); }
+  .badge-mini.birthday { background: var(--r-sunken); color: var(--r-accent); }
+  .badge-mini.visit { background: var(--r-sunken); color: var(--r-accent-ink); }
+  .badge-mini.prayer { background: var(--r-sunken); color: var(--r-accent-ink); }
+  .card.birthday-month { background: #fff; border-color: var(--r-line); }
+  .card.birthday-month.active { border-color: var(--r-accent); }
+  .card.teacher { background: var(--r-card); border: 1.5px dashed #C6D0D5; }
+  .card.teacher.active { border: 1.5px solid var(--r-accent); }
+  .card.teacher .card-att, .card.teacher .att-strip { display: none; }
+  .card-rel-icons { display: flex; gap: 3px; margin-top: 6px; }
+  .card-rel-icons:empty { display: none; }
+  .card-rel-icons .ri { width: 7px; height: 7px; border-radius: 50%; }
+
+  /* 긴급 기도제목 */
+  .prayer-block { background: var(--r-sunken); }
+  .prayer-block .group-title { color: var(--r-ink); }
+  .prayer-block .group-title .count { background: var(--r-accent); color: #fff; }
+  .prayer-card { background: var(--r-card); border-radius: 14px; padding: 11px 13px; min-width: 200px; cursor: pointer; flex: 1 1 calc(33.333% - 6px); position: relative; z-index: 2; transition: transform .16s var(--r-ease), box-shadow .2s; }
+  .prayer-card:active { transform: scale(.98); }
+  @media (hover: hover) { .prayer-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(31,113,159,.5); } }
+  .prayer-card.urgent::before { content: ''; position: absolute; top: 11px; right: 11px; width: 8px; height: 8px; background: var(--r-warn); border-radius: 50%; }
+  .prayer-card .pr-student { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+  .prayer-card .pr-student .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .prayer-card .pr-student .pr-meta { color: var(--r-muted); font-weight: 600; font-size: 11.5px; margin-left: 2px; }
+  .prayer-card .pr-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.35; }
+  .prayer-card .pr-content { font-size: 12.5px; color: var(--r-ink2); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .prayer-card .pr-date { font-size: 11.5px; color: var(--r-accent-ink); margin-top: 6px; font-weight: 700; }
+
+  /* 상세 패널 */
+  .detail-name { font-size: 22px; font-weight: 700; margin-bottom: 2px; letter-spacing: -.03em; }
+  .detail-meta { font-size: 13px; color: var(--r-muted); margin-bottom: 10px; }
+  .detail-section { margin: 14px 0; }
+  .detail-section h3 { font-size: 12.5px; color: var(--r-muted); font-weight: 700; margin: 0 0 6px; }
+  .detail-section .content { font-size: 13.5px; line-height: 1.65; color: var(--r-ink2); background: var(--r-sunken); border-radius: 12px; padding: 10px 12px; }
+  .badge { display: inline-block; font-size: 11.5px; padding: 2px 8px; border-radius: 7px; margin: 0 3px 4px 0; font-weight: 700; background: var(--r-sunken); color: var(--r-ink2); }
+  .badge.star { background: var(--r-note-soft); color: var(--r-note); }
+  .badge.absent { background: var(--r-sunken); color: var(--r-muted); }
+  .badge.faith { background: var(--r-sunken); color: var(--r-ink2); }
+  .badge.bd { background: var(--r-sunken); color: var(--r-accent); }
+  .rel-list { list-style: none; padding: 0; margin: 0; }
+  .rel-list li { padding: 9px 11px; background: var(--r-sunken); border-radius: 11px; margin-bottom: 4px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: background .15s, transform .16s var(--r-ease); }
+  .rel-list li:hover { background: var(--run-press); }
+  .rel-list li:active { transform: scale(.98); }
+  .rel-list li .rel-note { color: var(--r-muted); }
+  .rel-list .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .rel-none { color: var(--r-faint); font-size: 12.5px; }
+  .pr-mini { background: var(--r-sunken); border-radius: 11px; padding: 9px 11px; margin-bottom: 6px; font-size: 12.5px; cursor: pointer; }
+  .pr-mini .pr-mini-title { color: var(--r-ink); font-weight: 700; margin-bottom: 3px; }
+  .pr-mini .pr-mini-content { color: var(--r-ink2); line-height: 1.5; }
+  .pr-mini .pr-mini-meta { color: var(--r-accent-ink); font-size: 11.5px; margin-top: 4px; }
+  .visit-mini { background: var(--r-sunken); border-radius: 11px; padding: 9px 11px; margin-bottom: 6px; font-size: 12.5px; }
+  .visit-mini .visit-mini-meta { color: var(--r-accent-ink); font-weight: 700; margin-bottom: 4px; }
+  .visit-mini .visit-mini-content { color: var(--r-ink2); line-height: 1.55; }
+  .visit-mini .visit-mini-prayer { color: var(--r-ink2); line-height: 1.5; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(203,61,51,.35); }
+
+  /* 범례 */
+  .rel-legend { background: var(--r-card); border-radius: var(--r-radius-sm); padding: 12px 16px; font-size: 12px; color: var(--r-muted); font-weight: 600; display: flex; gap: 8px 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-shape { width: 11px; height: 11px; border-radius: 50%; }
+  .legend-shape.square { border-radius: 3px; }
+  .legend-line { width: 22px; height: 3px; border-radius: 2px; }
+  .legend-line.dashed { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px); height: 2px; }
+
+  /* 모바일 명단 서랍 */
+  .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 82%; max-width: 330px; background: var(--r-card); z-index: 100; transform: translateX(-100%); transition: transform .3s var(--r-ease); overflow-y: auto; padding: 16px 14px; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: none; border-radius: 0 24px 24px 0; }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { margin: 0 0 12px; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(23,23,26,.35); z-index: 99; opacity: 0; pointer-events: none; transition: opacity .25s; display: none; }
+  .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+
+  /* 모바일 상세 시트 */
+  .bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86dvh; background: var(--r-card); border-radius: 26px 26px 0 0; z-index: 105; transform: translateY(105%); transition: transform .35s var(--r-ease); overflow-y: auto; padding: 0 18px; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: none; box-shadow: 0 -16px 40px -12px rgba(23,23,26,.3); }
+  .bottom-sheet.open { transform: translateY(0); }
+  .sheet-handle { width: 40px; height: 5px; background: var(--r-line); border-radius: 9px; margin: 10px auto 14px; }
+  .sheet-close { position: absolute; right: 14px; top: 12px; background: var(--r-sunken); border: 0; color: var(--r-ink); width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
+
+  /* 모달 (심방·공지·기도) */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(23,23,26,.4); z-index: 150; opacity: 0; pointer-events: none; transition: opacity .25s; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal { background: var(--r-card); border-radius: 24px; max-width: 760px; width: 100%; max-height: 88dvh; overflow-y: auto; box-shadow: 0 30px 70px -20px rgba(23,23,26,.45); transform: translateY(16px) scale(.98); transition: transform .3s var(--r-ease); }
+  .modal-overlay.open .modal { transform: none; }
+  .modal-header, .ann-bureau-header { position: sticky; top: 0; background: var(--r-card); padding: 18px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 2; border-bottom: 1px solid var(--r-line); }
+  .modal-header h2, .ann-bureau-header h2 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .ann-bureau-header h2::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--bureau-color, var(--r-accent)); flex: none; }
+  .ann-bureau-header .sub { font-size: 12.5px; color: var(--r-muted); margin-top: 2px; }
+  .modal .close { background: var(--r-sunken); border: 0; color: var(--r-ink); width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .modal-body { padding: 16px 20px 22px; }
+  .ann-item { background: var(--r-card); border: 1.5px solid var(--r-line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; transition: border-color .25s, box-shadow .25s; }
+  .ann-item.focus { border-color: var(--r-accent); box-shadow: 0 0 0 3px var(--r-accent-soft); }
+  .ann-item-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .ann-item-title { font-size: 15px; font-weight: 700; flex: 1; min-width: 120px; }
+  .ann-item-date { font-size: 12px; color: var(--r-muted); background: var(--r-sunken); padding: 2px 8px; border-radius: 7px; font-weight: 600; }
+  .ann-item-deadline { font-size: 12px; color: var(--r-note); background: var(--r-note-soft); padding: 2px 8px; border-radius: 7px; font-weight: 700; }
+  .ann-item-deadline.urgent { color: var(--r-warn-ink); background: var(--r-warn-soft); }
+  .ann-item-who { font-size: 12.5px; color: var(--r-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ann-item-who strong { color: var(--r-ink); }
+  .ann-item-content { font-size: 13.5px; line-height: 1.7; color: var(--r-ink2); padding: 10px 12px; background: var(--r-sunken); border-radius: 12px; border-left: 3px solid var(--bureau-color, var(--r-accent)); }
+  .ann-item-actions { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+  .ann-url-btn { background: var(--r-sunken); color: var(--r-ink2); border: 0; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .ann-url-btn:hover { color: var(--r-ink); }
+  .ann-url-text { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 11px; color: var(--r-faint); word-break: break-all; flex: 1; }
+  .ann-empty-msg { text-align: center; color: var(--r-muted); padding: 30px 20px; font-size: 13.5px; }
+  .ann-howto { background: var(--r-sunken); border-radius: 14px; padding: 12px 14px; margin-top: 16px; font-size: 12.5px; color: var(--r-muted); line-height: 1.7; }
+  .ann-howto strong { color: var(--r-ink); }
+  .ann-howto code { background: var(--r-card); padding: 1px 5px; border-radius: 5px; color: var(--r-accent-ink); font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: 11.5px; word-break: break-all; }
+  .visit-log { background: var(--r-card); border: 1.5px solid var(--r-line); border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+  .visit-log-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--r-line); flex-wrap: wrap; }
+  .visit-pastor { font-weight: 700; font-size: 14.5px; }
+  .visit-date { color: var(--r-muted); font-size: 12px; background: var(--r-sunken); padding: 2px 8px; border-radius: 7px; font-weight: 600; }
+  .visit-students { color: var(--r-muted); font-size: 12px; margin-left: auto; }
+  .visit-student-block { margin-bottom: 14px; }
+  .visit-student-block:last-child { margin-bottom: 0; }
+  .visit-student-name { font-size: 14px; font-weight: 700; margin-bottom: 6px; cursor: pointer; display: inline-block; padding: 4px 11px; background: var(--r-accent-soft); color: var(--r-accent-ink); border-radius: 99px; transition: transform .16s var(--r-ease); }
+  .visit-student-name:active { transform: scale(.96); }
+  .visit-content { font-size: 13px; line-height: 1.7; color: var(--r-ink2); margin-bottom: 8px; padding: 9px 12px; background: var(--r-sunken); border-radius: 12px; }
+  .visit-prayer { font-size: 13px; line-height: 1.65; color: var(--r-ink2); padding: 9px 12px; background: var(--r-sunken); border-radius: 12px; }
+  .visit-prayer strong { color: var(--r-accent); }
+
+  /* 토스트 */
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity .25s, transform .3s var(--r-ease); z-index: 200; pointer-events: none; box-shadow: 0 10px 30px -10px rgba(23,23,26,.5); max-width: calc(100vw - 32px); text-align: center; line-height: 1.5; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .fab { display: none; }
+
+  @media (max-width: 900px) {
+    .rel-layout { display: block; height: auto; min-height: 0; }
+    aside.left, aside.right { display: none; }
+    .canvas-wrap { overflow: visible; padding: 10px; border-radius: 20px; }
+    .group-block { padding: 10px; border-radius: 16px; }
+    .card { min-width: 0; flex: 1 1 calc(50% - 4px); }
+    .prayer-card { flex: 1 1 100%; min-width: 0; }
+    .grade-row { gap: 5px; }
+    .grade-pill { padding: 5px 9px; font-size: 12px; }
+    .toggle-line { display: none; }
+    #mode-chips .chip-label { display: none; }
+    .term-bar { padding: 8px; }
+    .term-bar .label { display: none; }
+    .term-toggle { flex: 1 1 100%; }
+    .term-toggle button { flex: 1; padding: 7px 6px; font-size: 12.5px; }
+    .term-bar { gap: 2px; }
+    .term-bar .back-link { padding: 4px 6px 0; font-size: 12px; }
+    .drawer, .drawer-overlay, .bottom-sheet { display: block; }
+    .bottom-sheet { z-index: 105; }
+    .toast { bottom: calc(var(--r-tabs-h) + env(safe-area-inset-bottom, 0px) + 24px); }
+    .fab { display: grid; place-items: center; position: fixed; right: 16px; bottom: calc(var(--r-tabs-h) + env(safe-area-inset-bottom, 0px) + 22px); background: var(--r-accent); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 16px; font-size: 18px; font-weight: 700; box-shadow: 0 10px 24px -8px rgba(31,113,159,.6); cursor: pointer; z-index: 45; }
+    .fab.toggle-line-fab { right: 72px; background: var(--r-card); color: var(--r-accent-ink); box-shadow: 0 10px 24px -10px rgba(23,23,26,.35), inset 0 0 0 1.5px var(--r-accent-soft); }
+    .fab.toggle-line-fab.off { color: var(--r-faint); }
+    .modal-overlay { padding: 12px; align-items: flex-end; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .modal { max-height: calc(100dvh - 40px); border-radius: 22px; }
+    .modal-body { padding: 14px 14px 18px; }
+    .rel-legend { padding: 12px 14px; margin-bottom: 72px; }
+  }
+  @media (min-width: 901px) {
+    .mobile-only { display: none !important; }
+    .bottom-sheet, .drawer, .drawer-overlay { display: none !important; }
+  }
+  @media (max-width: 460px) {
+    .rel-actions .r-btn { padding: 9px 11px; gap: 6px; }
+  }
+  @media (max-width: 350px) {
+    .visit-btn-label { display: none; }
+  }
+
+  /* ===== 로그인 ===== */
+  #gate-root { position: fixed; inset: 0; z-index: 9999; background: var(--r-bg); overflow-y: auto; }
+  #gate-root.hidden { display: none !important; }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=3"></script>
+
+<!-- 로그인 화면 -->
+<div id="gate-root">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+      <h1>관계도</h1>
+      <p class="r-gate-sub">교사·사역자만 볼 수 있어요. 접근 키를 넣어 주세요.</p>
+      <div class="r-field">
+        <label for="gate-input">접근 키</label>
+        <input id="gate-input" class="r-input" type="password" autocomplete="off" placeholder="접근 키" autofocus>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="checkGate()">들어가기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">학생 관계와 상황 메모가 있는 비공개 페이지예요. 화면을 밖으로 공유하지 마세요.</div>
+    </div>
+  </div>
+</div>
+
+<div data-r-nav></div>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=16"></script>
+
+<script>
+const PRIVATE_KEY = 'runners2026@jesus';
+function showGate(msg) {
+  document.getElementById('gate-root').classList.remove('hidden');
+  document.getElementById('gate-err').textContent = msg || '';
+}
+function hideGate() {
+  document.getElementById('gate-root').classList.add('hidden');
+  const showTerm = () => { document.getElementById('term-bar').style.display = 'flex'; };
+  if (document.getElementById('term-bar')) showTerm(); else document.addEventListener('DOMContentLoaded', showTerm);
+  const me = localStorage.getItem('mock_teacher');
+  if (window.RunnersNav) { if (me) RunnersNav.setUser({ name: me, admin: false }); RunnersNav.onLogout = logout; }
+}
+function logout() {
+  localStorage.removeItem('teacher_key');
+  localStorage.removeItem('mock_teacher');
+  location.href = 'relations.html';
+}
+function checkGate() {
+  const v = document.getElementById('gate-input').value.trim();
+  if (v === PRIVATE_KEY) {
+    localStorage.setItem('teacher_key', v);
+    location.search = '?key=' + encodeURIComponent(v);
+  } else {
+    showGate('키가 맞지 않아요');
+  }
+}
+(function gate() {
+  const params = new URLSearchParams(location.search);
+  const urlKey = params.get('key');
+  const saved = localStorage.getItem('teacher_key') || localStorage.getItem('access_pin'); // 승인받고 로그인한 기기는 다시 묻지 않는다
+  if (urlKey === PRIVATE_KEY) {
+    localStorage.setItem('teacher_key', urlKey);
+    hideGate();
+  } else if (saved === PRIVATE_KEY) {
+    location.search = '?key=' + encodeURIComponent(saved);
+  } else {
+    showGate();
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'gate-input') checkGate();
+    });
+  }
+})();
+</script>
+
+<main class="r-wrap rel-main">
+  <div class="rel-head">
+    <div class="r-hello">
+      <h1>관계도</h1>
+      <div class="r-hello-sub subtitle" id="rel-sub">2026 1학기 · 17반 편성</div>
+    </div>
+    <div class="rel-actions">
+      <button class="r-btn r-btn-soft mobile-only" id="menu-btn" aria-label="전체 명단"><span data-ic="users"></span>명단</button>
+      <a class="r-btn r-btn-soft" href="./cells.html" title="3학기 셀편성"><span data-ic="puzzle"></span>3학기 셀편성</a>
+      <button class="r-btn r-btn-soft" id="visit-btn" aria-label="심방 일지" title="목사 심방 일지"><span data-ic="book"></span><span class="visit-btn-label">심방 일지</span></button>
+    </div>
+  </div>
+
+  <!-- 1학기 / 3학기 토글 바 (2026-09-01: 기존 "2학기" 라벨이 실제로는 3학기였음이 확인되어 표기만 정정) -->
+  <div class="term-bar" id="term-bar" style="display:none">
+    <span class="label">학기</span>
+    <div class="term-toggle">
+      <button id="term-1" class="active" onclick="setTerm('h1')">1학기 (1~5월, 17반)</button>
+      <button id="term-2" onclick="setTerm('h2')">3학기 (6~8월, 12셀+Sp)</button>
+    </div>
+    <a class="back-link" href="teachers.html">셀편성으로</a>
+  </div>
+
+  <form class="rel-lock" id="rel-lock" hidden>
+    <label for="rel-code">학생 메모 · 관계 · 심방 · 기도제목은 관계도 코드를 넣으면 보여요.</label>
+    <div class="rel-lock-row"><input type="password" id="rel-code" class="r-input" placeholder="관계도 코드" autocomplete="off"><button class="r-btn r-btn-accent" type="submit">열기</button></div>
+    <div class="rel-lock-err" id="rel-lock-err" role="status"></div>
+  </form>
+  <div class="ann-banner" id="ann-banner"></div>
+  <div class="bd-banner" id="bd-banner"></div>
+
+  <section class="r-tile rel-tools">
+    <div class="search-row">
+      <input type="text" id="search" class="r-input" placeholder="이름으로 찾기" autocomplete="off" />
+    </div>
+
+    <div class="chip-row" id="mode-chips">
+      <span class="chip-label">그룹화</span>
+      <button class="chip active" data-mode="class">반별</button>
+      <button class="chip" data-mode="grade">학년별</button>
+      <button class="chip" data-mode="attendance">출석률별</button>
+      <button class="chip" data-mode="family">가족</button>
+      <button class="chip" data-mode="friend">친한 관계</button>
+      <button class="chip" data-mode="conflict">갈등·분리</button>
+      <button class="chip" data-mode="care">담임·케어</button>
+      <button class="chip" data-mode="school">같은 학교</button>
+      <button class="chip" data-mode="ride">동반 등교</button>
+      <button class="chip" data-mode="star">집중 케어</button>
+      <button class="chip" data-mode="visited">심방 받은</button>
+    </div>
+
+    <div class="grade-row">
+      <button class="grade-pill active" data-show="1"><span class="dot" style="background:#A9CFE1"></span>1학년</button>
+      <button class="grade-pill active" data-show="2"><span class="dot" style="background:#5E9FC1"></span>2학년</button>
+      <button class="grade-pill active" data-show="3"><span class="dot" style="background:#1F719F"></span>3학년</button>
+      <button class="grade-pill active" data-show="T"><span class="dot" style="background:#8A979F;border-radius:3px"></span>교사</button>
+      <button class="toggle-line active" id="toggle-line">관계선 표시</button>
+    </div>
+
+    <div class="grade-row" id="att-row">
+      <span class="chip-label">출석률</span>
+      <button class="grade-pill active" data-att="1"><span class="dot" style="background:#1F719F"></span>매우 우수</button>
+      <button class="grade-pill active" data-att="2"><span class="dot" style="background:#8DB6CC"></span>양호</button>
+      <button class="grade-pill active" data-att="3"><span class="dot" style="background:#E3A49D"></span>저조</button>
+      <button class="grade-pill active" data-att="4"><span class="dot" style="background:#CB3D33"></span>장결</button>
+      <button class="grade-pill active" data-att="0"><span class="dot" style="background:#D3DCE0"></span>미상</button>
+    </div>
+  </section>
+
+  <div class="rel-layout">
+    <aside class="left">
+      <h2>전체 명단</h2>
+      <div class="index-tabs">
+        <button data-view="class" class="active">반별</button>
+        <button data-view="grade">학년별</button>
+        <button data-view="alpha">가나다</button>
+      </div>
+      <div id="index-body"></div>
+    </aside>
+    <div class="canvas-wrap" id="canvas-wrap">
+      <div class="canvas-inner">
+        <svg class="relations-svg" id="rel-svg"></svg>
+        <div id="groups"></div>
+      </div>
+    </div>
+    <aside class="right">
+      <h2>상세 정보</h2>
+      <div id="detail-desktop">
+        <div class="empty">카드를 누르면 상세 정보와 관계 목록이 나와요.</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="rel-legend">
+    <div class="legend-item"><span class="legend-shape" style="background:#A9CFE1"></span> 1학년</div>
+    <div class="legend-item"><span class="legend-shape" style="background:#5E9FC1"></span> 2학년</div>
+    <div class="legend-item"><span class="legend-shape" style="background:#1F719F"></span> 3학년</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#8A979F"></span> 교사</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#1F719F"></span> Lv1 매우 우수</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#8DB6CC"></span> Lv2 양호</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#E3A49D"></span> Lv3 저조</div>
+    <div class="legend-item"><span class="legend-shape square" style="background:#CB3D33"></span> Lv4 장결</div>
+    <div class="legend-item" style="color:#17171A"><span class="legend-line" style="background:#17171A"></span> 가족</div>
+    <div class="legend-item" style="color:#1F719F"><span class="legend-line" style="background:#1F719F"></span> 친한 관계</div>
+    <div class="legend-item" style="color:#CB3D33"><span class="legend-line dashed"></span> 갈등·분리</div>
+    <div class="legend-item" style="color:#5E9FC1"><span class="legend-line dashed"></span> 담임·케어</div>
+    <div class="legend-item" style="color:#B4C1C9"><span class="legend-line dashed"></span> 같은 학교</div>
+    <div class="legend-item" style="color:#8A979F"><span class="legend-line dashed"></span> 동반 등교</div>
+  </div>
+</main>
+
+<div class="drawer-overlay" id="drawer-overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    전체 명단
+    <button class="icon-btn" id="drawer-close" aria-label="닫기"><span data-ic="close"></span></button>
+  </div>
+  <div class="index-tabs">
+    <button data-view-m="class" class="active">반별</button>
+    <button data-view-m="grade">학년별</button>
+    <button data-view-m="alpha">가나다</button>
+  </div>
+  <div id="index-body-mobile"></div>
+</aside>
+
+<div class="bottom-sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <button class="sheet-close" id="sheet-close" aria-label="닫기"><span data-ic="close"></span></button>
+  <div id="detail-mobile"></div>
+</div>
+
+<button class="fab toggle-line-fab" id="fab-line" aria-label="관계선 켜기/끄기"><span data-ic="link"></span></button>
+<button class="fab" id="fab-legend" aria-label="범례">?</button>
+
+<div class="modal-overlay" id="visit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>목사 심방 일지</h2>
+      <button class="close" id="visit-modal-close" aria-label="닫기"><span data-ic="close"></span></button>
+    </div>
+    <div class="modal-body" id="visit-modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="ann-modal">
+  <div class="modal">
+    <div class="ann-bureau-header" id="ann-modal-header">
+      <div>
+        <h2 id="ann-modal-title">공지</h2>
+        <div class="sub" id="ann-modal-sub"></div>
+      </div>
+      <button class="close" id="ann-modal-close" aria-label="닫기"><span data-ic="close"></span></button>
+    </div>
+    <div class="modal-body" id="ann-modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prayer-modal">
+  <div class="modal">
+    <div class="ann-bureau-header" id="prayer-modal-header" style="--bureau-color:#1F719F">
+      <div>
+        <h2 id="prayer-modal-title">긴급 기도제목</h2>
+        <div class="sub" id="prayer-modal-sub"></div>
+      </div>
+      <button class="close" id="prayer-modal-close" aria-label="닫기"><span data-ic="close"></span></button>
+    </div>
+    <div class="modal-body" id="prayer-modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 잠금 (관계도 코드, AES-GCM). 암호문은 assets/relations.enc.json ===== */
+const RelLock = (() => {
+  const enc8 = s => new TextEncoder().encode(s), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const self = { open: false };
+  self.unlock = async code => {
+    let box;
+    try { const r = await fetch('assets/relations.enc.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status === 404 ? 'none' : 'net'); box = await r.json(); }
+    catch (e) { throw new Error(e.message === 'none' ? 'none' : 'net'); }
+    const b = await crypto.subtle.importKey('raw', enc8(code), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(box.salt), iterations: box.iter, hash: 'SHA-256' }, b, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    let t;
+    try { t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.cipher))); } catch (e) { throw new Error('code'); }
+    try { sessionStorage.setItem('rel_code', code); } catch (e) {}
+    return JSON.parse(t);
+  };
+  return self;
+})();
+/* ===== 데이터 ===== */
+const GRADE_COLOR = { 1:'#A9CFE1', 2:'#5E9FC1', 3:'#1F719F' };
+const TEACHER_COLOR = '#8A979F';
+const ATT_COLOR = { 1:'#1F719F', 2:'#8DB6CC', 3:'#E3A49D', 4:'#CB3D33', 0:'#D3DCE0' };
+const ATT_INK = { 1:'#1F719F', 2:'#3B7390', 3:'#A5453D', 4:'#B8332A', 0:'#7A828A' };
+const ATT_LABEL = { 1:'매우 우수', 2:'양호', 3:'저조', 4:'장결', 0:'미상' };
+const REL_STYLE = {
+  family:   { color:'#17171A', width:2.5, dash:'',     label:'가족' },
+  friend:   { color:'#1F719F', width:2,   dash:'',     label:'친한 관계' },
+  conflict: { color:'#CB3D33', width:2,   dash:'6,4',  label:'갈등·분리' },
+  care:     { color:'#5E9FC1', width:1.8, dash:'2,4',  label:'담임·케어' },
+  school:   { color:'#B4C1C9', width:1.2,   dash:'1,3',  label:'같은 학교' },
+  ride:     { color:'#8A979F', width:1.8, dash:'5,5',  label:'동반 등교' },
+};
+
+/* 출석률 등급화: rate 값 → 1~4 + 미상(0) */
+function attLevel(p) {
+  if (!p) return 0;
+  // raw 값이 명시되어 있으면 그대로 사용
+  if (typeof p.attLevel === 'number') return p.attLevel;
+  const r = p.attRate;
+  if (r === undefined || r === null || r === '') return 0;
+  if (r === 'A') return 1;
+  if (r === 'B') return 2;
+  if (r === 'C') return 3;
+  if (r === 'D') return 4;
+  if (typeof r === 'number') {
+    if (r >= 0.85) return 1;
+    if (r >= 0.5)  return 2;
+    if (r >= 0.2)  return 3;
+    return 4;
+  }
+  return 0;
+}
+
+// students: 교적부 attRate + 생일(MM-DD)
+// 학교·생일·신앙·집중 케어·상황 메모는 관계도 코드로 연 뒤에 채운다
+const students = [
+  {"id":"이하준","grade":1,"gender":"남","cls":"01","cls2":"Sp6","attRate":0,"absent":true},
+  {"id":"이윤서","grade":1,"gender":"여","cls":"01","cls2":"미편성","attRate":0.16,"absent":true},
+  {"id":"김다은","grade":3,"gender":"여","cls":"01","cls2":"셀09","attRate":0.84},
+  {"id":"나정인","grade":3,"gender":"여","cls":"01","cls2":"셀09","attRate":0.95},
+  {"id":"서이수","grade":3,"gender":"여","cls":"01","cls2":"셀01","attRate":1},
+  {"id":"최승아","grade":3,"gender":"여","cls":"01","cls2":"Sp1","attRate":0,"absent":true},
+  {"id":"나호윤","grade":1,"gender":"남","cls":"02","cls2":"셀10","attRate":1},
+  {"id":"안민혁","grade":1,"gender":"남","cls":"02","cls2":"셀03","attRate":0.86},
+  {"id":"이주형","grade":1,"gender":"여","cls":"02","cls2":"셀10","attRate":1},
+  {"id":"박진서","grade":3,"gender":"여","cls":"02","cls2":"Sp4","attRate":0.24},
+  {"id":"임소명","grade":3,"gender":"여","cls":"02","cls2":"Sp4","attRate":0.24},
+  {"id":"박민주","grade":1,"gender":"여","cls":"03","cls2":"Sp5","attRate":0,"absent":true},
+  {"id":"이빛가온","grade":1,"gender":"남","cls":"03","cls2":"셀04","attRate":0.89},
+  {"id":"이서후","grade":1,"gender":"여","cls":"03","cls2":"셀06","attRate":0.84},
+  {"id":"김주하","grade":2,"gender":"여","cls":"03","cls2":"셀12","attRate":0.47},
+  {"id":"배유나","grade":2,"gender":"여","cls":"03","cls2":"셀10","attRate":0.05,"absent":true},
+  {"id":"임태민","grade":2,"gender":"남","cls":"03","cls2":"셀06","attRate":0.32},
+  {"id":"김한결","grade":1,"gender":"남","cls":"04","cls2":"셀06","attRate":0.89},
+  {"id":"최수지","grade":1,"gender":"여","cls":"04","cls2":"셀11","attRate":1},
+  {"id":"박근희","grade":1,"gender":"여","cls":"04","cls2":"미편성","attRate":"","attLevel":0},
+  {"id":"강은교","grade":2,"gender":"여","cls":"04","cls2":"셀02","attRate":0.95},
+  {"id":"연해준","grade":2,"gender":"남","cls":"04","cls2":"셀02","attRate":1},
+  {"id":"원대연","grade":2,"gender":"남","cls":"04","cls2":"셀04","attRate":0.95},
+  {"id":"한미소","grade":2,"gender":"여","cls":"04","cls2":"미편성","attRate":0.06,"absent":true},
+  {"id":"김재원","grade":1,"gender":"남","cls":"05","cls2":"Sp3","attRate":0,"absent":true},
+  {"id":"하은유","grade":1,"gender":"여","cls":"05","cls2":"셀01","attRate":0.95},
+  {"id":"김유진","grade":2,"gender":"여","cls":"05","cls2":"Sp3","attRate":0,"absent":true},
+  {"id":"민예원","grade":2,"gender":"여","cls":"05","cls2":"셀05","attRate":0.89},
+  {"id":"김도연","grade":2,"gender":"여","cls":"05","cls2":"셀05","attRate":0.89},
+  {"id":"전지훈","grade":2,"gender":"남","cls":"05","cls2":"셀04","attRate":0.26},
+  {"id":"오현우","grade":1,"gender":"남","cls":"06","cls2":"셀04","attRate":1},
+  {"id":"하어림","grade":1,"gender":"남","cls":"06","cls2":"Sp4","attRate":0,"absent":true},
+  {"id":"김나현","grade":2,"gender":"여","cls":"06","cls2":"셀05","attRate":0,"absent":true},
+  {"id":"유재희","grade":2,"gender":"여","cls":"06","cls2":"셀12","attRate":0.89},
+  {"id":"이준호","grade":2,"gender":"남","cls":"06","cls2":"셀04","attRate":0.26},
+  {"id":"홍기진","grade":2,"gender":"남","cls":"06","cls2":"셀01","attRate":0.95},
+  {"id":"송준원","grade":1,"gender":"남","cls":"07","cls2":"셀11","attRate":0.17,"absent":true},
+  {"id":"이주안","grade":1,"gender":"남","cls":"07","cls2":"미편성","attRate":0,"absent":true},
+  {"id":"장지현","grade":2,"gender":"여","cls":"07","cls2":"셀01","attRate":0.95},
+  {"id":"유나린","grade":2,"gender":"여","cls":"07","cls2":"셀02","attRate":1},
+  {"id":"이가영","grade":2,"gender":"여","cls":"07","cls2":"셀11","attRate":0.53},
+  {"id":"박시우","grade":1,"gender":"남","cls":"08","cls2":"Sp4","attRate":0,"absent":true},
+  {"id":"조한나","grade":1,"gender":"여","cls":"08","cls2":"셀06","attRate":0.95},
+  {"id":"최유현","grade":1,"gender":"여","cls":"08","cls2":"셀11","attRate":0.84},
+  {"id":"김라일","grade":2,"gender":"남","cls":"08","cls2":"셀03","attRate":1},
+  {"id":"김채은","grade":2,"gender":"여","cls":"08","cls2":"셀12","attRate":0.21},
+  {"id":"양소희","grade":2,"gender":"여","cls":"08","cls2":"셀08","attRate":0.42},
+  {"id":"박동하","grade":1,"gender":"남","cls":"09","cls2":"셀11","attRate":0.32},
+  {"id":"오은수","grade":1,"gender":"여","cls":"09","cls2":"셀08","attRate":0.79},
+  {"id":"곽지원","grade":3,"gender":"남","cls":"09","cls2":"셀09","attRate":0.42},
+  {"id":"박지호","grade":3,"gender":"여","cls":"09","cls2":"셀03","attRate":0.79},
+  {"id":"정원영","grade":3,"gender":"남","cls":"09","cls2":"Sp5","attRate":0.16,"absent":true},
+  {"id":"조인상","grade":3,"gender":"여","cls":"09","cls2":"셀02","attRate":1},
+  {"id":"김강희","grade":1,"gender":"여","cls":"10","cls2":"Sp3","attRate":0,"absent":true},
+  {"id":"박서연","grade":1,"gender":"여","cls":"10","cls2":"Sp3","attRate":0.74},
+  {"id":"박지웅","grade":1,"gender":"남","cls":"10","cls2":"셀06","attRate":0.95},
+  {"id":"백결","grade":3,"gender":"남","cls":"10","cls2":"Sp2","attRate":0.05,"absent":true},
+  {"id":"조강인","grade":3,"gender":"남","cls":"10","cls2":"셀07","attRate":0.47},
+  {"id":"조혁준","grade":3,"gender":"남","cls":"10","cls2":"Sp2","attRate":0,"absent":true},
+  {"id":"고예나","grade":1,"gender":"여","cls":"11","cls2":"Sp1","attRate":0.11,"absent":true},
+  {"id":"김정록","grade":1,"gender":"남","cls":"11","cls2":"셀07","attRate":1},
+  {"id":"김민채","grade":3,"gender":"여","cls":"11","cls2":"Sp1","attRate":0,"absent":true},
+  {"id":"송성모","grade":3,"gender":"미상","cls":"11","cls2":"Sp1","attRate":0,"absent":true},
+  {"id":"양인혁","grade":3,"gender":"남","cls":"11","cls2":"셀09","attRate":1},
+  {"id":"한채은","grade":3,"gender":"여","cls":"11","cls2":"셀03","attRate":1},
+  {"id":"정태율","grade":1,"gender":"남","cls":"12","cls2":"셀07","attRate":0.95},
+  {"id":"최지은","grade":1,"gender":"여","cls":"12","cls2":"셀05","attRate":0.95},
+  {"id":"김도헌","grade":3,"gender":"남","cls":"12","cls2":"Sp6","attRate":0.05,"absent":true},
+  {"id":"김준수","grade":3,"gender":"남","cls":"12","cls2":"셀03","attRate":0.74},
+  {"id":"정승빈","grade":3,"gender":"여","cls":"12","cls2":"셀12","attRate":1},
+  {"id":"최지윤","grade":3,"gender":"여","cls":"12","cls2":"Sp2","attRate":0,"absent":true},
+  {"id":"권하율","grade":1,"gender":"남","cls":"13","cls2":"셀01","attRate":0.89},
+  {"id":"김강은","grade":1,"gender":"여","cls":"13","cls2":"셀12","attRate":1},
+  {"id":"명주원","grade":3,"gender":"남","cls":"13","cls2":"셀02","attRate":0.95},
+  {"id":"오희수","grade":3,"gender":"여","cls":"13","cls2":"Sp5","attRate":0.16,"absent":true},
+  {"id":"최가은","grade":3,"gender":"여","cls":"13","cls2":"셀08","attRate":0.74},
+  {"id":"최서윤","grade":3,"gender":"여","cls":"13","cls2":"Sp2","attRate":0,"absent":true},
+  {"id":"윤성하","grade":1,"gender":"남","cls":"14","cls2":"셀10","attRate":0.78},
+  {"id":"이서현","grade":1,"gender":"여","cls":"14","cls2":"Sp6","attRate":0,"absent":true},
+  {"id":"김은우","grade":3,"gender":"여","cls":"14","cls2":"셀08","attRate":0.78},
+  {"id":"심희은","grade":3,"gender":"여","cls":"14","cls2":"셀08","attRate":1},
+  {"id":"이소민","grade":3,"gender":"여","cls":"14","cls2":"Sp6","attRate":0.11,"absent":true},
+  {"id":"이에녹","grade":3,"gender":"남","cls":"14","cls2":"셀07","attRate":1},
+  {"id":"장세민","grade":3,"gender":"남","cls":"14","cls2":"Sp5","attRate":0.22},
+  {"id":"김은","grade":1,"gender":"여","cls":"신규","cls2":"셀01","attRate":"","attLevel":0},
+  {"id":"윤서희","grade":2,"gender":"여","cls":"신규","cls2":"셀05","attRate":"","attLevel":0},
+  {"id":"박재영","grade":1,"gender":"남","cls":"신규","cls2":"셀10","attRate":"","attLevel":0},
+  {"id":"최민호","grade":2,"gender":"남","cls":"08","cls2":"셀07","attRate":"","attLevel":0},
+  {"id":"이소현","grade":1,"gender":"여","cls":"14","cls2":"셀10","attRate":"","attLevel":0},
+  {"id":"주성","grade":3,"gender":"남","cls":"09","cls2":"셀09","attRate":"","attLevel":0}
+];
+
+const teachers = [
+  {id:'전성희', cls:'01', role:'담임'},
+  {id:'안강훈', cls:'02', role:'담임'},
+  {id:'조세경', cls:'02', role:'부담임'},
+  {id:'최희승', cls:'03', role:'담임'},
+  {id:'곽현',   cls:'03', role:'부담임'},
+  {id:'이윤정', cls:'04', role:'담임'},
+  {id:'정명경', cls:'04', role:'부담임'},
+  {id:'이수지', cls:'05', role:'담임'},
+  {id:'이유성', cls:'06', role:'담임 · 홍보국장', position:'홍보국장'},
+  {id:'김주영', cls:'06', role:'부담임'},
+  {id:'박진호', cls:'07', role:'담임'},
+  {id:'이승헌', cls:'07', role:'부담임/헬퍼'},
+  {id:'양지현', cls:'08', role:'담임'},
+  {id:'김광현', cls:'08', role:'부담임 · 교육국장', position:'교육국장'},
+  {id:'이규리', cls:'09', role:'담임'},
+  {id:'오은규', cls:'09', role:'부담임'},
+  {id:'박정향', cls:'10', role:'담임'},
+  {id:'정유빈', cls:'10', role:'부담임'},
+  {id:'우서현', cls:'11', role:'담임(다음 텀 부재)'},
+  {id:'박대철', cls:'12', role:'담임'},
+  {id:'김희원', cls:'12', role:'부담임'},
+  {id:'오덕현', cls:'13', role:'담임 · 미디어국장', position:'미디어국장'},
+  {id:'석준원', cls:'14', role:'담임 · 총무', position:'총무'},
+  {id:'고은솔', cls:'14', role:'부담임'},
+  {id:'안종범', cls:'국장단', role:'부장집사', position:'부장집사'},
+  {id:'송진우', cls:'국장단', role:'예배국장', position:'예배국장'},
+  {id:'오신영', cls:'국장단', role:'담당 목사', position:'담당 목사'},
+  {id:'박해니', cls:'11', role:'부담임'},
+];
+
+const edges = [];
+
+/* ===== 심방 일지 데이터 ===== */
+const visitLogs = [];
+
+// 학생 → 심방 기록 인덱스
+const visitsByStudent = {};
+function indexVisits() { visitLogs.forEach(log => {
+  log.students.forEach(s => {
+    (visitsByStudent[s.name] = visitsByStudent[s.name] || []).push({
+      logId: log.id, pastor: log.pastor, date: log.date,
+      content: s.content, prayer: s.prayer,
+    });
+  });
+}); }
+
+/* ===== 유틸 ===== */
+
+/* ===== 학기 토글 (1학기 / 3학기) ===== */
+let CURRENT_TERM = 'h1';  // 'h1' | 'h2'
+const TERM_CONFIG = {
+  h1: {
+    field: 'cls',
+    order: ['01','02','03','04','05','06','07','08','09','10','11','12','13','14','신규','미편성','헬퍼','국장단'],
+    label: c => {
+      if (c === '국장단') return '국장단 (담임 외)';
+      if (c === '헬퍼') return '헬퍼';
+      if (c === '미편성') return '3학기 미편성 (떠남·정보 부족)';
+      if (c === '신규') return '3학기 신규 학생';
+      return c + '반';
+    },
+  },
+  h2: {
+    field: 'cls2',
+    order: ['셀01','셀02','셀03','셀04','셀05','셀06','셀07','셀08','셀09','셀10','셀11','셀12','Sp1','Sp2','Sp3','Sp4','Sp5','Sp6','미편성','헬퍼','국장단'],
+    label: c => {
+      if (c === '국장단') return '국장단';
+      if (c === '헬퍼') return '헬퍼';
+      if (c === '미편성') return '3학기 미편성';
+      if (c.startsWith('셀')) return `소그룹반 ${parseInt(c.slice(1),10)}`;
+      if (c.startsWith('Sp')) return `더 자주 보고 싶은 친구들`;
+      return c;
+    },
+  },
+};
+function termField() { return TERM_CONFIG[CURRENT_TERM].field; }
+function termFieldOf(p) { const f = termField(); return p[f] || p.cls; }
+function termOrder() { return TERM_CONFIG[CURRENT_TERM].order; }
+function termLabel(c) { return TERM_CONFIG[CURRENT_TERM].label(c); }
+
+/* ===== 반/셀 → 담임/부담임 매핑 ===== */
+const TEACHERS_H1 = {
+  '01': {h:'전성희', s:''},
+  '02': {h:'안강훈', s:'조세경'},
+  '03': {h:'최희승', s:'곽현'},
+  '04': {h:'이윤정', s:'정명경'},
+  '05': {h:'이수지', s:''},
+  '06': {h:'이유성', s:'김주영'},
+  '07': {h:'박진호', s:'이승헌'},
+  '08': {h:'양지현', s:'김광현'},
+  '09': {h:'이규리', s:'오은규'},
+  '10': {h:'박정향', s:'정유빈'},
+  '11': {h:'우서현', s:''},
+  '12': {h:'박대철', s:'김희원'},
+  '13': {h:'오덕현', s:''},
+  '14': {h:'석준원', s:'고은솔'},
+};
+const TEACHERS_H2 = {
+  '셀01': {h:'이윤정', s:'이승헌'},
+  '셀02': {h:'정명경', s:'조세경'},
+  '셀03': {h:'전성희', s:''},
+  '셀04': {h:'박대철', s:'김희원'},
+  '셀05': {h:'이수지', s:'박해니'},
+  '셀06': {h:'정유빈', s:''},
+  '셀07': {h:'양지현', s:'송진우'},
+  '셀08': {h:'이유성', s:'이규리'},
+  '셀09': {h:'오덕현', s:'김주영'},
+  '셀10': {h:'최희승', s:''},
+  '셀11': {h:'석준원', s:''},
+  '셀12': {h:'고은솔', s:'오은규'},
+};
+function termTeachers(c) {
+  const map = CURRENT_TERM === 'h1' ? TEACHERS_H1 : TEACHERS_H2;
+  return map[c] || null;
+}
+function termSub(c) {
+  const t = termTeachers(c);
+  if (!t) return '';
+  const parts = [];
+  if (t.h) parts.push(`담임 ${t.h}`);
+  if (t.s) parts.push(`부담임 ${t.s}`);
+  return parts.join(' · ');
+}
+function setTerm(t) {
+  if (CURRENT_TERM === t) return;
+  CURRENT_TERM = t;
+  document.getElementById('term-1').classList.toggle('active', t === 'h1');
+  document.getElementById('term-2').classList.toggle('active', t === 'h2');
+  // 헤더 부제 갱신
+  const sub = document.getElementById('rel-sub');
+  if (sub) sub.textContent = t === 'h1' ? '2026 1학기 · 17반 편성' : '2026 3학기 · 12 소그룹 + 보고 싶은 친구들 6';
+  if (typeof rebuild === 'function') rebuild();
+  else { if (typeof buildGroups==='function') buildGroups(); if (typeof buildIndex==='function') buildIndex(); }
+}
+
+const personById = {};
+[...students, ...teachers].forEach(p => { personById[p.id] = p; });
+
+function isTeacher(id) { return teachers.find(t => t.id === id); }
+function gradeKey(p) { if (!p) return 'X'; if (isTeacher(p.id)) return 'T'; return String(p.grade); }
+function personColor(p) {
+  if (!p) return '#D3DCE0';
+  if (isTeacher(p.id)) return TEACHER_COLOR;
+  return GRADE_COLOR[p.grade] || '#8A979F';
+}
+function attRateText(p) {
+  if (!p) return '';
+  const r = p.attRate;
+  if (r === undefined || r === '') return '미상';
+  if (typeof r === 'string') return r;
+  return (r*100).toFixed(0) + '%';
+}
+/* ===== 생일 유틸 ===== */
+const TODAY = new Date();
+function parseBD(bd) {
+  if (!bd || typeof bd !== 'string' || !/^\d{2}-\d{2}$/.test(bd)) return null;
+  const [m, d] = bd.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  return { m, d };
+}
+function isBirthdayThisMonth(bd) {
+  const p = parseBD(bd);
+  if (!p) return false;
+  return p.m === TODAY.getMonth() + 1;
+}
+function isBirthdayToday(bd) {
+  const p = parseBD(bd);
+  if (!p) return false;
+  return p.m === TODAY.getMonth() + 1 && p.d === TODAY.getDate();
+}
+function daysUntilBirthday(bd) {
+  const p = parseBD(bd);
+  if (!p) return null;
+  const y = TODAY.getFullYear();
+  const today0 = new Date(y, TODAY.getMonth(), TODAY.getDate());
+  let target = new Date(y, p.m - 1, p.d);
+  if (target < today0) target = new Date(y + 1, p.m - 1, p.d);
+  return Math.round((target - today0) / (1000*60*60*24));
+}
+function bdLabel(bd) {
+  const p = parseBD(bd);
+  if (!p) return '';
+  return `${p.m}/${p.d}`;
+}
+
+function unionGroups(relType) {
+  const parent = {};
+  function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+  function union(a,b) { const ra = find(a), rb = find(b); if (ra !== rb) parent[ra] = rb; }
+  const persons = new Set();
+  edges.filter(e => e.rel === relType).forEach(e => { persons.add(e.from); persons.add(e.to); });
+  persons.forEach(p => { parent[p] = p; });
+  edges.filter(e => e.rel === relType).forEach(e => { if (parent[e.from] !== undefined && parent[e.to] !== undefined) union(e.from, e.to); });
+  const groups = {};
+  persons.forEach(p => { const r = find(p); if (!groups[r]) groups[r] = []; groups[r].push(p); });
+  return Object.values(groups);
+}
+
+/* ===== 상태 ===== */
+const state = {
+  mode: 'class',
+  showGrades: { 1:true, 2:true, 3:true, T:true },
+  showAtt: { 0:true, 1:true, 2:true, 3:true, 4:true },
+  activeId: null,
+  hoverId: null,
+  showLines: true,
+};
+const isMobile = () => window.innerWidth <= 900;
+
+const POSITION_ORDER = ['담당 목사','부장집사','총무','교육국장','예배국장','미디어국장','홍보국장'];
+function positionRank(p) {
+  if (!p || !p.position) return 99;
+  const i = POSITION_ORDER.indexOf(p.position);
+  return i === -1 ? 99 : i;
+}
+
+function shouldShow(p) {
+  if (!state.showGrades[gradeKey(p)]) return false;
+  if (!isTeacher(p.id)) {
+    const lvl = attLevel(p);
+    if (!state.showAtt[lvl]) return false;
+  }
+  return true;
+}
+
+/* ===== 좌측 인덱스 ===== */
+function buildIndexInto(containerId, view) {
+  const body = document.getElementById(containerId);
+  body.innerHTML = '';
+  const all = [
+    ...students.map(s => ({...s, _type:'student'})),
+    ...teachers.map(t => ({...t, _type:'teacher', grade:'T'}))
+  ];
+  let groups = {}, order = [];
+  if (view === 'class') {
+    const co = termOrder();
+    co.forEach(c => { groups[c]=[]; order.push(c); });
+    all.forEach(p => { const c = termFieldOf(p); if (groups[c]) groups[c].push(p); });
+    // 국장단 인덱스에도 직책자 모두 (담임반과 중복)
+    teachers.filter(t => t.position && t.cls !== '국장단').forEach(t => {
+      const dup = {...t, _type:'teacher', grade:'T'};
+      if (!groups['국장단'].find(x => x.id === t.id)) groups['국장단'].push(dup);
+    });
+    order = order.filter(c => groups[c] && groups[c].length);
+    order.forEach(c => groups[c].sort((a,b) => {
+      if (a._type !== b._type) return a._type==='teacher' ? -1 : 1;
+      if (c === '국장단') return positionRank(a) - positionRank(b);
+      return (a.grade||9) - (b.grade||9);
+    }));
+  } else if (view === 'grade') {
+    order = ['T','1','2','3']; order.forEach(g => groups[g] = []);
+    all.forEach(p => { const g = p._type==='teacher' ? 'T' : String(p.grade); if (!groups[g]) return; groups[g].push(p); });
+    order = order.filter(g => groups[g] && groups[g].length);
+    Object.keys(groups).forEach(g => groups[g].sort((a,b)=>(a.cls||'').localeCompare(b.cls||'')));
+  } else {
+    groups['ALL'] = all.slice().sort((a,b) => a.id.localeCompare(b.id,'ko'));
+    order = ['ALL'];
+  }
+  order.forEach(g => {
+    const items = groups[g];
+    if (!items || !items.length) return;
+    const wrap = document.createElement('div'); wrap.className='index-class';
+    const head = document.createElement('div'); head.className='index-class-header';
+    const headLabel = view==='class' ? termLabel(g) : view==='grade' ? (g==='T'?'교사':g+'학년') : '전체';
+    const headSub = view==='class' ? termSub(g) : '';
+    head.innerHTML = `<span>${headLabel}${headSub?` <span style="color:var(--r-muted);font-weight:600;font-size:11px;">${headSub}</span>`:''}</span><span class="count">${items.length}</span>`;
+    wrap.appendChild(head);
+    const list = document.createElement('div'); list.className='index-class-list';
+    items.forEach(it => {
+      const el = document.createElement('div');
+      el.className = 'index-item';
+      el.dataset.id = it.id;
+      const dc = it._type==='teacher' ? TEACHER_COLOR : personColor(it);
+      const dcls = it._type==='teacher' ? 'dot square' : 'dot';
+      const bdMark = it._type !== 'teacher' && (isBirthdayToday(it.birthday) || isBirthdayThisMonth(it.birthday)) ? '<span class="mk mk-bd">생일</span>' : '';
+      const ic = bdMark + (it.star?'<span class="mk mk-star">집중</span>':'') + (it.absent?'<span class="mk mk-out">장결</span>':'');
+      const lvl = attLevel(it);
+      const attBar = it._type==='teacher' ? '' : `<span class="att-bar" style="background:${ATT_COLOR[lvl]}"></span>`;
+      const meta = it._type==='teacher' ? it.role : (it.grade?it.grade+'학':'')+(it.gender?' '+it.gender[0]:'');
+      el.innerHTML = `<span class="${dcls}" style="background:${dc}"></span>${it.id}${ic}${attBar}<span class="meta">${meta||''}</span>`;
+      el.addEventListener('click', () => { activateCard(it.id, true); closeDrawer(); });
+      list.appendChild(el);
+    });
+    wrap.appendChild(list);
+    body.appendChild(wrap);
+  });
+}
+
+/* ===== 그룹화 ===== */
+function buildGroups() {
+  const wrap = document.getElementById('groups');
+  wrap.innerHTML = '';
+  // 모든 모드에서 맨 위에 긴급 기도제목 박스
+  const prayerBlock = buildPrayerBlock();
+  if (prayerBlock) wrap.appendChild(prayerBlock);
+  const all = [...students, ...teachers].filter(shouldShow);
+  let blocks = [];
+
+  if (state.mode === 'class') {
+    const co = termOrder();
+    co.forEach(c => {
+      let items = all.filter(p => termFieldOf(p) === c);
+      if (c === '국장단') items.sort((a,b) => positionRank(a) - positionRank(b));
+      if (items.length) blocks.push({ title: termLabel(c), items, sub: termSub(c) });
+    });
+  } else if (state.mode === 'grade') {
+    [['T','교사'],['1','1학년'],['2','2학년'],['3','3학년']].forEach(([k, label]) => {
+      const items = all.filter(p => gradeKey(p) === k);
+      if (items.length) blocks.push({ title:label, items, sub:'' });
+    });
+  } else if (state.mode === 'attendance') {
+    [[1,'Lv1 매우 우수 (A · 85%+)'],[2,'Lv2 양호 (B · 50~84%)'],[3,'Lv3 저조 (C · 20~49%)'],[4,'Lv4 장결 (D · 0~19%)'],[0,'미상']].forEach(([k,label]) => {
+      const items = all.filter(p => !isTeacher(p.id) && attLevel(p) === k);
+      if (items.length) blocks.push({ title:label, items, sub:`${items.length}명` });
+    });
+    const tcs = all.filter(p => isTeacher(p.id));
+    if (tcs.length) blocks.push({ title:'교사', items:tcs, sub:'참고용' });
+  } else if (state.mode === 'school') {
+    const sm = {};
+    all.forEach(p => { const s = (p.school && p.school.trim()) || '학교 미입력'; (sm[s] = sm[s] || []).push(p); });
+    Object.keys(sm).sort((a,b) => sm[b].length - sm[a].length).forEach(k => {
+      if (k === '학교 미입력') return;
+      blocks.push({ title:k, items:sm[k], sub:`${sm[k].length}명` });
+    });
+    if (sm['학교 미입력']) blocks.push({ title:'학교 미입력', items:sm['학교 미입력'], sub:'' });
+  } else if (state.mode === 'star') {
+    const items = all.filter(p => p.star);
+    blocks.push({ title:'집중 케어', items, sub:`${items.length}명` });
+    const others = all.filter(p => !p.star);
+    if (others.length) blocks.push({ title:'그 외 전체', items:others, sub:'참고용' });
+  } else if (state.mode === 'visited') {
+    const items = all.filter(p => !isTeacher(p.id) && visitsByStudent[p.id]);
+    blocks.push({ title:'심방 받은 학생', items, sub:`${items.length}명` });
+    const others = all.filter(p => !visitsByStudent[p.id]);
+    if (others.length) blocks.push({ title:'그 외 전체', items:others, sub:'참고용' });
+  } else {
+    const groups = unionGroups(state.mode);
+    groups.sort((a,b) => b.length - a.length);
+    groups.forEach((groupIds, idx) => {
+      const items = groupIds.map(id => personById[id]).filter(p => p && shouldShow(p));
+      if (!items.length) return;
+      const title = `${REL_STYLE[state.mode].label} 그룹 #${idx+1}`;
+      const namesPreview = items.map(p=>p.id).join('·');
+      blocks.push({ title, items, sub: namesPreview.length>30 ? items.length+'명' : namesPreview });
+    });
+    const inRel = new Set(); groups.forEach(g => g.forEach(id => inRel.add(id)));
+    const rest = all.filter(p => !inRel.has(p.id));
+    if (rest.length) blocks.push({ title:'관계 없음', items:rest, sub:`${rest.length}명 (이 관계 외)` });
+  }
+
+  blocks.forEach(b => {
+    const block = document.createElement('div'); block.className = 'group-block';
+    block.innerHTML = `<div class="group-title"><span>${b.title}</span><span class="count">${b.items.length}</span><span class="sub">${b.sub||''}</span></div>`;
+    const grid = document.createElement('div'); grid.className = 'card-grid';
+    b.items.forEach(p => grid.appendChild(buildCard(p)));
+    block.appendChild(grid);
+    wrap.appendChild(block);
+  });
+
+  requestAnimationFrame(drawRelations);
+}
+
+function buildCard(p) {
+  const isT = !!isTeacher(p.id);
+  const card = document.createElement('div');
+  card.className = 'card' + (isT?' teacher':'');
+  card.dataset.id = p.id;
+  if (state.activeId === p.id) card.classList.add('active');
+  const color = personColor(p);
+  const dotCls = isT ? 'dot square' : 'dot';
+  const badges = [];
+  const isBdToday = isBirthdayToday(p.birthday);
+  const isBdMonth = isBirthdayThisMonth(p.birthday);
+  if (isBdToday) badges.push('<span class="badge-mini birthday">오늘 생일</span>');
+  else if (isBdMonth) badges.push('<span class="badge-mini birthday">이번 달 생일</span>');
+  if (p.star) badges.push('<span class="badge-mini star">집중</span>');
+  if (p.absent) badges.push('<span class="badge-mini absent">장결</span>');
+  const hasVisit = visitsByStudent[p.id] && visitsByStudent[p.id].length > 0;
+  if (hasVisit) { card.classList.add('visited'); badges.push('<span class="badge-mini visit">심방</span>'); }
+  const hasPrayer = !isT && getPrayersForStudent(p.id).length > 0;
+  if (hasPrayer) badges.push('<span class="badge-mini prayer">기도</span>');
+  const relIcons = [];
+  ['family','friend','conflict','care','school','ride'].forEach(r => {
+    const has = edges.some(e => e.rel===r && (e.from===p.id || e.to===p.id));
+    if (has) relIcons.push(`<span class="ri" style="background:${REL_STYLE[r].color}"></span>`);
+  });
+  const bdTxt = !isT && p.birthday ? bdLabel(p.birthday) : '';
+  const meta = isT ? `${p.cls}반 · ${p.role}` : `${p.cls}반 · ${p.grade}학년${p.gender?' · '+p.gender:''}${bdTxt?' · 생일 '+bdTxt:''}`;
+  const school = (!isT && p.school) ? `<div class="card-school">${p.school}</div>` : '';
+  if (!isT && (isBdToday || isBdMonth)) card.classList.add('birthday-month');
+  const lvl = attLevel(p);
+  const attStrip = isT ? '' : `<div class="att-strip" style="background:${ATT_COLOR[lvl]}"></div>`;
+  const attBlock = isT ? '' : `<div class="card-att">
+    <span class="att-label" style="background:${ATT_COLOR[lvl]}24;color:${ATT_INK[lvl]}">${ATT_LABEL[lvl]}</span>
+    <span class="att-raw">${attRateText(p)}</span>
+  </div>`;
+  card.innerHTML = `
+    ${attStrip}
+    <div class="card-badges">${badges.join('')}</div>
+    <div class="card-name"><span class="${dotCls}" style="background:${color}"></span>${p.id}</div>
+    <div class="card-meta">${meta}</div>
+    ${school}
+    ${attBlock}
+    <div class="card-rel-icons">${relIcons.join('')}</div>
+  `;
+  card.addEventListener('click', () => activateCard(p.id, false));
+  if (!('ontouchstart' in window)) {
+    card.addEventListener('mouseenter', () => { state.hoverId = p.id; highlight(); });
+    card.addEventListener('mouseleave', () => { state.hoverId = null; highlight(); });
+  }
+  return card;
+}
+
+function activateCard(id, scrollTo) {
+  state.activeId = id;
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+  document.querySelectorAll('.index-item').forEach(c => c.classList.toggle('active', c.dataset.id === id));
+  if (scrollTo) {
+    const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    if (card) card.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+  showDetail(id);
+  drawRelations();
+}
+
+/* ===== SVG ===== */
+function drawRelations() {
+  const svg = document.getElementById('rel-svg');
+  const inner = document.querySelector('.canvas-inner');
+  if (!svg || !inner) return;
+  if (!state.showLines) { svg.classList.add('hidden'); svg.innerHTML = ''; return; }
+  svg.classList.remove('hidden');
+  const w = inner.scrollWidth, h = inner.scrollHeight;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  svg.innerHTML = '';
+  const innerRect = inner.getBoundingClientRect();
+  const cards = {};
+  document.querySelectorAll('.card').forEach(c => {
+    const r = c.getBoundingClientRect();
+    if (!cards[c.dataset.id]) cards[c.dataset.id] = [];
+    cards[c.dataset.id].push({ x: r.left - innerRect.left + r.width/2, y: r.top - innerRect.top + r.height/2 });
+  });
+  edges.forEach(e => {
+    const aList = cards[e.from], bList = cards[e.to];
+    if (!aList || !bList) return;
+    let best = null;
+    aList.forEach(a => bList.forEach(b => {
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if (!best || d < best.d) best = { a, b, d };
+    }));
+    if (!best) return;
+    const st = REL_STYLE[e.rel];
+    const focusId = state.hoverId || state.activeId;
+    const isFocus = focusId && (focusId === e.from || focusId === e.to);
+    const isDimmed = focusId && !isFocus;
+    const isModeRel = state.mode === e.rel;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const dx = best.b.x - best.a.x, dy = best.b.y - best.a.y;
+    const mx = (best.a.x + best.b.x)/2, my = (best.a.y + best.b.y)/2;
+    const offset = Math.min(80, Math.abs(dx)*0.15 + Math.abs(dy)*0.05);
+    path.setAttribute('d', `M ${best.a.x} ${best.a.y} Q ${mx} ${my - offset} ${best.b.x} ${best.b.y}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', st.color);
+    path.setAttribute('stroke-width', (isFocus ? st.width+1.5 : (isModeRel ? st.width+0.5 : st.width)));
+    if (st.dash) path.setAttribute('stroke-dasharray', st.dash);
+    path.setAttribute('opacity', isDimmed ? 0.1 : (isModeRel ? 0.95 : 0.6));
+    path.setAttribute('stroke-linecap', 'round');
+    path.style.pointerEvents = 'stroke';
+    path.style.cursor = 'pointer';
+    path.addEventListener('click', () => showEdgeDetail(e));
+    const t = document.createElementNS('http://www.w3.org/2000/svg','title');
+    t.textContent = `${st.label}: ${e.from} ↔ ${e.to} — ${e.label||''}`;
+    path.appendChild(t);
+    svg.appendChild(path);
+  });
+}
+
+function highlight() {
+  const focusId = state.hoverId || state.activeId;
+  if (!focusId) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('dimmed'));
+  } else {
+    const connected = new Set([focusId]);
+    edges.forEach(e => { if (e.from === focusId) connected.add(e.to); if (e.to === focusId) connected.add(e.from); });
+    document.querySelectorAll('.card').forEach(c => c.classList.toggle('dimmed', !connected.has(c.dataset.id)));
+  }
+  drawRelations();
+}
+
+/* ===== 상세 ===== */
+function showDetail(id) {
+  const p = personById[id];
+  if (!p) return;
+  const html = renderDetailHTML(id, p);
+  document.getElementById('detail-desktop').innerHTML = html;
+  document.getElementById('detail-mobile').innerHTML = html;
+  if (isMobile()) openSheet();
+}
+
+function renderDetailHTML(id, p) {
+  const isT = !!isTeacher(id);
+  const badges = [];
+  if (p.star) badges.push('<span class="badge star">집중 케어</span>');
+  if (p.absent) badges.push('<span class="badge absent">장기결석</span>');
+  if (p.faith) badges.push('<span class="badge faith">신앙: '+p.faith+'</span>');
+  if (!isT) {
+    const lvl = attLevel(p);
+    badges.push(`<span class="badge" style="background:${ATT_COLOR[lvl]}24;color:${ATT_INK[lvl]}">출석: ${ATT_LABEL[lvl]} · ${attRateText(p)}</span>`);
+    if (p.birthday) {
+      const d = daysUntilBirthday(p.birthday);
+      const isToday = isBirthdayToday(p.birthday);
+      const tag = isToday ? '오늘 생일' : (d <= 14 ? `생일 D-${d}` : `생일 ${bdLabel(p.birthday)}`);
+      badges.push(`<span class="badge bd">${tag}</span>`);
+    }
+  }
+  const connected = edges.filter(e => e.from===id || e.to===id);
+  const byRel = { family:[], friend:[], conflict:[], care:[], school:[], ride:[] };
+  connected.forEach(e => {
+    const other = e.from===id ? e.to : e.from;
+    if (byRel[e.rel]) byRel[e.rel].push({ other, label: e.label||'', rel: e.rel });
+  });
+  function relList(arr) {
+    if (!RelLock.open) return '<span class="rel-none">잠겨 있어요</span>';
+    if (!arr.length) return '<span class="rel-none">없음</span>';
+    return '<ul class="rel-list">' + arr.map(r =>
+      `<li onclick="activateCard('${r.other}', true)">
+        <span class="dot" style="background:${REL_STYLE[r.rel].color}"></span>
+        <strong>${r.other}</strong> <span class="rel-note">${r.label}</span>
+      </li>`).join('') + '</ul>';
+  }
+  // 긴급 기도제목
+  let prayerSection = '';
+  if (!isT) {
+    const prs = getPrayersForStudent(id);
+    if (prs.length) {
+      prayerSection = '<div class="detail-section"><h3>긴급 기도제목</h3>' +
+        prs.map(pr => `
+          <div class="pr-mini" onclick="openPrayerModal('${pr.id}')">
+            <div class="pr-mini-title">${pr.urgent?'<span class="mk mk-urgent">긴급</span> ':''}${pr.title}</div>
+            <div class="pr-mini-content">${pr.content.split('\n')[0]}</div>
+            <div class="pr-mini-meta">${pr.date} · 눌러서 전체 보기</div>
+          </div>
+        `).join('') + '</div>';
+    }
+  }
+
+  // 심방 기록
+  let visitSection = '';
+  if (!isT && visitsByStudent[id]) {
+    const visits = visitsByStudent[id];
+    visitSection = '<div class="detail-section"><h3>심방 기록</h3>' +
+      visits.map(v => `
+        <div class="visit-mini">
+          <div class="visit-mini-meta">${v.pastor} 목사 · ${v.date}</div>
+          <div class="visit-mini-content">${v.content}</div>
+          ${v.prayer ? `<div class="visit-mini-prayer"><strong>기도제목:</strong> ${v.prayer}</div>` : ''}
+        </div>
+      `).join('') + '</div>';
+  }
+  const header = isT
+    ? `<div class="detail-name">${p.id}</div><div class="detail-meta">${p.cls}반 · ${p.role}</div>`
+    : `<div class="detail-name">${p.id}</div>
+       <div class="detail-meta">${p.cls}반 · ${p.grade}학년 · ${p.gender||''}${p.school?' · '+p.school:''}</div>
+       <div>${badges.join('')}</div>
+       <div class="detail-section"><h3>핵심 상황</h3><div class="content">${RelLock.open ? (p.notes||'(정보 없음)') : '위쪽에 관계도 코드를 넣으면 보여요.'}</div></div>
+       ${prayerSection}
+       ${visitSection}`;
+  return `
+    ${header}
+    <div class="detail-section"><h3>가족</h3>${relList(byRel.family)}</div>
+    <div class="detail-section"><h3>친한 관계</h3>${relList(byRel.friend)}</div>
+    <div class="detail-section"><h3>갈등·분리</h3>${relList(byRel.conflict)}</div>
+    <div class="detail-section"><h3>담임·케어</h3>${relList(byRel.care)}</div>
+    <div class="detail-section"><h3>같은 학교</h3>${relList(byRel.school)}</div>
+    <div class="detail-section"><h3>동반 등교</h3>${relList(byRel.ride)}</div>
+  `;
+}
+
+function showEdgeDetail(e) {
+  const html = `
+    <div class="detail-name">${e.from} ↔ ${e.to}</div>
+    <div class="detail-meta">${REL_STYLE[e.rel].label}</div>
+    <div class="detail-section"><h3>설명</h3><div class="content">${e.label||'(설명 없음)'}</div></div>
+    <div class="detail-section"><h3>인물</h3>
+      <ul class="rel-list">
+        <li onclick="activateCard('${e.from}', true)"><span class="dot" style="background:${personColor(personById[e.from])}"></span>${e.from}</li>
+        <li onclick="activateCard('${e.to}', true)"><span class="dot" style="background:${personColor(personById[e.to])}"></span>${e.to}</li>
+      </ul>
+    </div>`;
+  document.getElementById('detail-desktop').innerHTML = html;
+  document.getElementById('detail-mobile').innerHTML = html;
+  if (isMobile()) openSheet();
+}
+
+/* 모바일 드로어·시트 */
+function openDrawer() { document.getElementById('drawer').classList.add('open'); document.getElementById('drawer-overlay').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('drawer-overlay').classList.remove('open'); document.body.style.overflow = ''; }
+function openSheet() { document.getElementById('sheet').classList.add('open'); }
+function closeSheet() { document.getElementById('sheet').classList.remove('open'); }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), msg.length > 60 ? 5200 : 1800);
+}
+
+/* 이벤트 */
+document.querySelectorAll('.chip[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chip[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    buildGroups();
+    toast(btn.textContent + ' 기준');
+    btn.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+  });
+});
+document.querySelectorAll('.grade-pill[data-show]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const k = btn.dataset.show;
+    state.showGrades[k] = !state.showGrades[k];
+    btn.classList.toggle('off', !state.showGrades[k]);
+    btn.classList.toggle('active', state.showGrades[k]);
+    buildGroups();
+  });
+});
+document.querySelectorAll('.grade-pill[data-att]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const k = parseInt(btn.dataset.att, 10);
+    state.showAtt[k] = !state.showAtt[k];
+    btn.classList.toggle('off', !state.showAtt[k]);
+    btn.classList.toggle('active', state.showAtt[k]);
+    buildGroups();
+  });
+});
+document.getElementById('toggle-line').addEventListener('click', () => {
+  state.showLines = !state.showLines;
+  document.getElementById('toggle-line').classList.toggle('active', state.showLines);
+  drawRelations();
+  toast(state.showLines ? '관계선 표시' : '관계선 숨김');
+});
+document.getElementById('fab-line').addEventListener('click', () => {
+  state.showLines = !state.showLines;
+  document.getElementById('toggle-line').classList.toggle('active', state.showLines);
+  document.getElementById('fab-line').classList.toggle('off', !state.showLines);
+  drawRelations();
+  toast(state.showLines ? '관계선 표시' : '관계선 숨김');
+});
+document.querySelectorAll('.index-tabs button[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.index-tabs button[data-view]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildIndexInto('index-body', btn.dataset.view);
+  });
+});
+document.querySelectorAll('.index-tabs button[data-view-m]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.index-tabs button[data-view-m]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildIndexInto('index-body-mobile', btn.getAttribute('data-view-m'));
+  });
+});
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.trim();
+  if (!q) return;
+  const found = [...students, ...teachers].find(p => p.id.includes(q));
+  if (found) activateCard(found.id, true);
+});
+document.getElementById('menu-btn').addEventListener('click', openDrawer);
+document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+document.getElementById('drawer-overlay').addEventListener('click', closeDrawer);
+document.getElementById('sheet-close').addEventListener('click', closeSheet);
+let sheetStartY = null, sheetDeltaY = 0;
+const sheetEl = document.getElementById('sheet');
+sheetEl.addEventListener('touchstart', e => {
+  if (e.target.closest('.sheet-handle, .sheet-close')) {
+    sheetStartY = e.touches[0].clientY;
+    sheetEl.style.transition = 'none';
+  }
+}, {passive: true});
+sheetEl.addEventListener('touchmove', e => {
+  if (sheetStartY === null) return;
+  sheetDeltaY = e.touches[0].clientY - sheetStartY;
+  if (sheetDeltaY > 0) sheetEl.style.transform = `translateY(${sheetDeltaY}px)`;
+}, {passive: true});
+sheetEl.addEventListener('touchend', () => {
+  if (sheetStartY === null) return;
+  sheetEl.style.transition = '';
+  if (sheetDeltaY > 80) closeSheet();
+  sheetEl.style.transform = '';
+  sheetStartY = null; sheetDeltaY = 0;
+});
+document.getElementById('fab-legend').addEventListener('click', () => {
+  toast('점: 옅은 하늘 1학년 · 하늘 2학년 · 파랑 3학년 · 회색 교사 / 출석 막대: 파랑 우수 · 하늘 양호 · 옅은 빨강 저조 · 빨강 장결 / 선: 검정 가족 · 파랑 친함 · 빨강 갈등 · 하늘 케어 · 옅은 회색 같은 학교 · 회색 동반');
+});
+window.addEventListener('resize', () => requestAnimationFrame(drawRelations));
+document.getElementById('canvas-wrap').addEventListener('scroll', () => requestAnimationFrame(drawRelations));
+
+/* ===== 공지 시스템 ===== */
+// 각 국 정의 (포지션·색상)
+const BUREAUS = [
+  { key:'pastor',    pos:'담당 목사',   name:'오신영', color:'#1F719F' },
+  { key:'deacon',    pos:'부장집사',    name:'안종범', color:'#1F719F' },
+  { key:'treasurer', pos:'총무',       name:'석준원', color:'#1F719F' },
+  { key:'edu',       pos:'교육국',     name:'김광현', color:'#1F719F' },
+  { key:'worship',   pos:'예배국',     name:'송진우', color:'#1F719F' },
+  { key:'media',     pos:'미디어국',   name:'오덕현', color:'#1F719F' },
+  { key:'pr',        pos:'홍보국',     name:'이유성', color:'#1F719F' },
+];
+
+// 공지 데이터 — 새 공지 추가는 이 배열 끝에 append
+const ANNOUNCEMENTS = [
+  {
+    id: 'ann-001',
+    bureau: 'pastor',
+    title: '다음텀 라인업 편성',
+    date: '2026-05-20',
+    deadline: '2026-05-29',
+    content: '다음 텀(2학기) 반 편성을 진행 중입니다. 5/29까지 완료 예정.'
+  },
+  {
+    id: 'ann-002',
+    bureau: 'edu',
+    title: '1차 라인업 배분',
+    date: '2026-05-20',
+    deadline: '2026-05-23',
+    content: '각 반 선생님들은 현재 라인업에 대한 피드백 부탁드립니다.'
+  }
+];
+
+function bureauByKey(key) { return BUREAUS.find(b => b.key === key); }
+function announcementsByBureau(key) {
+  return ANNOUNCEMENTS.filter(a => a.bureau === key).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+}
+function isAnnouncementNew(a) {
+  if (!a || !a.deadline) return false;
+  const today = new Date();
+  const dl = new Date(a.deadline + 'T23:59:59');
+  return dl >= today;  // 마감 안 지났으면 "new"
+}
+
+function renderAnnouncementBanner() {
+  const banner = document.getElementById('ann-banner');
+  if (!banner) return;
+  const cards = BUREAUS.map(b => {
+    const list = announcementsByBureau(b.key);
+    const latest = list[0];
+    const hasNew = latest && isAnnouncementNew(latest);
+    const latestHTML = latest
+      ? `<div class="ann-latest">${latest.title}</div>${latest.deadline?`<div class="ann-deadline">~ ${latest.deadline.slice(5)}</div>`:''}`
+      : `<div class="ann-empty">아직 공지 없음</div>`;
+    return `<div class="ann-card${hasNew?' has-new':''}" data-bureau="${b.key}">
+      <div class="ann-role"><span class="ann-dot" style="background:${b.color}"></span>${b.pos}</div>
+      <div class="ann-name">${b.name}</div>
+      ${latestHTML}
+    </div>`;
+  }).join('');
+  banner.innerHTML = `
+    <div class="ann-banner-title">
+      <span class="ann-icon">${window.RunnersNav ? RunnersNav.icon('flag', 18) : ''}</span>
+      <span>목사님·각 국 공지</span>
+      <button class="ann-help" id="ann-help-btn">업데이트 방법</button>
+    </div>
+    <div class="ann-list">${cards}</div>
+  `;
+  banner.querySelectorAll('.ann-card').forEach(el => {
+    el.addEventListener('click', () => openAnnouncementModal(el.dataset.bureau));
+  });
+  document.getElementById('ann-help-btn').addEventListener('click', e => {
+    e.stopPropagation();
+    openAnnouncementHelp();
+  });
+}
+
+function openAnnouncementModal(bureauKey, focusAnnId) {
+  const b = bureauByKey(bureauKey);
+  if (!b) return;
+  const list = announcementsByBureau(bureauKey);
+  const header = document.getElementById('ann-modal-header');
+  header.style.setProperty('--bureau-color', b.color);
+  header.style.background = '';
+  document.getElementById('ann-modal-title').textContent = `${b.pos} 공지`;
+  document.getElementById('ann-modal-sub').textContent = `${b.name} · 공지 ${list.length}건`;
+  const body = document.getElementById('ann-modal-body');
+  body.style.setProperty('--bureau-color', b.color);
+  if (!list.length) {
+    body.innerHTML = '<div class="ann-empty-msg">아직 올라온 공지가 없어요.</div>' + howtoHTML();
+  } else {
+    body.innerHTML = list.map(a => `
+      <div class="ann-item" id="ann-${a.id}" style="--bureau-color:${b.color}">
+        <div class="ann-item-header">
+          <span class="ann-item-title">${a.title}</span>
+          <span class="ann-item-date">${a.date}</span>
+          ${a.deadline?`<span class="ann-item-deadline">~ ${a.deadline}</span>`:''}
+        </div>
+        <div class="ann-item-content">${a.content.replace(/\n/g,'<br>')}</div>
+        <div class="ann-item-actions">
+          <button class="ann-url-btn" data-ann="${a.id}">링크 복사</button>
+          <span class="ann-url-text">?ann=${a.id}</span>
+        </div>
+      </div>
+    `).join('') + howtoHTML();
+  }
+  body.querySelectorAll('.ann-url-btn').forEach(btn => {
+    btn.addEventListener('click', () => copyAnnouncementUrl(btn.dataset.ann));
+  });
+  document.getElementById('ann-modal').classList.add('open');
+  if (focusAnnId) {
+    setTimeout(() => {
+      const el = document.getElementById('ann-' + focusAnnId);
+      if (el) {
+        el.classList.add('focus');
+        el.scrollIntoView({ behavior:'smooth', block:'center' });
+      }
+    }, 200);
+  }
+}
+
+function howtoHTML() {
+  return `<div class="ann-howto">
+    <strong>공지 추가·수정 방법</strong><br>
+    1. 카톡으로 <strong>국 / 제목 / 마감일 / 내용</strong>을 보내주세요<br>
+    2. 또는 GitHub repo의 <code>관계도.html</code>에서 <code>ANNOUNCEMENTS</code> 배열에 직접 추가 후 push (1~2분 후 자동 반영)<br>
+    <br>
+    <strong>공지 링크 공유</strong><br>
+    각 공지 아래 <strong>링크 복사</strong> 버튼을 누르면 카톡에 붙여넣기 가능. 받는 사람이 링크를 누르면 바로 그 공지가 열립니다.
+  </div>`;
+}
+
+function openAnnouncementHelp() {
+  const header = document.getElementById('ann-modal-header');
+  header.style.background = '';
+  header.style.setProperty('--bureau-color', '#1F719F');
+  document.getElementById('ann-modal-title').textContent = '공지 도움말';
+  document.getElementById('ann-modal-sub').textContent = '공지 추가·수정·공유 방법';
+  document.getElementById('ann-modal-body').innerHTML = `
+    ${howtoHTML()}
+    <div class="ann-howto" style="margin-top:10px">
+      <strong>공지 구성</strong><br>
+      • <strong>국(bureau)</strong>: pastor (담당 목사) / deacon (부장집사) / treasurer (총무) / edu (교육국) / worship (예배국) / media (미디어국) / pr (홍보국)<br>
+      • <strong>제목(title)</strong>: 간결한 한 줄 요약<br>
+      • <strong>마감일(deadline)</strong>: YYYY-MM-DD 형식 (없어도 됨)<br>
+      • <strong>내용(content)</strong>: 상세 안내·당부 사항
+    </div>
+    <div class="ann-howto" style="margin-top:10px">
+      <strong>링크 형식</strong><br>
+      각 공지는 고유 ID를 가지며, <code>?ann=ann-001</code> 식의 deep link로 직접 접근할 수 있습니다.<br>
+      예: <code>https://tommyseok.github.io/nsdhs-runners/?ann=ann-001</code><br>
+      해당 URL을 카톡에 공유하면 받는 사람은 페이지 진입 즉시 그 공지가 펼쳐진 상태로 보게 됩니다.
+    </div>
+  `;
+  document.getElementById('ann-modal').classList.add('open');
+}
+
+function copyAnnouncementUrl(annId) {
+  const base = window.location.origin + window.location.pathname;
+  const url = `${base}?ann=${annId}`;
+  navigator.clipboard.writeText(url).then(() => {
+    toast('링크를 복사했어요');
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('링크를 복사했어요'); } catch(e) { toast('복사 실패 - URL: ' + url); }
+    document.body.removeChild(ta);
+  });
+}
+
+function closeAnnouncementModal() {
+  document.getElementById('ann-modal').classList.remove('open');
+}
+
+// 페이지 로드 시 ?ann=XXX 파라미터 확인
+function handleAnnouncementDeepLink() {
+  const params = new URLSearchParams(window.location.search);
+  const annId = params.get('ann');
+  if (!annId) return;
+  const a = ANNOUNCEMENTS.find(x => x.id === annId);
+  if (a) {
+    setTimeout(() => openAnnouncementModal(a.bureau, annId), 300);
+  }
+}
+
+/* ===== 긴급 기도제목 ===== */
+const PRAYER_REQUESTS = [];
+
+function getPrayersForStudent(name) {
+  return PRAYER_REQUESTS.filter(p => p.student === name);
+}
+
+function buildPrayerBlock() {
+  if (!PRAYER_REQUESTS.length) return null;
+  const block = document.createElement('div');
+  block.className = 'group-block prayer-block';
+  block.innerHTML = `<div class="group-title"><span>긴급 기도제목</span><span class="count">${PRAYER_REQUESTS.length}</span><span class="sub">함께 기도해 주세요</span></div>`;
+  const grid = document.createElement('div');
+  grid.className = 'card-grid';
+  PRAYER_REQUESTS.forEach(pr => {
+    const p = personById[pr.student];
+    const card = document.createElement('div');
+    card.className = 'prayer-card' + (pr.urgent ? ' urgent' : '');
+    card.dataset.prId = pr.id;
+    const color = p ? personColor(p) : TEACHER_COLOR;
+    const meta = p ? `${p.cls}반 · ${p.grade}학년` : '';
+    card.innerHTML = `
+      <div class="pr-student"><span class="dot" style="background:${color}"></span>${pr.student} <span class="pr-meta">${meta}</span></div>
+      <div class="pr-title">${pr.title}</div>
+      <div class="pr-content">${pr.content.split('\n')[0]}</div>
+      <div class="pr-date">${pr.date}${pr.urgent?' · 긴급':''}</div>
+    `;
+    card.addEventListener('click', () => openPrayerModal(pr.id));
+    grid.appendChild(card);
+  });
+  block.appendChild(grid);
+  return block;
+}
+
+function openPrayerModal(prId, focus = true) {
+  const list = PRAYER_REQUESTS.slice().sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  const body = document.getElementById('prayer-modal-body');
+  document.getElementById('prayer-modal-sub').textContent = `함께 기도해 주세요 · ${list.length}건`;
+  body.innerHTML = list.map(pr => {
+    const p = personById[pr.student];
+    const cls = p ? `${p.cls}반 ${p.grade}학년 ${p.gender||''}` : '';
+    return `
+      <div class="ann-item" id="pr-${pr.id}" style="--bureau-color:#1F719F">
+        <div class="ann-item-header">
+          <span class="ann-item-title">${pr.title}</span>
+          <span class="ann-item-date">${pr.date}</span>
+          ${pr.urgent ? `<span class="ann-item-deadline urgent">긴급</span>` : ''}
+        </div>
+        <div class="ann-item-who">
+          <strong>${pr.student}</strong> ${cls?'· '+cls:''}
+          <button class="ann-url-btn" data-go="${pr.student}" style="padding:3px 9px;font-size:11.5px">카드 보기</button>
+        </div>
+        <div class="ann-item-content">${pr.content.replace(/\n/g,'<br>')}</div>
+        <div class="ann-item-actions">
+          <button class="ann-url-btn" data-pr="${pr.id}">링크 복사</button>
+          <span class="ann-url-text">?prayer=${pr.id}</span>
+        </div>
+      </div>
+    `;
+  }).join('') + `<div class="ann-howto">
+    <strong>기도제목 추가·수정 방법</strong><br>
+    총무에게 <strong>학생 / 제목 / 내용 / 긴급 여부</strong>를 알려 주세요<br>
+    <br>
+    <strong>기도제목 링크</strong> — 각 기도제목 <strong>링크 복사</strong>로 카톡 공유. 받는 사람이 누르면 그 기도제목이 펼쳐진 상태로 페이지가 열립니다.
+  </div>`;
+  body.querySelectorAll('.ann-url-btn[data-pr]').forEach(btn => {
+    btn.addEventListener('click', () => copyPrayerUrl(btn.dataset.pr));
+  });
+  body.querySelectorAll('.ann-url-btn[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      closePrayerModal();
+      activateCard(btn.dataset.go, true);
+    });
+  });
+  document.getElementById('prayer-modal').classList.add('open');
+  if (focus && prId) {
+    setTimeout(() => {
+      const el = document.getElementById('pr-' + prId);
+      if (el) {
+        el.classList.add('focus');
+        el.scrollIntoView({ behavior:'smooth', block:'center' });
+      }
+    }, 200);
+  }
+}
+
+function closePrayerModal() { document.getElementById('prayer-modal').classList.remove('open'); }
+
+function copyPrayerUrl(prId) {
+  const base = window.location.origin + window.location.pathname;
+  const url = `${base}?prayer=${prId}`;
+  navigator.clipboard.writeText(url).then(() => toast('기도제목 링크를 복사했어요')).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('링크를 복사했어요'); } catch(e) { toast('복사 실패'); }
+    document.body.removeChild(ta);
+  });
+}
+
+function handlePrayerDeepLink() {
+  const params = new URLSearchParams(window.location.search);
+  const prId = params.get('prayer');
+  if (!prId) return;
+  if (PRAYER_REQUESTS.find(x => x.id === prId)) {
+    setTimeout(() => openPrayerModal(prId, true), 300);
+  }
+}
+
+/* ===== 상단 생일 알림 박스 (D-14 이내) ===== */
+function renderBirthdayBanner() {
+  const banner = document.getElementById('bd-banner');
+  if (!banner) return;
+  if (!RelLock.open) { banner.innerHTML = ''; return; }
+  const list = students
+    .filter(s => s.birthday)
+    .map(s => ({ s, days: daysUntilBirthday(s.birthday) }))
+    .filter(o => o.days !== null && o.days <= 14)
+    .sort((a,b) => a.days - b.days);
+  const monthName = (TODAY.getMonth()+1) + '월';
+  const bdIc = window.RunnersNav ? RunnersNav.icon('cal', 18) : '';
+  if (!list.length) {
+    banner.innerHTML = `<span class="bd-icon">${bdIc}</span><span class="bd-title">${monthName}</span><span class="bd-empty">앞으로 2주 안에 생일인 친구가 없어요</span>`;
+    return;
+  }
+  const itemsHTML = list.map(o => {
+    const isToday = o.days === 0;
+    const dLabel = isToday ? '오늘!' : `D-${o.days}`;
+    return `<span class="bd-item${isToday?' today':''}" data-id="${o.s.id}">${o.s.id} <span class="d-day">(${bdLabel(o.s.birthday)} · ${dLabel})</span></span>`;
+  }).join('');
+  banner.innerHTML = `<span class="bd-icon">${bdIc}</span><span class="bd-title">앞으로 2주 안에 생일</span><div class="bd-list">${itemsHTML}</div>`;
+  banner.querySelectorAll('.bd-item').forEach(el => {
+    el.addEventListener('click', () => activateCard(el.dataset.id, true));
+  });
+}
+
+/* ===== 심방 일지 모달 ===== */
+function renderVisitModal() {
+  const body = document.getElementById('visit-modal-body');
+  if (!RelLock.open) { body.innerHTML = '<div class="r-empty">관계도 코드를 넣으면 심방 일지가 보여요.</div>'; return; }
+  if (!visitLogs.length) {
+    body.innerHTML = '<div class="r-empty">아직 심방 기록이 없어요.</div>';
+    return;
+  }
+  const sorted = visitLogs.slice().sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  body.innerHTML = sorted.map(log => `
+    <div class="visit-log">
+      <div class="visit-log-header">
+        <span class="visit-pastor">${log.pastor} 목사</span>
+        <span class="visit-date">${log.date}</span>
+        <span class="visit-students">${log.students.map(s=>s.name).join(' · ')}</span>
+      </div>
+      ${log.students.map(s => {
+        const p = personById[s.name];
+        const cls = p ? p.cls+'반 ' + p.grade + '학년' : '';
+        return `
+        <div class="visit-student-block">
+          <div class="visit-student-name" data-name="${s.name}">${s.name} ${cls?'· '+cls:''}</div>
+          <div class="visit-content">${s.content}</div>
+          ${s.prayer ? `<div class="visit-prayer"><strong>기도제목:</strong> ${s.prayer}</div>` : ''}
+        </div>
+      `;}).join('')}
+    </div>
+  `).join('');
+  body.querySelectorAll('.visit-student-name').forEach(el => {
+    el.addEventListener('click', () => {
+      closeVisitModal();
+      activateCard(el.dataset.name, true);
+    });
+  });
+}
+function openVisitModal() { renderVisitModal(); document.getElementById('visit-modal').classList.add('open'); }
+function closeVisitModal() { document.getElementById('visit-modal').classList.remove('open'); }
+document.getElementById('visit-btn').addEventListener('click', openVisitModal);
+document.getElementById('visit-modal-close').addEventListener('click', closeVisitModal);
+document.getElementById('visit-modal').addEventListener('click', e => {
+  if (e.target.id === 'visit-modal') closeVisitModal();
+});
+
+// 공지 모달 닫기 이벤트
+document.getElementById('ann-modal-close').addEventListener('click', closeAnnouncementModal);
+document.getElementById('ann-modal').addEventListener('click', e => {
+  if (e.target.id === 'ann-modal') closeAnnouncementModal();
+});
+// 기도제목 모달 닫기 이벤트
+document.getElementById('prayer-modal-close').addEventListener('click', closePrayerModal);
+document.getElementById('prayer-modal').addEventListener('click', e => {
+  if (e.target.id === 'prayer-modal') closePrayerModal();
+});
+
+buildIndexInto('index-body', 'class');
+buildIndexInto('index-body-mobile', 'class');
+buildGroups();
+renderAnnouncementBanner();
+renderBirthdayBanner();
+handleAnnouncementDeepLink();
+handlePrayerDeepLink();
+setTimeout(drawRelations, 150);
+
+/* 관계도 코드로 열면 메모·관계·심방·기도제목을 채우고 다시 그린다 */
+function fillSecret(d) {
+  if (RelLock.open) return;
+  students.forEach(p => Object.assign(p, d.students[p.id] || {}));
+  edges.push(...d.edges); visitLogs.push(...d.visits); PRAYER_REQUESTS.push(...d.prayers);
+  indexVisits();
+  RelLock.open = true;
+  document.getElementById('rel-lock').hidden = true;
+  const view = (sel, at) => { const b = document.querySelector(sel + ' button.active'); return b ? b.getAttribute(at) : 'class'; };
+  buildIndexInto('index-body', view('.left .index-tabs', 'data-view'));
+  const m = document.querySelector('.index-tabs button.active[data-view-m]');
+  buildIndexInto('index-body-mobile', m ? m.getAttribute('data-view-m') : 'class');
+  buildGroups();
+  renderBirthdayBanner();
+  if (state.activeId) showDetail(state.activeId);
+  if (document.getElementById('visit-modal').classList.contains('open')) renderVisitModal();
+  handlePrayerDeepLink();
+  setTimeout(drawRelations, 150);
+}
+async function openSecret(code, quiet) {
+  const err = document.getElementById('rel-lock-err'), box = document.getElementById('rel-lock');
+  if (!quiet) err.textContent = '확인하고 있어요';
+  try { fillSecret(await RelLock.unlock(code)); err.textContent = ''; }
+  catch (e) {
+    box.hidden = false;
+    if (e.message === 'code') { try { sessionStorage.removeItem('rel_code'); } catch (x) {} }
+    err.textContent = e.message === 'code' ? (quiet ? '' : '코드가 맞지 않아요.') : e.message === 'none' ? '저장된 메모를 찾지 못했어요. 총무에게 알려 주세요.' : '불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+  }
+}
+document.getElementById('rel-lock').addEventListener('submit', e => {
+  e.preventDefault();
+  const code = document.getElementById('rel-code').value.trim();
+  if (code) openSecret(code); else document.getElementById('rel-lock-err').textContent = '코드를 넣어 주세요.';
+});
+(() => { let c = null; try { c = sessionStorage.getItem('rel_code'); } catch (e) {} if (c) openSecret(c, true); else document.getElementById('rel-lock').hidden = false; })();
+window.activateCard = activateCard;
+window.openPrayerModal = openPrayerModal;
+document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 18); });
+</script>
+
+</body>
+</html>

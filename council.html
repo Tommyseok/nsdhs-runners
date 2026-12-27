@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="ko" class="rg-on" data-theme="run" data-page="council">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 국장단 포털</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<style>
+  /* 국장단 포털 전용 */
+  .pg-desc { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); line-height: 1.55; max-width: 640px; }
+  .my-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--r-line); border-top-color: var(--r-accent); border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  /* 탭 */
+  .tabs { margin: 2px 0 14px; }
+  .tab-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; padding: 9px 16px; border-radius: 99px; background: var(--r-card); color: var(--r-muted); white-space: nowrap; border: 0; cursor: pointer; }
+  .tab-btn:hover { color: var(--r-ink); }
+  .tab-btn.active { background: var(--r-accent); color: #fff; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; animation: r-up .35s var(--r-ease) both; }
+  .list-col { min-width: 0; }
+
+  /* 작성 카드 */
+  .post-card { background: var(--r-card); border-radius: var(--r-radius); padding: 20px; min-width: 0; }
+  .post-card h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+  .form-row { display: flex; flex-wrap: wrap; gap: 0 12px; }
+  .form-row > .field { flex: 1 1 160px; }
+  .field { min-width: 0; margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; color: var(--r-ink2); margin-bottom: 6px; }
+  .field input[type=text], .field input[type=date], .field input[type=datetime-local], .field select, .field textarea {
+    width: 100%; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 12px; padding: 11px 13px; font-size: 15px; transition: border-color .2s, background .2s; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .field textarea { resize: vertical; min-height: 96px; line-height: 1.6; }
+  .field input[type=date], .field input[type=datetime-local] { min-height: 46px; -webkit-appearance: none; appearance: none; }
+  .checkline { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--r-ink2); font-weight: 600; padding: 6px 0; }
+  .checkline label { font-size: 14px !important; font-weight: 600 !important; color: var(--r-ink2) !important; margin: 0 !important; cursor: pointer; }
+  .checkline input, .attendee-grid input, .poll-opt input, .ic-home-toggle input { accent-color: var(--r-accent); width: 17px; height: 17px; margin: 0; flex: none; }
+  .attendee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; max-height: 200px; overflow-y: auto; padding: 8px; background: var(--r-sunken); border-radius: 14px; }
+  .attendee-grid label { display: flex !important; align-items: center; gap: 6px; margin: 0 !important; font-size: 13px !important; font-weight: 600 !important; color: var(--r-ink2) !important; background: var(--r-card); padding: 7px 9px; border-radius: 10px; cursor: pointer; transition: background .15s, color .15s; }
+  .attendee-grid label:has(input:checked) { background: var(--r-accent-soft); color: var(--r-accent-ink) !important; }
+  .opt-row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .opt-row input { flex: 1; min-width: 0; width: auto !important; }
+  .opt-row button { flex: none; width: 44px; border: 0; border-radius: 12px; background: var(--r-sunken); color: var(--r-muted); display: grid; place-items: center; cursor: pointer; }
+  .opt-row button:hover { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .add-opt { border: 1.5px dashed var(--r-line); background: transparent; color: var(--r-accent-ink); border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .add-opt:hover { border-color: var(--r-accent); background: var(--r-accent-soft); }
+
+  .save-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+  .save-btn { display: inline-flex; align-items: center; justify-content: center; background: var(--r-accent); color: #fff; border: 0; border-radius: 14px; padding: 12px 22px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .save-btn:hover { filter: brightness(1.04); }
+  .save-btn:disabled { opacity: .5; cursor: default; }
+  .save-state { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .save-state.ok { color: var(--r-accent-ink); }
+  .save-state.err { color: var(--r-warn-ink); }
+
+  /* 목록 */
+  .list-head { display: flex; align-items: center; gap: 8px; margin: 6px 2px 10px; }
+  .list-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+  #meeting-list, #notice-list, #poll-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
+  .empty { background: var(--r-card); border-radius: var(--r-radius); text-align: center; padding: 36px 20px; color: var(--r-muted); font-size: 14px; }
+  .item-card { background: var(--r-card); border-radius: var(--r-radius); padding: 18px; min-width: 0; transition: box-shadow .2s; }
+  .item-card:hover { box-shadow: var(--r-shadow); }
+  .ic-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .ic-head.toggle { cursor: pointer; margin: -6px -8px 4px; padding: 6px 8px; border-radius: 12px; transition: background .15s; }
+  .ic-head.toggle:hover { background: var(--r-sunken); }
+  .ic-title { font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; word-break: keep-all; overflow-wrap: anywhere; }
+  .ic-caret { display: inline-block; width: 8px; height: 8px; border-right: 2px solid var(--r-muted); border-bottom: 2px solid var(--r-muted); transform: rotate(-45deg); margin: 0 6px 2px 2px; transition: transform .2s var(--r-ease); }
+  .ic-caret.open { transform: rotate(45deg); margin-bottom: 4px; }
+  .ic-date { font-size: 12.5px; color: var(--r-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ic-badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; background: var(--r-sunken); color: var(--r-ink2); white-space: nowrap; }
+  .badge-council { background: var(--r-note-soft); color: var(--r-note); }
+  .badge-all { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .badge-urgent { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .badge-closed { background: var(--r-sunken); color: var(--r-muted); }
+  .badge-open { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .ic-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ic-del { background: var(--r-sunken); border: 0; color: var(--r-ink2); border-radius: 10px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .ic-del:hover { color: var(--r-ink); background: var(--r-line); }
+  .ic-del.danger { color: var(--r-warn-ink); background: var(--r-warn-soft); }
+  .ic-del.danger:hover { background: #F5DAD7; }
+  .ic-link { background: none; border: 0; padding: 4px 0; color: var(--r-muted); font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .ic-link:hover { color: var(--r-ink); }
+  .ic-home-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--r-muted); cursor: pointer; white-space: nowrap; }
+  .ic-author { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .ic-body { font-size: 14.5px; color: var(--r-ink2); line-height: 1.7; margin: 10px 0 4px; white-space: pre-wrap; word-break: break-word; }
+  .ic-open { animation: r-up .3s var(--r-ease) both; }
+  .ic-attendees { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 6px; }
+  .ic-attendees span { font-size: 12px; font-weight: 600; background: var(--r-sunken); color: var(--r-ink2); padding: 3px 9px; border-radius: 99px; }
+  .hist { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--r-line); display: flex; flex-direction: column; gap: 10px; }
+  .hist-row { font-size: 12.5px; color: var(--r-muted); }
+  .hist-row .hist-body { color: var(--r-ink2); margin-top: 2px; white-space: pre-wrap; word-break: break-word; }
+  .item-card.editing { box-shadow: inset 0 0 0 2px var(--r-accent); }
+
+  /* 투표 */
+  .poll-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 14px; margin-bottom: 8px; cursor: pointer; font-size: 14.5px; font-weight: 600; transition: border-color .15s, background .15s; }
+  .poll-opt:hover { border-color: var(--r-line); background: #fff; }
+  .poll-opt.mine { border-color: var(--r-accent); background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .poll-result-row { margin-bottom: 12px; }
+  .poll-result-label { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700; color: var(--r-ink); margin-bottom: 5px; }
+  .poll-result-label span:last-child { color: var(--r-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .poll-bar-track { height: 10px; background: var(--r-sunken); border-radius: 99px; overflow: hidden; }
+  .poll-bar-fill { height: 100%; background: var(--r-accent); border-radius: 99px; transform-origin: left center; animation: bar-grow .7s var(--r-ease) both; }
+  @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .poll-voters { font-size: 12px; color: var(--r-muted); margin-top: 4px; }
+  .poll-meta { font-size: 12.5px; color: var(--r-muted); font-weight: 600; margin: 8px 0 10px; }
+
+  .footnote { margin-top: 18px; font-size: 12.5px; color: var(--r-muted); line-height: 1.65; background: var(--r-card); border-radius: var(--r-radius-sm); padding: 14px 16px; }
+
+  @media (min-width: 880px) {
+    .post-card { padding: 24px; }
+    .item-card { padding: 20px 22px; }
+    /* 관리자: 목록 왼쪽, 작성 카드 오른쪽 */
+    .is-admin .tab-panel.active { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; }
+    .is-admin .tab-panel .post-card { grid-column: 2; grid-row: 1; position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow-y: auto; }
+    .is-admin .tab-panel .list-col { grid-column: 1; grid-row: 1; }
+    /* 일반: 목록 두 줄 */
+    #app-root:not(.is-admin) #meeting-list, #app-root:not(.is-admin) #notice-list, #app-root:not(.is-admin) #poll-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #app-root:not(.is-admin) .empty { grid-column: 1 / -1; }
+  }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
+
+<!-- 로그인 화면 -->
+<div id="gate-root">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+      <h1>국장단 포털</h1>
+      <p class="r-gate-sub">회의록, 공지, 투표를 한곳에서 봅니다.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
+      <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">
+        회의록·공지 작성과 안건 개설은 국장단만 할 수 있어요. 열람과 투표는 모든 선생님이 할 수 있어요.<br>
+        회의록은 작성할 때 정한 공개범위(국장단 전용 / 전체 공개)에 따라 보입니다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 메인 -->
+<div id="app-root" style="display:none">
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub my-line"><span id="my-badge"></span><span id="my-admin-badge" class="r-tag r-tag-ok" style="display:none">국장단</span></div>
+      <h1>국장단 포털</h1>
+    </div>
+    <p class="run-desc pg-desc">회의 내용을 기록하고, 공지를 올리고, 안건은 투표로 정합니다.</p>
+
+    <div class="tabs r-seg" role="tablist">
+      <button class="tab-btn active" data-tab="meetings" onclick="switchTab('meetings')">회의록</button>
+      <button class="tab-btn" data-tab="notices" onclick="switchTab('notices')">공지</button>
+      <button class="tab-btn" data-tab="polls" onclick="switchTab('polls')">투표</button>
+    </div>
+
+    <!-- 회의록 -->
+    <section class="tab-panel active" id="panel-meetings">
+      <div class="post-card" id="meeting-form-card" style="display:none">
+        <h2>새 회의록</h2>
+        <div class="form-row">
+          <div class="field">
+            <label for="mf-date">회의 날짜</label>
+            <input id="mf-date" type="date">
+          </div>
+          <div class="field">
+            <label for="mf-visibility">공개범위</label>
+            <select id="mf-visibility">
+              <option value="council">국장단 전용</option>
+              <option value="all">전체 공개</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mf-title">제목</label>
+          <input id="mf-title" type="text" maxlength="80" placeholder="예) 8월 국장단 정기회의">
+        </div>
+        <div class="field">
+          <label>참석자</label>
+          <div class="attendee-grid" id="mf-attendees"></div>
+        </div>
+        <div class="field">
+          <label for="mf-body">회의 내용</label>
+          <textarea id="mf-body" placeholder="논의 내용, 결정 사항 등" maxlength="4000"></textarea>
+        </div>
+        <div class="save-row">
+          <button class="save-btn" onclick="saveMeeting()">저장하기</button>
+          <span class="save-state" id="mf-state"></span>
+        </div>
+      </div>
+
+      <div class="list-col">
+        <div class="list-head"><h2>회의록 목록</h2></div>
+        <div id="meeting-list"></div>
+      </div>
+    </section>
+
+    <!-- 공지 -->
+    <section class="tab-panel" id="panel-notices">
+      <div class="post-card" id="notice-form-card" style="display:none">
+        <h2>새 공지</h2>
+        <div class="field">
+          <label for="nf-title">제목</label>
+          <input id="nf-title" type="text" maxlength="80" placeholder="예) 9월 수련회 일정 안내">
+        </div>
+        <div class="field">
+          <label for="nf-body">내용</label>
+          <textarea id="nf-body" placeholder="전할 내용" maxlength="2000"></textarea>
+        </div>
+        <div class="checkline"><input type="checkbox" id="nf-urgent"> <label for="nf-urgent">긴급 공지로 표시</label></div>
+        <div class="save-row">
+          <button class="save-btn" onclick="saveNotice()">등록하기</button>
+          <span class="save-state" id="nf-state"></span>
+        </div>
+      </div>
+
+      <div class="list-col">
+        <div class="list-head"><h2>공지 목록</h2></div>
+        <div id="notice-list"></div>
+      </div>
+    </section>
+
+    <!-- 투표 -->
+    <section class="tab-panel" id="panel-polls">
+      <div class="post-card" id="poll-form-card" style="display:none">
+        <h2>새 안건</h2>
+        <div class="field">
+          <label for="pf-title">안건 제목</label>
+          <input id="pf-title" type="text" maxlength="80" placeholder="예) 9월 수련회 장소 선정">
+        </div>
+        <div class="field">
+          <label for="pf-desc">설명 (선택)</label>
+          <textarea id="pf-desc" style="min-height:64px" maxlength="1000" placeholder="배경 설명이나 참고 자료 링크"></textarea>
+        </div>
+        <div class="field">
+          <label>선택지</label>
+          <div id="pf-options"></div>
+          <button type="button" class="add-opt" onclick="addPollOption()">+ 선택지 추가</button>
+        </div>
+        <div class="field">
+          <label for="pf-deadline">마감 일시</label>
+          <input id="pf-deadline" type="datetime-local">
+        </div>
+        <div class="field">
+          <label>투표 방식</label>
+          <div class="checkline"><input type="checkbox" id="pf-anon"> <label for="pf-anon">익명 투표 (마감 후에도 응답자 비공개)</label></div>
+        </div>
+        <div class="save-row">
+          <button class="save-btn" onclick="savePoll()">안건 개설</button>
+          <span class="save-state" id="pf-state"></span>
+        </div>
+      </div>
+
+      <div class="list-col">
+        <div class="list-head"><h2>투표 목록</h2></div>
+        <div id="poll-list"></div>
+      </div>
+    </section>
+
+    <div class="footnote">
+      회의록·공지 작성과 안건 개설은 국장단만 할 수 있어요. 투표 결과는 마감 전에는 참여 여부만, 마감 후에는 집계가 공개됩니다
+      (기명 투표는 마감 후 응답자도 함께 공개). 문제가 있으면 총무(석준원)에게 알려주세요.
+    </div>
+
+    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
+</div>
+
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=16"></script>
+
+<script>
+/* ============================================================
+ * 0. Supabase 헬퍼 (SDK 없이 REST)
+ * ============================================================ */
+const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+const REST_DB = URL_BASE + '/rest/v1';
+const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' };
+
+const MeetingDB = {
+  async list() { const r = await fetch(REST_DB + '/council_meetings?order=date.desc,created_at.desc&select=*', { headers: H }); if (!r.ok) throw new Error('회의록 목록 실패 (' + r.status + ')'); return r.json(); },
+  async insert(rec) { const r = await fetch(REST_DB + '/council_meetings', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(rec) }); if (!r.ok) throw new Error('저장 실패 (' + r.status + ')'); },
+  async update(id, patch) { const r = await fetch(REST_DB + '/council_meetings?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }); if (!r.ok) throw new Error('수정 실패 (' + r.status + ')'); }
+};
+const HistoryDB = {
+  async list(meetingId) { const r = await fetch(REST_DB + '/council_meeting_history?meeting_id=eq.' + encodeURIComponent(meetingId) + '&order=edited_at.desc&select=*', { headers: H }); if (!r.ok) throw new Error('이력 조회 실패 (' + r.status + ')'); return r.json(); },
+  async insert(rec) { const r = await fetch(REST_DB + '/council_meeting_history', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(rec) }); if (!r.ok) throw new Error('이력 저장 실패 (' + r.status + ')'); }
+};
+const NoticeDB = {
+  // 2026-09: 국장단 전용 별도 채널(council_notices)이 아니라, Home 화면과 공유하는 사이트 전체 공지(notices) 테이블을 그대로 사용
+  async list() { const r = await fetch(REST_DB + '/notices?order=date.desc,updated_at.desc&select=*', { headers: H }); if (!r.ok) throw new Error('공지 목록 실패 (' + r.status + ')'); return r.json(); },
+  async insert(rec) { const r = await fetch(REST_DB + '/notices', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(rec) }); if (!r.ok) throw new Error('저장 실패 (' + r.status + ')'); },
+  async update(id, patch) { const r = await fetch(REST_DB + '/notices?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }); if (!r.ok) throw new Error('수정 실패 (' + r.status + ')'); }
+};
+const PollDB = {
+  async list() { const r = await fetch(REST_DB + '/council_polls?order=created_at.desc&select=*', { headers: H }); if (!r.ok) throw new Error('투표 목록 실패 (' + r.status + ')'); return r.json(); },
+  async insert(rec) { const r = await fetch(REST_DB + '/council_polls', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(rec) }); if (!r.ok) throw new Error('저장 실패 (' + r.status + ')'); },
+  async update(id, patch) { const r = await fetch(REST_DB + '/council_polls?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }); if (!r.ok) throw new Error('수정 실패 (' + r.status + ')'); }
+};
+const VoteDB = {
+  async listAll() { const r = await fetch(REST_DB + '/council_votes?select=*', { headers: H }); if (!r.ok) throw new Error('투표 결과 조회 실패 (' + r.status + ')'); return r.json(); },
+  async cast(poll_id, teacher, choice) {
+    const r = await fetch(REST_DB + '/council_votes?on_conflict=poll_id,teacher', { method: 'POST',
+      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, H),
+      body: JSON.stringify({ poll_id, teacher, choice, voted_at: new Date().toISOString() }) });
+    if (!r.ok) throw new Error('투표 실패 (' + r.status + ')');
+  }
+};
+function logAccess(teacher, page) {
+  if (!teacher) return;
+  try { const k = 'lastlog_' + page, n = Date.now(); if (n - (+(localStorage.getItem(k) || 0)) < 1800000) return; localStorage.setItem(k, String(n)); } catch (e) {}
+  fetch(REST_DB + '/access_log', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify({ teacher: teacher, page: page }) }).catch(function () {});
+}
+
+/* ============================================================
+ * 1. 선생님 데이터 (outings.html과 동일 — admin = 국장단)
+ * ============================================================ */
+const TEACHERS = [
+  {name:'안종범', cell:null,    role:'부장집사',   admin:true},
+  {name:'조계웅', cell:null,    role:'목사',   admin:true},
+  {name:'석준원', cell:'6반',   role:'교사·총무',  admin:true},
+  {name:'김광현', cell:'5반',   role:'교사·교육국장', admin:true},
+  {name:'송진우', cell:'3반',   role:'교사·예배국장', admin:true},
+  {name:'오덕현', cell:null,    role:'찬양팀 지도·미디어국장', admin:true},
+  {name:'이유성', cell:'1반',   role:'교사·홍보국장',   admin:true},
+  {name:'이윤정', cell:'2반',   role:'교사'},
+  {name:'정명경', cell:null,    role:'교사 (안식)'},
+  {name:'전성희', cell:'고3-2', role:'담임'},
+  {name:'박대철', cell:'4반',   role:'교사'},
+  {name:'이수지', cell:null,    role:'교사 (안식)'},
+  {name:'정유빈', cell:'3반',   role:'교사'},
+  {name:'양지현', cell:'고3-4', role:'담임'},
+  {name:'최희승', cell:'고3-3', role:'담임'},
+  {name:'고은솔', cell:'1반',   role:'교사'},
+  {name:'이승헌', cell:null,    role:'교사 (안식)'},
+  {name:'조세경', cell:null,    role:'교사 (안식)'},
+  {name:'김희원', cell:'4반',   role:'교사'},
+  {name:'박해니', cell:'2반',   role:'교사'},
+  {name:'이규리', cell:'고3-1', role:'담임'},
+  {name:'김주영', cell:'5반',   role:'교사'},
+  {name:'오은규', cell:'6반',   role:'교사'},
+  {name:'박진호', cell:null, role:'(27년 섬김)'},
+  {name:'송가원', cell:null, role:'(27년 섬김)'},
+  {name:'박승복', cell:null, role:'교사 (새로 오심)'},
+  {name:'김성혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김세혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'두나래', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'이화영', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김다은', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김현진', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'유은희', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'변희원', cell:null, role:'교사 (새로 오심)'},
+];
+
+/* ============================================================
+ * 2. 인증 (PIN + 본인 선택) — 기존 페이지와 동일
+ * ============================================================ */
+const PRIVATE_KEY = 'runners2026@jesus';
+
+function fillSelect() {
+  const sel = document.getElementById('teacher-select');
+  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>';
+  const groups = [
+    {label:'국장단', filter: t => t.admin},
+    {label:'고3 담임', filter: t => !t.admin && t.role.includes('담임')},
+    {label:'교사', filter: t => !t.admin && !t.role.includes('담임')},
+  ];
+  groups.forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    TEACHERS.filter(g.filter).forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.name;
+      const cellLabel = t.cell ? ' (' + t.cell + ')' : '';
+      opt.textContent = t.name + cellLabel + ' · ' + t.role;
+      og.appendChild(opt);
+    });
+    if (og.children.length > 0) sel.appendChild(og);
+  });
+  const saved = localStorage.getItem('mock_teacher');
+  if (saved) sel.value = saved;
+}
+
+function showErr(msg) { const el = document.getElementById('gate-err'); if (el) el.textContent = msg || ''; }
+
+function mockLogin() {
+  const pin = (document.getElementById('pin-input').value || '').trim();
+  const name = document.getElementById('teacher-select').value;
+  if (pin !== PRIVATE_KEY) { showErr('접근 코드가 맞지 않아요'); return; }
+  if (!name) { showErr('이름을 선택해 주세요'); return; }
+  showErr('');
+  localStorage.setItem('mock_teacher', name);
+  localStorage.setItem('access_pin', pin);
+  showApp();
+}
+
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
+}
+
+/* ============================================================
+ * 3. 상태
+ * ============================================================ */
+let MY = null;
+let MEETINGS = [];
+let NOTICES = [];
+let POLLS = [];
+let VOTES = [];   // council_votes 전체 { poll_id, teacher, choice, voted_at }
+
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const ROLE_TAGS = { '조세경':' (안식)', '이수지':' (안식)', '이승헌':' (안식)', '정명경':' (안식)', '박진호':' (27년 섬김)', '송가원':' (27년 섬김)' };
+function roleTag(name) { return ROLE_TAGS[name] || ''; }
+function fmtDate(d) {
+  if (!d) return '';
+  const parts = String(d).substring(0, 10).split('-');
+  if (parts.length !== 3) return d;
+  const y = +parts[0], m = +parts[1], day = +parts[2];
+  const wk = ['일','월','화','수','목','금','토'];
+  let w = ''; try { w = ' (' + wk[new Date(y, m - 1, day).getDay()] + ')'; } catch (e) {}
+  return y + '. ' + m + '. ' + day + '.' + w;
+}
+function fmtDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const pad = n => String(n).padStart(2,'0');
+  return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate() + '. ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
+/* ============================================================
+ * 4. 진입
+ * ============================================================ */
+async function showApp() {
+  const name = localStorage.getItem('mock_teacher');
+  const me = TEACHERS.find(t => t.name === name);
+  if (!me) { logout(); return; }
+  MY = me;
+  window.CURRENT_ME = me;
+  logAccess(me.name, 'council');
+
+  document.getElementById('gate-root').style.display = 'none';
+  document.getElementById('app-root').style.display = '';
+
+  const badge = document.getElementById('my-badge');
+  badge.textContent = me.name + ' 선생님' + (me.cell ? ' · ' + me.cell : '');
+  document.getElementById('my-admin-badge').style.display = me.admin ? '' : 'none';
+  document.getElementById('app-root').classList.toggle('is-admin', !!me.admin);
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
+
+  const formDisplay = me.admin ? '' : 'none';
+  document.getElementById('meeting-form-card').style.display = formDisplay;
+  document.getElementById('notice-form-card').style.display = formDisplay;
+  document.getElementById('poll-form-card').style.display = formDisplay;
+  if (me.admin) {
+    setupMeetingForm();
+    setupPollForm();
+  }
+
+  await Promise.all([loadMeetings(), loadNotices(), loadPolls()]);
+}
+
+/* ============================================================
+ * 5. 탭
+ * ============================================================ */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+}
+
+/* ============================================================
+ * 6. 회의록
+ * ============================================================ */
+function setupMeetingForm() {
+  const t = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('mf-date').value = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+  const grid = document.getElementById('mf-attendees');
+  grid.innerHTML = TEACHERS.map(tc =>
+    '<label><input type="checkbox" value="' + escapeHtml(tc.name) + '"' + (tc.admin ? ' checked' : '') + '>' + escapeHtml(tc.name) + escapeHtml(roleTag(tc.name)) + '</label>'
+  ).join('');
+}
+
+async function saveMeeting() {
+  const date = document.getElementById('mf-date').value;
+  const title = document.getElementById('mf-title').value.trim();
+  const body = document.getElementById('mf-body').value.trim();
+  const visibility = document.getElementById('mf-visibility').value;
+  const attendees = [...document.querySelectorAll('#mf-attendees input:checked')].map(el => el.value);
+  const stateEl = document.getElementById('mf-state');
+
+  if (!date) { stateEl.className = 'save-state err'; stateEl.textContent = '회의 날짜를 선택해 주세요'; return; }
+  if (!title) { stateEl.className = 'save-state err'; stateEl.textContent = '제목을 입력해 주세요'; return; }
+
+  const id = 'MTG' + Date.now();
+  stateEl.className = 'save-state'; stateEl.innerHTML = '<span class="spin"></span>저장 중…';
+  try {
+    await MeetingDB.insert({ id, date, title, attendees, body: body || null, visibility, author: MY.name });
+    document.getElementById('mf-title').value = '';
+    document.getElementById('mf-body').value = '';
+    stateEl.className = 'save-state ok'; stateEl.textContent = '저장했어요';
+    MEETINGS.unshift({ id, date, title, attendees, body: body || null, visibility, author: MY.name, active: true, created_at: new Date().toISOString() });
+    renderMeetings();
+  } catch (e) {
+    console.error(e);
+    stateEl.className = 'save-state err'; stateEl.textContent = (e.message || '저장 실패');
+  }
+}
+
+async function loadMeetings() {
+  const list = document.getElementById('meeting-list');
+  list.innerHTML = '<div class="empty"><span class="spin"></span>불러오는 중…</div>';
+  try { MEETINGS = await MeetingDB.list(); } catch (e) { console.error(e); list.innerHTML = '<div class="empty">불러오지 못했어요. 새로고침 해주세요.</div>'; return; }
+  renderMeetings();
+}
+
+function visibleMeetings() {
+  return MEETINGS.filter(m => m.active !== false && (MY.admin || m.visibility === 'all'));
+}
+
+let EDIT_MEETING = null;
+const OPEN_HISTORY = new Set();
+const HISTORY_CACHE = {};
+
+function renderMeetings() {
+  const list = document.getElementById('meeting-list');
+  const items = visibleMeetings();
+  if (!items.length) { list.innerHTML = '<div class="empty">아직 등록된 회의록이 없어요.</div>'; return; }
+  list.innerHTML = items.map(m => m.id === EDIT_MEETING ? meetingEditCard(m) : meetingViewCard(m)).join('');
+}
+
+const OPEN_MEETINGS = new Set();
+
+function toggleMeetingOpen(id) {
+  if (OPEN_MEETINGS.has(id)) OPEN_MEETINGS.delete(id); else OPEN_MEETINGS.add(id);
+  renderMeetings();
+}
+
+function meetingViewCard(m) {
+  const badge = m.visibility === 'all'
+    ? '<span class="ic-badge badge-all">전체 공개</span>'
+    : '<span class="ic-badge badge-council">국장단 전용</span>';
+  const attendees = Array.isArray(m.attendees) ? m.attendees : [];
+  const edited = m.updated_at && m.created_at && (new Date(m.updated_at).getTime() - new Date(m.created_at).getTime() > 60000);
+  const isOpen = OPEN_MEETINGS.has(m.id);
+  return '<div class="item-card">' +
+    '<div class="ic-head toggle" onclick="toggleMeetingOpen(\'' + escJs(m.id) + '\')">' +
+      '<span class="ic-title"><span class="ic-caret' + (isOpen ? ' open' : '') + '" aria-hidden="true"></span>' + escapeHtml(m.title) + '</span>' +
+      '<span class="ic-date">' + fmtDate(m.date) + '</span>' +
+      badge +
+      (MY.admin ? '<span class="ic-actions">' +
+        '<button class="ic-del" onclick="event.stopPropagation();editMeeting(\'' + escJs(m.id) + '\')">수정</button>' +
+        '<button class="ic-del danger" onclick="event.stopPropagation();deleteMeeting(\'' + escJs(m.id) + '\')">삭제</button>' +
+      '</span>' : '') +
+    '</div>' +
+    (m.author ? '<div class="ic-author">작성: ' + escapeHtml(m.author) + (edited ? ' · 수정됨' : '') + '</div>' : '') +
+    (isOpen ? '<div class="ic-open">' + (
+      (attendees.length ? '<div class="ic-attendees">' + attendees.map(a => '<span>' + escapeHtml(a) + escapeHtml(roleTag(a)) + '</span>').join('') + '</div>' : '') +
+      (m.body ? '<div class="ic-body">' + escapeHtml(m.body) + '</div>' : '') +
+      '<div style="margin-top:8px"><button class="ic-link" onclick="toggleHistory(\'' + escJs(m.id) + '\')">수정 이력 ' + (OPEN_HISTORY.has(m.id) ? '숨기기' : '보기') + '</button></div>' +
+      (OPEN_HISTORY.has(m.id) ? historyPanel(m.id) : '')
+    ) + '</div>' : '') +
+  '</div>';
+}
+
+function historyPanel(id) {
+  const rows = HISTORY_CACHE[id];
+  if (!rows) return '<div class="ic-author" style="margin-top:6px"><span class="spin"></span>이력 불러오는 중…</div>';
+  if (!rows.length) return '<div class="ic-author" style="margin-top:6px">아직 수정된 적이 없어요.</div>';
+  return '<div class="hist">' +
+    rows.map(h => '<div class="hist-row">' +
+      '<div>' + escapeHtml(h.edited_by || '알 수 없음') + ' · ' + fmtDateTime(h.edited_at) + ' 수정 전 버전</div>' +
+      '<div class="hist-body"><b>' + escapeHtml(h.title || '') + '</b>' + (h.body ? ' — ' + escapeHtml(h.body) : '') + '</div>' +
+    '</div>').join('') +
+  '</div>';
+}
+
+async function toggleHistory(id) {
+  if (OPEN_HISTORY.has(id)) { OPEN_HISTORY.delete(id); renderMeetings(); return; }
+  OPEN_HISTORY.add(id);
+  renderMeetings();
+  if (!HISTORY_CACHE[id]) {
+    try { HISTORY_CACHE[id] = await HistoryDB.list(id); } catch (e) { console.error(e); HISTORY_CACHE[id] = []; }
+    renderMeetings();
+  }
+}
+
+function meetingEditCard(m) {
+  const attendees = Array.isArray(m.attendees) ? m.attendees : [];
+  return '<div class="item-card editing">' +
+    '<div class="field"><label>회의 날짜</label><input id="em-date" type="date" value="' + escapeHtml(m.date || '') + '"></div>' +
+    '<div class="field"><label>제목</label><input id="em-title" type="text" maxlength="80" value="' + escapeHtml(m.title || '') + '"></div>' +
+    '<div class="field"><label>참석자</label><div class="attendee-grid" id="em-attendees">' +
+      TEACHERS.map(tc => '<label><input type="checkbox" value="' + escapeHtml(tc.name) + '"' + (attendees.includes(tc.name) ? ' checked' : '') + '>' + escapeHtml(tc.name) + escapeHtml(roleTag(tc.name)) + '</label>').join('') +
+    '</div></div>' +
+    '<div class="field"><label>회의 내용</label><textarea id="em-body" maxlength="4000">' + escapeHtml(m.body || '') + '</textarea></div>' +
+    '<div class="field"><label>공개범위</label><select id="em-visibility">' +
+      '<option value="council"' + (m.visibility !== 'all' ? ' selected' : '') + '>국장단 전용</option>' +
+      '<option value="all"' + (m.visibility === 'all' ? ' selected' : '') + '>전체 공개</option>' +
+    '</select></div>' +
+    '<div class="save-row">' +
+      '<button class="save-btn" onclick="saveMeetingEdit(\'' + escJs(m.id) + '\')">저장</button>' +
+      '<button class="ic-del" onclick="cancelEditMeeting()">취소</button>' +
+      '<span class="save-state" id="em-state"></span>' +
+    '</div>' +
+  '</div>';
+}
+
+function editMeeting(id) { EDIT_MEETING = id; renderMeetings(); }
+function cancelEditMeeting() { EDIT_MEETING = null; renderMeetings(); }
+
+async function saveMeetingEdit(id) {
+  const m = MEETINGS.find(x => x.id === id);
+  if (!m) return;
+  const date = document.getElementById('em-date').value;
+  const title = document.getElementById('em-title').value.trim();
+  const body = document.getElementById('em-body').value.trim();
+  const visibility = document.getElementById('em-visibility').value;
+  const attendees = [...document.querySelectorAll('#em-attendees input:checked')].map(el => el.value);
+  const stateEl = document.getElementById('em-state');
+  if (!date) { stateEl.className = 'save-state err'; stateEl.textContent = '회의 날짜를 선택해 주세요'; return; }
+  if (!title) { stateEl.className = 'save-state err'; stateEl.textContent = '제목을 입력해 주세요'; return; }
+
+  stateEl.className = 'save-state'; stateEl.innerHTML = '<span class="spin"></span>저장 중…';
+  try {
+    await HistoryDB.insert({ meeting_id: id, title: m.title, body: m.body, attendees: m.attendees, visibility: m.visibility, edited_by: MY.name });
+    const now = new Date().toISOString();
+    await MeetingDB.update(id, { date, title, body: body || null, visibility, attendees, updated_at: now });
+    Object.assign(m, { date, title, body: body || null, visibility, attendees, updated_at: now });
+    delete HISTORY_CACHE[id];
+    EDIT_MEETING = null;
+    renderMeetings();
+  } catch (e) {
+    console.error(e);
+    stateEl.className = 'save-state err'; stateEl.textContent = (e.message || '저장 실패');
+  }
+}
+
+async function deleteMeeting(id) {
+  if (!MY.admin) return;
+  if (!confirm('이 회의록을 삭제하시겠습니까?')) return;
+  try { await MeetingDB.update(id, { active: false }); MEETINGS = MEETINGS.filter(m => m.id !== id); renderMeetings(); }
+  catch (e) { console.error(e); alert('삭제하지 못했어요. 다시 시도해 주세요'); }
+}
+
+/* ============================================================
+ * 7. 공지
+ * ============================================================ */
+async function saveNotice() {
+  const title = document.getElementById('nf-title').value.trim();
+  const body = document.getElementById('nf-body').value.trim();
+  const urgent = document.getElementById('nf-urgent').checked;
+  const stateEl = document.getElementById('nf-state');
+  if (!title) { stateEl.className = 'save-state err'; stateEl.textContent = '제목을 입력해 주세요'; return; }
+
+  const id = 'N' + Date.now();
+  const today = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const date = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+  stateEl.className = 'save-state'; stateEl.innerHTML = '<span class="spin"></span>등록 중…';
+  try {
+    await NoticeDB.insert({ id, date, author: MY.name, title, body: body || null, urgent, active: true, show_home: true });
+    document.getElementById('nf-title').value = '';
+    document.getElementById('nf-body').value = '';
+    document.getElementById('nf-urgent').checked = false;
+    stateEl.className = 'save-state ok'; stateEl.textContent = '등록했어요';
+    NOTICES.unshift({ id, date, author: MY.name, title, body: body || null, urgent, active: true, show_home: true });
+    renderNotices();
+  } catch (e) {
+    console.error(e);
+    stateEl.className = 'save-state err'; stateEl.textContent = (e.message || '등록 실패');
+  }
+}
+
+async function loadNotices() {
+  const list = document.getElementById('notice-list');
+  list.innerHTML = '<div class="empty"><span class="spin"></span>불러오는 중…</div>';
+  try { NOTICES = (await NoticeDB.list()).filter(n => n.active !== false); } catch (e) { console.error(e); list.innerHTML = '<div class="empty">불러오지 못했어요. 새로고침 해주세요.</div>'; return; }
+  renderNotices();
+}
+
+let EDIT_NOTICE = null;
+
+function renderNotices() {
+  const list = document.getElementById('notice-list');
+  if (!NOTICES.length) { list.innerHTML = '<div class="empty">아직 등록된 공지가 없어요.</div>'; return; }
+  const sorted = NOTICES.slice().sort((a, b) => (b.urgent === a.urgent ? 0 : b.urgent ? 1 : -1));
+  list.innerHTML = sorted.map(n => n.id === EDIT_NOTICE ? noticeEditCard(n) : noticeViewCard(n)).join('');
+}
+
+function noticeViewCard(n) {
+  return (
+    '<div class="item-card">' +
+      '<div class="ic-head">' +
+        '<span class="ic-title">' + escapeHtml(n.title) + '</span>' +
+        '<span class="ic-date">' + fmtDate(n.date) + '</span>' +
+        (n.urgent ? '<span class="ic-badge badge-urgent">긴급</span>' : '') +
+        (MY.admin ? '<span class="ic-actions">' +
+          '<label class="ic-home-toggle"><input type="checkbox" ' + (n.show_home !== false ? 'checked' : '') + ' onchange="toggleNoticeHome(\'' + escJs(n.id) + '\',this.checked)"> 홈에 표시</label>' +
+          '<button class="ic-del" onclick="editNotice(\'' + escJs(n.id) + '\')">수정</button>' +
+          '<button class="ic-del danger" onclick="deleteNotice(\'' + escJs(n.id) + '\')">삭제</button>' +
+        '</span>' : '') +
+      '</div>' +
+      (n.author ? '<div class="ic-author">' + escapeHtml(n.author) + '</div>' : '') +
+      (n.body ? '<div class="ic-body">' + escapeHtml(n.body) + '</div>' : '') +
+    '</div>'
+  );
+}
+
+function noticeEditCard(n) {
+  return (
+    '<div class="item-card editing">' +
+      '<div class="field"><label>제목</label><input id="en-title" type="text" maxlength="80" value="' + escapeHtml(n.title || '') + '"></div>' +
+      '<div class="field"><label>내용</label><textarea id="en-body" maxlength="2000">' + escapeHtml(n.body || '') + '</textarea></div>' +
+      '<div class="checkline"><input type="checkbox" id="en-urgent" ' + (n.urgent ? 'checked' : '') + '> <label for="en-urgent">긴급 공지로 표시</label></div>' +
+      '<div class="save-row">' +
+        '<button class="save-btn" onclick="saveNoticeEdit(\'' + escJs(n.id) + '\')">저장</button>' +
+        '<button class="ic-del" onclick="cancelEditNotice()">취소</button>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function editNotice(id) { EDIT_NOTICE = id; renderNotices(); }
+function cancelEditNotice() { EDIT_NOTICE = null; renderNotices(); }
+
+async function saveNoticeEdit(id) {
+  const title = document.getElementById('en-title').value.trim();
+  const body = document.getElementById('en-body').value.trim();
+  const urgent = document.getElementById('en-urgent').checked;
+  if (!title) { alert('제목을 입력해 주세요'); return; }
+  try {
+    await NoticeDB.update(id, { title, body: body || null, urgent });
+    const n = NOTICES.find(x => x.id === id);
+    if (n) { n.title = title; n.body = body || null; n.urgent = urgent; }
+    EDIT_NOTICE = null;
+    renderNotices();
+  } catch (e) { console.error(e); alert('수정하지 못했어요. 다시 시도해 주세요'); }
+}
+
+async function toggleNoticeHome(id, checked) {
+  try {
+    await NoticeDB.update(id, { show_home: checked });
+    const n = NOTICES.find(x => x.id === id);
+    if (n) n.show_home = checked;
+  } catch (e) { console.error(e); alert('바꾸지 못했어요. 다시 시도해 주세요'); renderNotices(); }
+}
+
+async function deleteNotice(id) {
+  if (!MY.admin) return;
+  if (!confirm('이 공지를 삭제하시겠습니까?')) return;
+  try { await NoticeDB.update(id, { active: false }); NOTICES = NOTICES.filter(n => n.id !== id); renderNotices(); }
+  catch (e) { console.error(e); alert('삭제하지 못했어요. 다시 시도해 주세요'); }
+}
+
+/* ============================================================
+ * 8. 투표
+ * ============================================================ */
+function addPollOption(value) {
+  const wrap = document.getElementById('pf-options');
+  const row = document.createElement('div');
+  row.className = 'opt-row';
+  row.innerHTML = '<input type="text" maxlength="60" placeholder="선택지" value="' + escapeHtml(value || '') + '"><button type="button" aria-label="선택지 삭제" onclick="this.parentElement.remove()">' + (window.RunnersNav ? RunnersNav.icon('close', 16) : '×') + '</button>';
+  wrap.appendChild(row);
+}
+
+function setupPollForm() {
+  document.getElementById('pf-options').innerHTML = '';
+  addPollOption(''); addPollOption('');
+}
+
+async function savePoll() {
+  const title = document.getElementById('pf-title').value.trim();
+  const description = document.getElementById('pf-desc').value.trim();
+  const options = [...document.querySelectorAll('#pf-options input')].map(el => el.value.trim()).filter(Boolean);
+  const deadlineLocal = document.getElementById('pf-deadline').value;
+  const anonymous = document.getElementById('pf-anon').checked;
+  const stateEl = document.getElementById('pf-state');
+
+  if (!title) { stateEl.className = 'save-state err'; stateEl.textContent = '안건 제목을 입력해 주세요'; return; }
+  if (options.length < 2) { stateEl.className = 'save-state err'; stateEl.textContent = '선택지를 2개 이상 입력해 주세요'; return; }
+  if (!deadlineLocal) { stateEl.className = 'save-state err'; stateEl.textContent = '마감 일시를 선택해 주세요'; return; }
+
+  const id = 'POLL' + Date.now();
+  const deadline = new Date(deadlineLocal).toISOString();
+  stateEl.className = 'save-state'; stateEl.innerHTML = '<span class="spin"></span>개설 중…';
+  try {
+    await PollDB.insert({ id, title, description: description || null, options, anonymous, deadline, author: MY.name });
+    document.getElementById('pf-title').value = '';
+    document.getElementById('pf-desc').value = '';
+    document.getElementById('pf-deadline').value = '';
+    document.getElementById('pf-anon').checked = false;
+    setupPollForm();
+    stateEl.className = 'save-state ok'; stateEl.textContent = '개설했어요';
+    POLLS.unshift({ id, title, description: description || null, options, anonymous, deadline, author: MY.name, active: true, created_at: new Date().toISOString() });
+    renderPolls();
+  } catch (e) {
+    console.error(e);
+    stateEl.className = 'save-state err'; stateEl.textContent = (e.message || '개설 실패');
+  }
+}
+
+async function loadPolls() {
+  const list = document.getElementById('poll-list');
+  list.innerHTML = '<div class="empty"><span class="spin"></span>불러오는 중…</div>';
+  try {
+    const [polls, votes] = await Promise.all([PollDB.list(), VoteDB.listAll()]);
+    POLLS = polls.filter(p => p.active !== false);
+    VOTES = votes;
+  } catch (e) { console.error(e); list.innerHTML = '<div class="empty">불러오지 못했어요. 새로고침 해주세요.</div>'; return; }
+  renderPolls();
+}
+
+function pollClosed(p) { return p.deadline && new Date(p.deadline).getTime() <= Date.now(); }
+function votesFor(pollId) { return VOTES.filter(v => v.poll_id === pollId); }
+function myVote(pollId) { return VOTES.find(v => v.poll_id === pollId && v.teacher === MY.name); }
+
+async function castVote(pollId, choice) {
+  const wrap = document.getElementById('poll-vote-state-' + pollId);
+  try {
+    await VoteDB.cast(pollId, MY.name, choice);
+    VOTES = VOTES.filter(v => !(v.poll_id === pollId && v.teacher === MY.name));
+    VOTES.push({ poll_id: pollId, teacher: MY.name, choice, voted_at: new Date().toISOString() });
+    renderPolls();
+  } catch (e) {
+    console.error(e);
+    if (wrap) wrap.className = 'save-state err'; wrap.textContent = '투표하지 못했어요. 다시 시도해 주세요';
+  }
+}
+
+async function closePollNow(id) {
+  if (!MY.admin) return;
+  if (!confirm('지금 즉시 이 투표를 마감하시겠습니까?')) return;
+  try { await PollDB.update(id, { deadline: new Date().toISOString() }); const p = POLLS.find(x => x.id === id); if (p) p.deadline = new Date().toISOString(); renderPolls(); }
+  catch (e) { console.error(e); alert('마감하지 못했어요'); }
+}
+
+async function deletePoll(id) {
+  if (!MY.admin) return;
+  if (!confirm('이 안건을 삭제하시겠습니까?')) return;
+  try { await PollDB.update(id, { active: false }); POLLS = POLLS.filter(p => p.id !== id); renderPolls(); }
+  catch (e) { console.error(e); alert('삭제하지 못했어요. 다시 시도해 주세요'); }
+}
+
+function renderPolls() {
+  const list = document.getElementById('poll-list');
+  if (!POLLS.length) { list.innerHTML = '<div class="empty">아직 개설된 안건이 없어요.</div>'; return; }
+
+  list.innerHTML = POLLS.map(p => {
+    const closed = pollClosed(p);
+    const mine = myVote(p.id);
+    const pv = votesFor(p.id);
+    const statusBadge = closed ? '<span class="ic-badge badge-closed">마감</span>' : '<span class="ic-badge badge-open">진행 중</span>';
+    const anonBadge = p.anonymous ? '<span class="ic-badge">익명</span>' : '';
+
+    let body;
+    if (!closed) {
+      // 마감 전: 투표 UI만. 결과/집계는 비공개, 내 참여여부만 표시
+      const opts = (p.options || []).map((opt, i) => {
+        const checked = mine && mine.choice === opt ? ' checked' : '';
+        return '<label class="poll-opt' + (checked ? ' mine' : '') + '"><input type="radio" name="poll-' + escapeHtml(p.id) + '" value="' + escapeHtml(opt) + '"' + checked + ' onclick="castVote(\'' + escJs(p.id) + '\',this.value)"> ' + escapeHtml(opt) + '</label>';
+      }).join('');
+      body = '<div class="poll-meta">마감: ' + fmtDateTime(p.deadline) + (mine ? ' · 참여했어요' : ' · 아직 참여하지 않았어요') + '</div>' +
+        opts + '<div class="save-state" id="poll-vote-state-' + escapeHtml(p.id) + '"></div>';
+    } else {
+      // 마감 후: 집계 공개 (+기명이면 응답자 명단)
+      const total = pv.length || 0;
+      body = '<div class="poll-meta">마감: ' + fmtDateTime(p.deadline) + ' · 총 ' + total + '표</div>' +
+        (p.options || []).map(opt => {
+          const optVotes = pv.filter(v => v.choice === opt);
+          const pct = total ? Math.round(optVotes.length / total * 100) : 0;
+          const voters = (!p.anonymous && optVotes.length) ? '<div class="poll-voters">' + optVotes.map(v => escapeHtml(v.teacher)).join(', ') + '</div>' : '';
+          return '<div class="poll-result-row"><div class="poll-result-label"><span>' + escapeHtml(opt) + '</span><span>' + optVotes.length + '표 (' + pct + '%)</span></div><div class="poll-bar-track"><div class="poll-bar-fill" style="width:' + pct + '%"></div></div>' + voters + '</div>';
+        }).join('');
+    }
+
+    return '<div class="item-card">' +
+      '<div class="ic-head">' +
+        '<span class="ic-title">' + escapeHtml(p.title) + '</span>' +
+        statusBadge + anonBadge +
+        (MY.admin ? '<span class="ic-actions">' +
+          (!closed ? '<button class="ic-del" onclick="closePollNow(\'' + escJs(p.id) + '\')">지금 마감</button>' : '') +
+          '<button class="ic-del danger" onclick="deletePoll(\'' + escJs(p.id) + '\')">삭제</button>' +
+        '</span>' : '') +
+      '</div>' +
+      (p.author ? '<div class="ic-author">개설: ' + escapeHtml(p.author) + '</div>' : '') +
+      (p.description ? '<div class="ic-body">' + escapeHtml(p.description) + '</div>' : '') +
+      body +
+    '</div>';
+  }).join('');
+}
+
+/* ============================================================
+ * 9. 초기화
+ * ============================================================ */
+fillSelect();
+const savedPin = localStorage.getItem('access_pin');
+const savedName = localStorage.getItem('mock_teacher');
+if (savedPin === PRIVATE_KEY && savedName && TEACHERS.find(t => t.name === savedName)) {
+  showApp();
+}
+document.getElementById('pin-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') mockLogin();
+});
+</script>
+</body>
+</html>

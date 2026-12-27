@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ko" data-theme="run" data-page="menu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 메뉴신청</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<style>
+  /* 메뉴신청 — 페이지 전용 (색은 runners.css 변수 사용) */
+  html, body { overscroll-behavior-y: none; }
+  .m-lead { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); font-weight: 500; line-height: 1.55; }
+
+  /* 입력 칸 (JS가 그리는 수정 카드도 같은 모양) */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; min-width: 0; }
+  .field label { font-size: 13px; font-weight: 700; color: var(--r-ink2); }
+  .field input, .field select {
+    width: 100%; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent;
+    border-radius: 12px; padding: 12px 14px; font-size: 16px; transition: border-color .2s, background .2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .field input::placeholder { color: var(--r-faint); }
+
+  /* 새 모임 */
+  .ms-form { display: grid; gap: 0 12px; }
+  .save-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .save-row .r-btn { min-height: 46px; padding: 11px 20px; }
+  .save-state { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .save-state.ok { color: var(--r-accent-ink); }
+  .save-state.err { color: var(--r-warn-ink); }
+
+  /* 모임 목록 */
+  .list-head { display: flex; align-items: center; gap: 10px; margin: 24px 2px 10px; }
+  .list-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
+  .list-head .r-btn { margin-left: auto; padding: 8px 13px; font-size: 13px; background: var(--r-card); }
+  #session-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .item-card { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; min-width: 0; transition: box-shadow .25s; }
+  .item-card.is-open { box-shadow: var(--r-shadow); }
+  .ic-head { display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 0; user-select: none; }
+  .ic-chev {
+    width: 38px; height: 38px; border-radius: 12px; background: var(--r-sunken); color: var(--r-ink2);
+    display: grid; place-items: center; flex: none; transition: background .2s, color .2s;
+  }
+  .ic-chev svg { transition: transform .25s var(--r-ease); }
+  .ic-head:hover .ic-chev { color: var(--r-ink); }
+  .item-card.is-open .ic-chev { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .item-card.is-open .ic-chev svg { transform: rotate(90deg); }
+  .item-card.just-open .ic-chev svg { animation: m-turn .3s var(--r-ease); }
+  .ic-main { flex: 1; min-width: 0; }
+  .ic-title { font-size: 16px; font-weight: 700; letter-spacing: -.03em; overflow-wrap: anywhere; line-height: 1.35; }
+  .ic-sub { margin-top: 2px; font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .ic-sub span + span::before { content: " · "; color: var(--r-faint); }
+  .ic-count { font-variant-numeric: tabular-nums; }
+  .ic-head .r-tag { flex: none; align-self: flex-start; margin-top: 2px; }
+  .ic-author { margin-top: 10px; font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .ic-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .ic-btn {
+    display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 11px; padding: 8px 12px;
+    font-size: 13px; font-weight: 700; background: var(--r-sunken); color: var(--r-ink2); cursor: pointer;
+  }
+  .ic-btn:hover { color: var(--r-ink); }
+  .ic-btn.share { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .ic-btn.close-on { background: var(--r-accent); color: #fff; }
+
+  /* 메뉴 표 */
+  .menu-table { margin-top: 14px; display: grid; gap: 6px; }
+  .item-card.just-open .menu-table { animation: r-up .35s var(--r-ease) both; }
+  .menu-row {
+    display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: center; gap: 10px;
+    padding: 6px 6px 6px 12px; border-radius: 14px; background: var(--r-sunken); min-width: 0;
+  }
+  .menu-row.mine { background: var(--r-accent-soft); box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+  .menu-row.editing { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 8px; }
+  .menu-name { min-width: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .menu-name .nm { overflow: hidden; text-overflow: ellipsis; }
+  .menu-me { flex: none; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: var(--r-accent); color: #fff; }
+  .menu-control { min-width: 0; display: flex; }
+  .menu-chip {
+    flex: 1; min-width: 0; text-align: left; background: var(--r-card); color: var(--r-ink); border: 0; border-radius: 11px;
+    padding: 9px 12px; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    cursor: pointer; box-shadow: inset 0 0 0 1px var(--r-line);
+  }
+  .menu-chip:hover { box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+  .menu-chip:disabled { cursor: default; background: transparent; box-shadow: none; padding-left: 0; }
+  .menu-add-btn {
+    flex: 1; text-align: left; background: transparent; border: 1.5px dashed #C6D0D5; color: var(--r-muted);
+    border-radius: 11px; padding: 8px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .menu-add-btn:hover { color: var(--r-accent-ink); border-color: var(--r-accent); background: var(--r-card); }
+  .menu-empty { color: var(--r-faint); font-size: 14px; padding: 9px 0; }
+
+  .menu-edit-box { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; animation: r-up .25s var(--r-ease) both; }
+  .menu-quickpicks { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--r-card); border-radius: 12px; max-height: 188px; overflow-y: auto; }
+  .menu-pick-btn {
+    background: var(--r-sunken); border: 0; color: var(--r-ink2); border-radius: 99px; padding: 8px 12px;
+    font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .menu-pick-btn:hover { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .menu-edit-row { display: flex; gap: 6px; }
+  .menu-input {
+    flex: 1; min-width: 0; background: var(--r-card); color: var(--r-ink); border: 1.5px solid var(--r-line);
+    border-radius: 11px; padding: 10px 12px; font-size: 16px; transition: border-color .2s;
+  }
+  .menu-input:focus { outline: none; border-color: var(--r-accent); }
+  .menu-input:disabled { opacity: .6; }
+  .menu-mini-btn {
+    border: 0; border-radius: 11px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+    background: var(--r-card); color: var(--r-ink2); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--r-line);
+  }
+  .menu-mini-btn.save { background: var(--r-accent); color: #fff; box-shadow: none; }
+
+  /* 마감 뒤 취합 */
+  .menu-summary { margin-top: 12px; padding: 12px 14px; background: var(--r-note-soft); border-radius: 14px; }
+  .menu-summary-title { font-size: 13px; font-weight: 700; color: var(--r-note); margin-bottom: 8px; }
+  .menu-summary-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .menu-summary-chip { background: var(--r-card); color: var(--r-ink); border-radius: 99px; padding: 6px 11px; font-size: 13px; font-weight: 700; }
+  .menu-summary-chip b { color: var(--r-note); font-variant-numeric: tabular-nums; }
+  .menu-summary-empty { margin-top: 10px; color: var(--r-muted); font-size: 13px; }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--r-muted); font-size: 14px; background: var(--r-card); border-radius: var(--r-radius); }
+  .m-note { margin: 22px 2px 0; font-size: 12.5px; color: var(--r-muted); line-height: 1.65; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--r-line); border-top-color: var(--r-accent); border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @keyframes m-turn { from { transform: rotate(0); } to { transform: rotate(90deg); } }
+
+  @media (max-width: 420px) {
+    .menu-row { grid-template-columns: 76px minmax(0, 1fr); }
+    .menu-edit-row { flex-wrap: wrap; }
+    .menu-edit-row .menu-input { flex: 1 1 100%; }
+    .menu-mini-btn { flex: 1; }
+  }
+  @media (min-width: 880px) {
+    .ms-form { grid-template-columns: minmax(0, 1fr) 260px auto; align-items: end; }
+    .ms-form .field { margin-bottom: 0; }
+    .ms-form .save-row { margin: 0; min-height: 48px; }
+    .item-card { padding: 18px 20px; }
+    .menu-table { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); align-items: start; }
+  }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
+</head>
+<body class="r-body">
+
+<!-- 로그인 화면 -->
+<div id="gate-root">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+      <h1>메뉴신청</h1>
+      <p class="r-gate-sub">모임별 식사·음료 주문을 한곳에 모아요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">
+        모임은 누구나 만들 수 있어요.<br>
+        메뉴 입력·수정·마감도 누구나 할 수 있어요.<br>
+        마감한 모임은 입력이 잠기고, 마감 취소로 다시 열 수 있어요.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 메인 -->
+<div id="app-root" style="display:none">
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub" id="my-badge"></div>
+      <h1>메뉴신청</h1>
+    </div>
+    <p class="run-desc m-lead">모임을 만들고 각자 먹을 메뉴를 적어요. 만들기·입력·마감은 모든 선생님이 할 수 있어요.</p>
+
+    <section class="r-tile post-card">
+      <h2 class="r-tile-h">새 모임 만들기</h2>
+      <div class="ms-form">
+        <div class="field">
+          <label for="ms-title">모임명</label>
+          <input id="ms-title" type="text" maxlength="60" placeholder="예) 9월 국장단 회식">
+        </div>
+        <div class="field">
+          <label for="ms-store">가게 (선택)</label>
+          <select id="ms-store"></select>
+        </div>
+        <div class="save-row">
+          <button class="r-btn r-btn-accent save-btn" onclick="createSession()">만들기</button>
+          <span class="save-state" id="ms-state"></span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="list-head">
+        <h2>모임 목록</h2>
+        <button class="r-btn r-btn-soft" onclick="location.reload()">새로고침</button>
+      </div>
+      <div id="session-list"></div>
+      <p class="m-note">모임을 누르면 펼쳐져요. 내 이름 줄은 파란색으로 표시돼요. 마감하면 더 이상 고칠 수 없고, 같은 버튼으로 다시 열 수 있어요.</p>
+    </section>
+  </main>
+</div>
+
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=16"></script>
+<script>
+/* ============================================================
+ * 0. Supabase 헬퍼 (SDK 없이 REST)
+ * ============================================================ */
+const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+const REST_DB = URL_BASE + '/rest/v1';
+const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' };
+
+const SessionDB = {
+  async list() { const r = await fetch(REST_DB + '/menu_sessions?order=created_at.desc&select=*', { headers: H }); if (!r.ok) throw new Error('모임 목록 실패 (' + r.status + ')'); return r.json(); },
+  async insert(rec) { const r = await fetch(REST_DB + '/menu_sessions', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(rec) }); if (!r.ok) throw new Error('생성 실패 (' + r.status + ')'); },
+  async update(id, patch) { const r = await fetch(REST_DB + '/menu_sessions?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }); if (!r.ok) throw new Error('수정 실패 (' + r.status + ')'); }
+};
+const ItemDB = {
+  async listAll() { const r = await fetch(REST_DB + '/menu_items?select=*', { headers: H }); if (!r.ok) throw new Error('항목 조회 실패 (' + r.status + ')'); return r.json(); },
+  async upsert(rec) {
+    const r = await fetch(REST_DB + '/menu_items?on_conflict=session_id,teacher', { method: 'POST',
+      headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, H),
+      body: JSON.stringify(rec) });
+    if (!r.ok) throw new Error('저장 실패 (' + r.status + ')');
+  }
+};
+function logAccess(teacher, page) {
+  if (!teacher) return;
+  try { const k = 'lastlog_' + page, n = Date.now(); if (n - (+(localStorage.getItem(k) || 0)) < 1800000) return; localStorage.setItem(k, String(n)); } catch (e) {}
+  fetch(REST_DB + '/access_log', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify({ teacher: teacher, page: page }) }).catch(function () {});
+}
+
+/* ============================================================
+ * 1. 선생님 데이터 (council.html과 동일)
+ * ============================================================ */
+const TEACHERS = [
+  {name:'안종범', cell:null,    role:'부장집사',   admin:true},
+  {name:'조계웅', cell:null,    role:'목사',   admin:true},
+  {name:'석준원', cell:'6반',   role:'교사·총무',  admin:true},
+  {name:'김광현', cell:'5반',   role:'교사·교육국장', admin:true},
+  {name:'송진우', cell:'3반',   role:'교사·예배국장', admin:true},
+  {name:'오덕현', cell:null,    role:'찬양팀 지도·미디어국장', admin:true},
+  {name:'이유성', cell:'1반',   role:'교사·홍보국장',   admin:true},
+  {name:'이윤정', cell:'2반',   role:'교사'},
+  {name:'정명경', cell:null,    role:'교사 (안식)'},
+  {name:'전성희', cell:'고3-2', role:'담임'},
+  {name:'박대철', cell:'4반',   role:'교사'},
+  {name:'이수지', cell:null,    role:'교사 (안식)'},
+  {name:'정유빈', cell:'3반',   role:'교사'},
+  {name:'양지현', cell:'고3-4', role:'담임'},
+  {name:'최희승', cell:'고3-3', role:'담임'},
+  {name:'고은솔', cell:'1반',   role:'교사'},
+  {name:'이승헌', cell:null,    role:'교사 (안식)'},
+  {name:'조세경', cell:null,    role:'교사 (안식)'},
+  {name:'김희원', cell:'4반',   role:'교사'},
+  {name:'박해니', cell:'2반',   role:'교사'},
+  {name:'이규리', cell:'고3-1', role:'담임'},
+  {name:'김주영', cell:'5반',   role:'교사'},
+  {name:'오은규', cell:'6반',   role:'교사'},
+  {name:'박진호', cell:null, role:'(27년 섬김)'},
+  {name:'송가원', cell:null, role:'(27년 섬김)'},
+  {name:'박승복', cell:null, role:'교사 (새로 오심)'},
+  {name:'김성혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김세혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'두나래', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'이화영', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김다은', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김현진', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'유은희', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'변희원', cell:null, role:'교사 (새로 오심)'},
+];
+
+/* ============================================================
+ * 1-B. 가게별 메뉴 (선택 시 빠른 입력용 — 자유선택도 항상 가능)
+ * ============================================================ */
+const STORE_MENUS = {
+  '모던김밥': ['매운제육김밥','멸치고추김밥','필라델피아치즈김밥','참치김밥','모던야채김밥','체다치즈김밥','오징어채김밥','소고기김밥'],
+  '교남김밥': ['교남김밥','묵은지참치김밥','궁중닭갈비김밥','볶음김치김밥','궁중더덕김밥','양념더덕김밥'],
+  '본김밥': ['소고기김밥','왕새우김밥','스팸김밥','참치김밥','멸치김밥','치즈김밥','유부초밥','유부초밥+김밥세트'],
+  '매머드익스프레스': [
+    '아메리카노(Ice)','아메리카노(Hot)','라떼(Ice)','라떼(Hot)','유자티(Ice)','유자티(Hot)',
+    '레몬밤 민트티(Hot)','레몬밤 민트티(Ice)','깔라만시(Ice)','오미자에이드(Ice)',
+    '청귤티(Ice)','청귤티(Hot)','자몽티(Ice)','자몽티(Hot)','청매실티(Ice)','청매실티(Hot)',
+    '얼그레이(Ice)','얼그레이(Hot)','캐모마일(Ice)','캐모마일(Hot)','페퍼민트(Ice)','페퍼민트(Hot)',
+    '요거트스무디','딸기요거트스무디','블루베리요거트스무디','곡물쉐이크',
+  ],
+};
+
+/* ============================================================
+ * 2. 인증 (PIN + 본인 선택)
+ * ============================================================ */
+const PRIVATE_KEY = 'runners2026@jesus';
+
+function fillSelect() {
+  const sel = document.getElementById('teacher-select');
+  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>';
+  const groups = [
+    {label:'국장단', filter: t => t.admin},
+    {label:'고3 담임', filter: t => !t.admin && t.role.includes('담임')},
+    {label:'교사', filter: t => !t.admin && !t.role.includes('담임')},
+  ];
+  groups.forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    TEACHERS.filter(g.filter).forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.name;
+      const cellLabel = t.cell ? ' (' + t.cell + ')' : '';
+      opt.textContent = t.name + cellLabel + ' · ' + t.role;
+      og.appendChild(opt);
+    });
+    if (og.children.length > 0) sel.appendChild(og);
+  });
+  const saved = localStorage.getItem('mock_teacher');
+  if (saved) sel.value = saved;
+}
+
+function showErr(msg) { const el = document.getElementById('gate-err'); if (el) el.textContent = msg || ''; }
+
+function mockLogin() {
+  const pin = (document.getElementById('pin-input').value || '').trim();
+  const name = document.getElementById('teacher-select').value;
+  if (pin !== PRIVATE_KEY) { showErr('접근 코드가 맞지 않아요'); return; }
+  if (!name) { showErr('이름을 골라 주세요'); return; }
+  showErr('');
+  localStorage.setItem('mock_teacher', name);
+  localStorage.setItem('access_pin', pin);
+  showApp();
+}
+
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
+}
+
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const ROLE_TAGS = { '조세경':' (안식)', '이수지':' (안식)', '이승헌':' (안식)', '정명경':' (안식)', '박진호':' (27년 섬김)', '송가원':' (27년 섬김)' };
+function roleTag(name) { return ROLE_TAGS[name] || ''; }
+function fmtDate(d) {
+  if (!d) return '';
+  const parts = String(d).substring(0, 10).split('-');
+  if (parts.length !== 3) return d;
+  const y = +parts[0], m = +parts[1], day = +parts[2];
+  const wk = ['일','월','화','수','목','금','토'];
+  let w = ''; try { w = ' (' + wk[new Date(y, m - 1, day).getDay()] + ')'; } catch (e) {}
+  return y + '. ' + m + '. ' + day + '.' + w;
+}
+function storeSelectHtml(current) {
+  const opts = ['<option value="">자유선택 (가게 지정 안 함)</option>']
+    .concat(Object.keys(STORE_MENUS).map(name => '<option value="' + escapeHtml(name) + '"' + (current === name ? ' selected' : '') + '>' + escapeHtml(name) + '</option>'));
+  return opts.join('');
+}
+
+/* ============================================================
+ * 3. 진입
+ * ============================================================ */
+let MY = null;
+
+async function showApp() {
+  const name = localStorage.getItem('mock_teacher');
+  const me = TEACHERS.find(t => t.name === name);
+  if (!me) { logout(); return; }
+  MY = me;
+  window.CURRENT_ME = me;
+  logAccess(me.name, 'menu');
+
+  document.getElementById('gate-root').style.display = 'none';
+  document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
+  document.getElementById('my-badge').textContent = me.name + ' 선생님' + (me.cell ? ' · ' + me.cell : '');
+  document.getElementById('ms-store').innerHTML = storeSelectHtml('');
+
+  await loadSessions();
+}
+
+/* ============================================================
+ * 4. 모임 목록 / 항목
+ * ============================================================ */
+let SESSIONS = [];
+let ITEMS = {};       // session_id -> { teacher: { item } }
+const OPEN_SESSIONS = new Set();
+let EDIT_SESSION = null;
+
+async function loadSessions() {
+  const list = document.getElementById('session-list');
+  list.innerHTML = '<div class="empty"><span class="spin"></span>불러오는 중…</div>';
+  try {
+    const [sessions, items] = await Promise.all([SessionDB.list(), ItemDB.listAll()]);
+    SESSIONS = (sessions || []).filter(s => s.active !== false);
+    ITEMS = {};
+    (items || []).forEach(it => { (ITEMS[it.session_id] = ITEMS[it.session_id] || {})[it.teacher] = { item: it.item }; });
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = '<div class="empty">불러오지 못했어요. 새로고침 해주세요.</div>';
+    return;
+  }
+  renderSessions();
+  focusSessionFromUrl();
+}
+
+function focusSessionFromUrl() {
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id || !SESSIONS.some(s => s.id === id)) return;
+  OPEN_SESSIONS.add(id);
+  renderSessions();
+  setTimeout(() => {
+    try {
+      const card = document.querySelector('[data-session-card="' + CSS.escape(id) + '"]');
+      if (!card) return;
+      const mine = MY && card.querySelector('.menu-row.mine');
+      (mine || card).scrollIntoView({ behavior: 'smooth', block: mine ? 'center' : 'start' });
+    } catch (e) {}
+  }, 60);
+}
+
+function renderSessions() {
+  const list = document.getElementById('session-list');
+  if (!SESSIONS.length) { list.innerHTML = '<div class="empty">아직 등록된 모임이 없어요. 위에서 새로 만들어 보세요.</div>'; return; }
+  list.innerHTML = SESSIONS.map(sessionCard).join('');
+}
+
+function sessionCard(s) {
+  if (s.id === EDIT_SESSION) return sessionEditCard(s);
+  const isOpen = OPEN_SESSIONS.has(s.id);
+  const itemsMap = ITEMS[s.id] || {};
+  const roster = activeTeachers();
+  const filled = roster.filter(t => itemsMap[t.name] && (itemsMap[t.name].item || '').trim()).length;
+  const statusBadge = s.closed
+    ? '<span class="r-tag">마감</span>'
+    : '<span class="r-tag r-tag-ok">진행중</span>';
+  const sid = escapeHtml(s.id);
+  const chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+  const shareIc = window.RunnersNav ? RunnersNav.icon('link', 15) : '';
+  return '<div class="item-card' + (isOpen ? ' is-open' : '') + '" data-session-card="' + sid + '">' +
+    '<div class="ic-head" onclick="toggleSessionOpen(\'' + escJs(s.id) + '\')">' +
+      '<span class="ic-chev">' + chev + '</span>' +
+      '<div class="ic-main">' +
+        '<div class="ic-title">' + escapeHtml(s.title) + '</div>' +
+        '<div class="ic-sub"><span class="ic-date">' + fmtDate(s.created_at) + '</span><span class="ic-count">' + filled + '/' + roster.length + '명 작성</span></div>' +
+      '</div>' +
+      statusBadge +
+    '</div>' +
+    (s.created_by ? '<div class="ic-author">만든 사람 ' + escapeHtml(s.created_by) + ' · ' + (s.store ? escapeHtml(s.store) : '자유선택') + '</div>' : '') +
+    '<div class="ic-actions">' +
+      '<button class="ic-btn share" onclick="event.stopPropagation();shareSession(\'' + escJs(s.id) + '\')">' + shareIc + '카톡 공유</button>' +
+      '<button class="ic-btn" onclick="event.stopPropagation();editSessionTitle(\'' + escJs(s.id) + '\')">수정</button>' +
+      '<button class="ic-btn' + (s.closed ? '' : ' close-on') + '" onclick="event.stopPropagation();toggleClose(\'' + escJs(s.id) + '\')">' + (s.closed ? '마감 취소' : '마감') + '</button>' +
+    '</div>' +
+    (s.closed ? summaryHtml(s) : '') +
+    (isOpen ? menuTableHtml(s) : '') +
+  '</div>';
+}
+
+function summaryHtml(s) {
+  const itemsMap = ITEMS[s.id] || {};
+  const counts = {};
+  Object.values(itemsMap).forEach(rec => {
+    const v = ((rec && rec.item) || '').trim();
+    if (!v) return;
+    counts[v] = (counts[v] || 0) + 1;
+  });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (!entries.length) return '<div class="menu-summary-empty">모을 항목이 없어요.</div>';
+  const total = entries.reduce((sum, e) => sum + e[1], 0);
+  return '<div class="menu-summary">' +
+    '<div class="menu-summary-title">취합 결과 · 총 ' + total + '건</div>' +
+    '<div class="menu-summary-chips">' +
+      entries.map(([name, count]) => '<span class="menu-summary-chip">' + escapeHtml(name) + ' <b>×' + count + '</b></span>').join('') +
+    '</div>' +
+  '</div>';
+}
+
+let EDIT_ITEM = null; // { sessionId, teacher }
+
+function activeTeachers() { return TEACHERS.filter(t => !ROLE_TAGS[t.name]); }
+
+function menuTableHtml(s) {
+  const itemsMap = ITEMS[s.id] || {};
+  const rows = activeTeachers().map(t => {
+    const rec = itemsMap[t.name];
+    const val = rec ? (rec.item || '') : '';
+    const isMe = MY && MY.name === t.name;
+    const isEditingThis = !s.closed && EDIT_ITEM && EDIT_ITEM.sessionId === s.id && EDIT_ITEM.teacher === t.name;
+    let control;
+    if (isEditingThis) {
+      control = editWidgetHtml(s, t.name, val);
+    } else if (val) {
+      control = '<button class="menu-chip" ' + (s.closed ? 'disabled' : '') + ' onclick="startEditItem(\'' + escJs(s.id) + '\',\'' + escJs(t.name) + '\')">' + escapeHtml(val) + '</button>';
+    } else if (s.closed) {
+      control = '<span class="menu-empty">—</span>';
+    } else {
+      control = '<button class="menu-add-btn" onclick="startEditItem(\'' + escJs(s.id) + '\',\'' + escJs(t.name) + '\')">+ 메뉴 적기</button>';
+    }
+    return '<div class="menu-row' + (isMe ? ' mine' : '') + (isEditingThis ? ' editing' : '') + '">' +
+      '<span class="menu-name"><span class="nm">' + escapeHtml(t.name) + '</span>' + (isMe ? '<span class="menu-me">나</span>' : '') + '</span>' +
+      '<div class="menu-control">' + control + '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="menu-table">' + rows + '</div>';
+}
+
+function editWidgetHtml(s, teacher, val) {
+  const store = s.store || '';
+  const picks = store && STORE_MENUS[store]
+    ? '<div class="menu-quickpicks">' + STORE_MENUS[store].map(item =>
+        '<button type="button" class="menu-pick-btn" onclick="pickMenuItem(' + JSON.stringify(item).replace(/"/g, '&quot;') + ')">' + escapeHtml(item) + '</button>'
+      ).join('') + '</div>'
+    : '';
+  return '<div class="menu-edit-box">' +
+    picks +
+    '<div class="menu-edit-row">' +
+      '<input id="item-input-active" type="text" class="menu-input" value="' + escapeHtml(val) + '" placeholder="예) 김밥, 아메리카노" onkeydown="if(event.key===\'Enter\'){saveEditItem(\'' + escJs(s.id) + '\',\'' + escJs(teacher) + '\')}else if(event.key===\'Escape\'){cancelEditItem()}">' +
+      '<button class="menu-mini-btn save" onclick="saveEditItem(\'' + escJs(s.id) + '\',\'' + escJs(teacher) + '\')">입력</button>' +
+      '<button class="menu-mini-btn cancel" onclick="cancelEditItem()">취소</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function startEditItem(sessionId, teacher) {
+  EDIT_ITEM = { sessionId, teacher };
+  renderSessions();
+  setTimeout(() => {
+    const el = document.getElementById('item-input-active');
+    if (el) { el.focus(); el.select(); }
+  }, 20);
+}
+
+function pickMenuItem(item) {
+  const el = document.getElementById('item-input-active');
+  if (el) { el.value = item; el.focus(); }
+  if (EDIT_ITEM) EDIT_ITEM.draft = item;
+}
+
+function cancelEditItem() { EDIT_ITEM = null; renderSessions(); }
+
+async function saveEditItem(sessionId, teacher) {
+  const el = document.getElementById('item-input-active');
+  const item = el ? el.value.trim() : '';
+  const id = sessionId + '__' + teacher;
+  try {
+    await ItemDB.upsert({ id, session_id: sessionId, teacher, item: item || null });
+    ITEMS[sessionId] = ITEMS[sessionId] || {};
+    ITEMS[sessionId][teacher] = { item };
+    EDIT_ITEM = null;
+    renderSessions();
+  } catch (e) {
+    console.error(e);
+    alert('저장 실패 — 다시 시도해 주세요');
+  }
+}
+
+function sessionEditCard(s) {
+  return '<div class="item-card is-open">' +
+    '<div class="field"><label>모임명</label><input id="es-title" type="text" maxlength="60" value="' + escapeHtml(s.title || '') + '"></div>' +
+    '<div class="field"><label>가게</label><select id="es-store">' + storeSelectHtml(s.store || '') + '</select></div>' +
+    '<div class="save-row">' +
+      '<button class="r-btn r-btn-accent save-btn" onclick="saveSessionTitle(\'' + escJs(s.id) + '\')">저장</button>' +
+      '<button class="r-btn r-btn-soft" onclick="cancelEditSessionTitle()">취소</button>' +
+    '</div>' +
+  '</div>';
+}
+
+async function createSession() {
+  const title = document.getElementById('ms-title').value.trim();
+  const store = document.getElementById('ms-store').value || null;
+  const stateEl = document.getElementById('ms-state');
+  if (!title) { stateEl.className = 'save-state err'; stateEl.textContent = '모임명을 적어 주세요'; return; }
+
+  const id = 'MENU' + Date.now();
+  stateEl.className = 'save-state'; stateEl.innerHTML = '<span class="spin"></span>생성 중…';
+  try {
+    await SessionDB.insert({ id, title, store, created_by: MY.name, closed: false, active: true });
+    document.getElementById('ms-title').value = '';
+    document.getElementById('ms-store').value = '';
+    stateEl.className = 'save-state ok'; stateEl.textContent = '만들었어요';
+    SESSIONS.unshift({ id, title, store, created_by: MY.name, created_at: new Date().toISOString(), closed: false, active: true });
+    OPEN_SESSIONS.add(id);
+    renderSessions();
+  } catch (e) {
+    console.error(e);
+    stateEl.className = 'save-state err'; stateEl.textContent = (e.message || '만들지 못했어요');
+  }
+}
+
+function toggleSessionOpen(id) {
+  if (OPEN_SESSIONS.has(id)) OPEN_SESSIONS.delete(id); else OPEN_SESSIONS.add(id);
+  renderSessions();
+  if (OPEN_SESSIONS.has(id)) {
+    try { const c = document.querySelector('[data-session-card="' + CSS.escape(id) + '"]'); if (c) c.classList.add('just-open'); } catch (e) {}
+  }
+  if (OPEN_SESSIONS.has(id) && MY) {
+    setTimeout(() => {
+      try {
+        const card = document.querySelector('[data-session-card="' + CSS.escape(id) + '"]');
+        const row = card && card.querySelector('.menu-row.mine');
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (e) {}
+    }, 30);
+  }
+}
+
+function editSessionTitle(id) { EDIT_SESSION = id; renderSessions(); }
+function cancelEditSessionTitle() { EDIT_SESSION = null; renderSessions(); }
+
+async function saveSessionTitle(id) {
+  const title = document.getElementById('es-title').value.trim();
+  const store = document.getElementById('es-store').value || null;
+  if (!title) { alert('모임명을 입력해 주세요'); return; }
+  try {
+    await SessionDB.update(id, { title, store });
+    const s = SESSIONS.find(x => x.id === id); if (s) { s.title = title; s.store = store; }
+    EDIT_SESSION = null;
+    renderSessions();
+  } catch (e) { console.error(e); alert('수정 실패 — 다시 시도해 주세요'); }
+}
+
+async function toggleClose(id) {
+  const s = SESSIONS.find(x => x.id === id);
+  if (!s) return;
+  const next = !s.closed;
+  if (next && !confirm('이 모임을 마감하시겠습니까? 마감하면 항목 입력이 잠깁니다.')) return;
+  try {
+    await SessionDB.update(id, { closed: next });
+    s.closed = next;
+    renderSessions();
+  } catch (e) { console.error(e); alert('변경 실패 — 다시 시도해 주세요'); }
+}
+
+function menuSummaryText(s) {
+  const itemsMap = ITEMS[s.id] || {};
+  const counts = {};
+  Object.values(itemsMap).forEach(rec => {
+    const v = ((rec && rec.item) || '').trim();
+    if (v) counts[v] = (counts[v] || 0) + 1;
+  });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  return entries.length ? entries.map(([n, c]) => n + ' ' + c + '개').join(', ') : '아직 입력된 항목이 없어요';
+}
+
+async function shareSession(id) {
+  const s = SESSIONS.find(x => x.id === id);
+  if (!s) return;
+  const url = location.origin + location.pathname + '?id=' + encodeURIComponent(id);
+  const itemsMap = ITEMS[id] || {};
+  const roster = activeTeachers();
+  const filled = roster.filter(t => itemsMap[t.name] && (itemsMap[t.name].item || '').trim()).length;
+  const statusLine = (s.closed ? '마감' : '진행중') + ' · ' + filled + '/' + roster.length + '명 작성';
+  const text = s.title + ' 메뉴신청\n' + statusLine + '\n' + menuSummaryText(s);
+  const shareTitle = s.title + ' 메뉴신청';
+
+  if (navigator.share) {
+    try { await navigator.share({ title: shareTitle, text, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; /* 취소는 조용히, 그 외는 복사로 폴백 */ }
+  }
+  const full = text + '\n\n참여·확인: ' + url;
+  try {
+    await navigator.clipboard.writeText(full);
+    alert('아래 내용을 복사했어요. 카톡에 붙여넣어 주세요.\n\n' + full);
+    return;
+  } catch (e) {}
+  try {
+    const ok = prompt('아래 내용을 복사해서 카톡에 붙여넣어 주세요:', full);
+    if (ok !== null) return;
+  } catch (e) {}
+  alert('아래 내용을 길게 눌러 복사한 뒤 카톡에 붙여넣어 주세요:\n\n' + full);
+}
+
+/* ============================================================
+ * 5. 초기화
+ * ============================================================ */
+fillSelect();
+const savedPin = localStorage.getItem('access_pin');
+const savedName = localStorage.getItem('mock_teacher');
+if (savedPin === PRIVATE_KEY && savedName && TEACHERS.find(t => t.name === savedName)) {
+  showApp();
+}
+document.getElementById('pin-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') mockLogin();
+});
+</script>
+</body>
+</html>

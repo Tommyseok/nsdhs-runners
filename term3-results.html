@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko" class="rg-on" data-theme="run" data-page="term3-results">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 26년 3번째 라인업 구성 결과</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<style>
+  /* 26년 3번째 라인업 결과 전용 */
+  .t-desc { font-size: 14px; color: var(--r-muted); font-weight: 500; margin: 6px 0 0; }
+  .t-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .t-acts .r-btn { padding: 9px 14px; font-size: 13.5px; }
+  .t-acts .r-btn-soft { background: var(--r-card); }
+
+  .t-list { display: grid; gap: 12px; }
+  .sec { min-width: 0; }
+  .sec h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .sec h2 small { font-size: 12.5px; color: var(--r-muted); font-weight: 600; letter-spacing: -.015em; }
+  .live-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--r-accent); box-shadow: 0 0 0 4px var(--r-accent-soft); animation: blink 1.6s infinite; flex: none; }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  /* 투표 막대 */
+  .vbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 14px 0; }
+  .vbar-label { flex: 1 1 100%; font-size: 14px; font-weight: 700; color: var(--r-ink); line-height: 1.4; }
+  .vbar-track { flex: 1; height: 34px; background: var(--r-sunken); border-radius: 11px; overflow: hidden; }
+  .vbar-fill { height: 100%; border-radius: 11px; transition: width .6s var(--r-ease); display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vbar-fill:not(:empty) { min-width: max-content; padding-left: 10px; }
+  .vbar-fill.o1 { background: var(--r-accent); }
+  .vbar-fill.o2 { background: #6FA9C8; }
+  .vbar-fill.o3 { background: #8A979F; }
+  .meta { font-size: 13px; color: var(--r-muted); font-weight: 600; margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+  /* 이름 칩 */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 13px; font-weight: 700; background: var(--r-sunken); color: var(--r-ink2); border-radius: 99px; padding: 4px 11px; }
+  .chip.miss { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+
+  /* 응답 표 — 좁은 화면에서는 카드 안에서만 가로 스크롤 */
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 4px -20px 0; padding: 0 20px; }
+  table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--r-line); vertical-align: top; }
+  th { color: var(--r-muted); font-size: 12.5px; font-weight: 700; white-space: nowrap; padding-top: 4px; }
+  th:first-child, td:first-child { padding-left: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .2s; }
+  .st-tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 7px; white-space: nowrap; display: inline-block; }
+  .st-serve { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .st-rest { background: var(--r-note-soft); color: var(--r-note); }
+  .st-talk { background: var(--r-sunken); color: var(--r-ink2); }
+  .admin-note { font-size: 13px; color: var(--r-muted); font-weight: 600; margin-top: 12px; }
+  .cmt-sum { font-size: 15px; color: var(--r-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  @media (hover: hover) { tbody tr:hover { background: var(--r-sunken); } }
+  @media (min-width: 880px) {
+    .t-list { grid-template-columns: 1.6fr 1fr; gap: 14px; align-items: start; }
+    .t-list > .sec:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .t-list > .sec:nth-child(3) { grid-column: 2; grid-row: 1; }
+    .t-list > .sec:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .sec { padding: 24px; }
+    .vbar-row { flex-wrap: nowrap; }
+    .vbar-label { flex: 0 0 250px; }
+    .tbl-wrap { margin: 4px -24px 0; padding: 0 24px; }
+    table { min-width: 0; }
+  }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
+
+<div id="gate-root">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+      <h1>26년 3번째 라인업 구성 결과</h1>
+      <p class="r-gate-sub">관리자(교역자·국장단·총무)만 볼 수 있어요. 결과는 버전이 확정되면 모두에게 공개해요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">결과 보기</button>
+      <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
+    </div>
+  </div>
+</div>
+
+<div id="app-root" style="display:none">
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub">관리자 보기</div>
+      <h1>26년 3번째 라인업 구성 결과</h1>
+      <div class="t-acts">
+        <a class="r-btn r-btn-soft" href="term3.html"><span data-ic="vote"></span>투표 페이지</a>
+        <button class="r-btn r-btn-ghost" onclick="location.reload()">새로고침</button>
+      </div>
+    </div>
+    <p class="run-desc t-desc">투표, 섬김 응답, 의견 수를 모아 봅니다. 10초마다 새로 불러와요.</p>
+
+    <div class="t-list">
+      <section class="r-tile sec">
+        <h2><span class="live-dot"></span>투표 현황 <small>10초마다 자동 갱신</small></h2>
+        <div id="bars"></div>
+        <div class="meta" id="vote-meta"></div>
+        <div id="voters-admin"></div>
+      </section>
+
+      <section class="r-tile sec">
+        <h2>교사 섬김 응답 현황</h2>
+        <div class="meta" id="serve-meta" style="margin-top:0"></div>
+        <div id="serve-admin"></div>
+      </section>
+
+      <section class="r-tile sec">
+        <h2>의견 요약</h2>
+        <div class="cmt-sum" id="cmt-sum"></div>
+        <div class="admin-note">의견 전문은 투표 페이지의 각 안 아래에서 볼 수 있어요.</div>
+      </section>
+    </div>
+
+    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+  </main>
+</div>
+
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=16"></script>
+<script>
+const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+const REST = URL_BASE + '/rest/v1';
+const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' };
+
+const TEACHERS = [
+  '안종범','조계웅','석준원','김광현','송진우','오덕현','이유성',
+  '이윤정','정명경','전성희','박대철','이수지','정유빈','양지현','최희승','고은솔',
+  '이승헌','조세경','김희원','박해니','이규리','김주영','오은규'
+];
+const PENDING_TEACHERS = ['박진호','송가원']; // 섬김 확정 후 투표 예정 (집계 제외)
+const REST_TEACHERS = ['김현진','안강훈','김시내','정귀희','문석주','박정향'];
+const ADMINS = ['안종범','조계웅','김광현','석준원','이유성','오덕현','양지현','송진우'];
+const PRIVATE_KEY = 'runners2026@jesus';
+const OPT_NAMES = { 1: '1안 · 10반 학년별 소그룹 + 찬양팀 특별반', 2: '2안 · 14반 세분화', 3: '3안 · 12반 새 조합' };
+const SERVE_LABELS = {
+  serve_lead: ['계속 섬김 — 반 인도 가능', 'st-serve'],
+  serve_care: ['계속 섬김 — 케어 역할 선호', 'st-serve'],
+  serve_any:  ['계속 섬김 — 역할 무관', 'st-serve'],
+  serve_staff: ['스텝으로만 섬김 (소그룹 미담당)', 'st-talk'],
+  rest:       ['안식 필요', 'st-rest'],
+  talk:       ['부장님/국장단과 상의 희망', 'st-talk'],
+};
+
+let MY = null, POLL = null;
+
+function fillSelect() {
+  const sel = document.getElementById('teacher-select');
+  const sorted = TEACHERS.slice().sort((a, b) => a.localeCompare(b, 'ko'));
+  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>' + sorted.map(t => `<option value="${t}">${t}</option>`).join('');
+  const saved = localStorage.getItem('mock_teacher');
+  if (saved && TEACHERS.includes(saved)) sel.value = saved;
+}
+function mockLogin() {
+  const pin = (document.getElementById('pin-input').value || '').trim();
+  const name = document.getElementById('teacher-select').value;
+  const err = document.getElementById('gate-err');
+  if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 맞지 않아요. 다시 확인해 주세요.'; return; }
+  if (!name) { err.textContent = '이름을 골라 주세요.'; return; }
+  if (!ADMINS.includes(name)) { err.textContent = '이 페이지는 관리자만 볼 수 있어요. 결과는 확정 후 공개해요.'; return; }
+  localStorage.setItem('mock_teacher', name);
+  localStorage.setItem('access_pin', pin);
+  showApp();
+}
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  if (POLL) { clearInterval(POLL); POLL = null; }
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+async function refresh() {
+  let votes = [], statuses = [], comments = [];
+  try {
+    [votes, comments, statuses] = await Promise.all([
+      fetch(REST + '/term3_votes?select=*', { headers: H }).then(r => r.ok ? r.json() : []),
+      fetch(REST + '/term3_comments?active=eq.true&select=option', { headers: H }).then(r => r.ok ? r.json() : []),
+      fetch(REST + '/term3_teacher_status?select=*', { headers: H }).then(r => r.ok ? r.json() : []),
+    ]);
+  } catch (e) { console.warn(e); return; }
+  const isAdmin = ADMINS.includes(MY);
+
+  // 투표 바
+  const counts = { 1: 0, 2: 0, 3: 0 };
+  votes.forEach(v => { if (counts[v.option] !== undefined) counts[v.option]++; });
+  const total = votes.length, max = Math.max(1, counts[1], counts[2], counts[3]);
+  document.getElementById('bars').innerHTML = [1,2,3].map(k => {
+    const pct = total ? Math.round(counts[k] / total * 100) : 0;
+    return `<div class="vbar-row"><div class="vbar-label">${OPT_NAMES[k]}</div>
+      <div class="vbar-track"><div class="vbar-fill o${k}" style="width:${Math.max(Math.round(counts[k]/max*100), counts[k] ? 13 : 0)}%">${counts[k] ? counts[k] + '표 (' + pct + '%)' : ''}</div></div></div>`;
+  }).join('');
+  document.getElementById('vote-meta').textContent = `참여 ${total}명 / 교사 ${TEACHERS.length}명`;
+
+  // 관리자: 투표 참여·미참여 명단
+  const va = document.getElementById('voters-admin');
+  if (isAdmin) {
+    const voted = new Set(votes.map(v => v.teacher));
+    const missing = TEACHERS.filter(t => !voted.has(t));
+    va.innerHTML = `<div class="admin-note">미투표 ${missing.length}명</div>
+      <div class="chips">${missing.map(t => `<span class="chip miss">${esc(t)}</span>`).join('') || '<span class="chip">전원 투표 완료</span>'}</div>
+      <div class="admin-note">섬김 확정 후 투표 예정: ${PENDING_TEACHERS.join(' · ')}</div>`;
+  } else va.innerHTML = '';
+
+  // 섬김 응답
+  document.getElementById('serve-meta').textContent = `응답 ${statuses.length}명 / ${TEACHERS.length}명`;
+  const sa = document.getElementById('serve-admin');
+  if (isAdmin) {
+    const responded = new Set(statuses.map(s => s.teacher));
+    const missing = TEACHERS.filter(t => !responded.has(t));
+    const rows = statuses.sort((a,b) => a.teacher.localeCompare(b.teacher, 'ko')).map(s => {
+      const [label, cls] = SERVE_LABELS[s.status] || [s.status, ''];
+      return `<tr><td style="font-weight:700;color:var(--r-ink);white-space:nowrap">${esc(s.teacher)}</td>
+        <td><span class="st-tag ${cls}">${esc(label)}</span></td>
+        <td style="color:var(--r-ink2)">${esc(s.note || '')}</td>
+        <td style="color:var(--r-muted);white-space:nowrap;font-variant-numeric:tabular-nums">${esc((s.updated_at || '').substring(5, 10))}</td></tr>`;
+    }).join('');
+    sa.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>선생님</th><th>응답</th><th>메모</th><th>일자</th></tr></thead><tbody>${rows || '<tr><td colspan="4" style="color:var(--r-muted)">아직 응답이 없어요</td></tr>'}</tbody></table></div>
+      <div class="admin-note">미응답 ${missing.length}명</div>
+      <div class="chips">${missing.map(t => `<span class="chip miss">${esc(t)}</span>`).join('') || '<span class="chip">전원 응답 완료</span>'}</div>
+      <div class="admin-note">섬김 확정 후 투표 예정: ${PENDING_TEACHERS.join(' · ')}</div>
+      <div class="admin-note">안식 중 (대상 제외): ${REST_TEACHERS.join(' · ')}</div>`;
+  } else {
+    sa.innerHTML = '<div class="admin-note">응답 상세는 교역자·총무만 볼 수 있어요.</div>';
+  }
+
+  // 의견 요약
+  const cc = { 1: 0, 2: 0, 3: 0 };
+  comments.forEach(c => { if (cc[c.option] !== undefined) cc[c.option]++; });
+  document.getElementById('cmt-sum').textContent = `1안 ${cc[1]}건 · 2안 ${cc[2]}건 · 3안 ${cc[3]}건 (총 ${comments.length}건)`;
+}
+
+function showApp() {
+  MY = localStorage.getItem('mock_teacher');
+  if (!MY || !ADMINS.includes(MY)) return;
+  document.getElementById('gate-root').style.display = 'none';
+  document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); RunnersNav.onLogout = logout; }
+  document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 17); });
+  refresh();
+  if (POLL) clearInterval(POLL);
+  POLL = setInterval(refresh, 10000);
+}
+
+fillSelect();
+if (localStorage.getItem('access_pin') === PRIVATE_KEY && TEACHERS.includes(localStorage.getItem('mock_teacher') || '')) showApp();
+document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
+</script>
+
+</body>
+</html>

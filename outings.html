@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ko" class="rg-on" data-theme="run" data-page="outings">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 아웃팅 기록</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<style>
+  /* 아웃팅 기록 — 페이지 전용 (색은 runners.css 변수 사용) */
+  html, body { overscroll-behavior-y: none; }
+  .o-lead { margin: 6px 0 0; font-size: 14px; color: var(--r-muted); font-weight: 500; line-height: 1.55; }
+  #my-cell-badge { margin-right: 6px; }
+
+  /* 입력 칸 (반 선택은 JS가 다시 그림) */
+  .form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; min-width: 0; }
+  .field label { font-size: 13px; font-weight: 700; color: var(--r-ink2); }
+  .field input, .field select, .field textarea {
+    width: 100%; min-width: 0; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent;
+    border-radius: 12px; padding: 12px 14px; font-size: 16px; transition: border-color .2s, background .2s;
+  }
+  .field input[type=date] { min-height: 48px; -webkit-appearance: none; appearance: none; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--r-accent); background: #fff; }
+  .field textarea { resize: vertical; min-height: 84px; line-height: 1.55; }
+  .field textarea::placeholder { color: var(--r-faint); }
+  .field .cell-fixed {
+    display: flex; align-items: center; min-height: 48px; background: var(--r-accent-soft); color: var(--r-accent-ink);
+    border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 700;
+  }
+  .post-empty { font-size: 14px; color: var(--r-muted); text-align: center; padding: 10px 4px; }
+
+  /* 사진 고르기 */
+  .photo-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 2px 0 4px; }
+  .photo-pick .pick-btn {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--r-card); color: var(--r-ink);
+    border: 1.5px dashed #C6D0D5; padding: 11px 16px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s, transform .16s var(--r-ease);
+  }
+  .photo-pick .pick-btn:hover { border-color: var(--r-accent); color: var(--r-accent-ink); background: var(--r-accent-soft); }
+  .photo-pick .pick-btn:active { transform: scale(.96); }
+  .photo-pick input[type=file] { display: none; }
+  .photo-pick .pick-hint { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+
+  .preview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .preview-grid:empty { display: none; }
+  .preview-cell { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--r-sunken); animation: o-pop .3s var(--r-ease) both; }
+  .preview-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .preview-cell .rm {
+    position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 9px; border: 0;
+    background: rgba(255,255,255,.92); color: var(--r-ink); cursor: pointer; display: grid; place-items: center; padding: 0;
+    box-shadow: 0 2px 8px rgba(23,23,26,.2);
+  }
+  .preview-cell .rm:hover { background: var(--r-warn); color: #fff; }
+
+  .save-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .save-row .r-btn { min-height: 46px; padding: 11px 22px; }
+  .save-state { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .save-state.ok { color: var(--r-accent-ink); }
+  .save-state.err { color: var(--r-warn-ink); }
+
+  /* 갤러리 */
+  .gallery-head { display: flex; align-items: center; gap: 10px; margin: 24px 2px 10px; }
+  .gallery-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
+  .gallery-head .r-btn { margin-left: auto; padding: 8px 13px; font-size: 13px; background: var(--r-card); }
+  .cell-filter .r-chip:not(.on) { background: var(--r-card); }
+  .cell-filter { margin: 0 -16px; padding: 0 16px 2px; }
+
+  #gallery { margin-top: 12px; display: grid; gap: 12px; align-items: start; }
+  .outing-card { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; min-width: 0; }
+  .oc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .oc-cell { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 8px; background: var(--r-accent-soft); color: var(--r-accent-ink); white-space: nowrap; }
+  .oc-date { font-size: 15px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .oc-author { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .oc-del {
+    margin-left: auto; border: 0; background: transparent; color: var(--r-muted); border-radius: 10px;
+    padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px var(--r-line);
+  }
+  .oc-del:hover { background: var(--r-warn-soft); color: var(--r-warn-ink); box-shadow: none; }
+  .oc-text { font-size: 14.5px; color: var(--r-ink2); line-height: 1.65; margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .oc-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .oc-photos .thumb { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--r-sunken); cursor: pointer; transition: transform .16s var(--r-ease); }
+  .oc-photos .thumb:active { transform: scale(.95); }
+  .oc-photos .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--r-ease); }
+  .oc-photos .thumb:hover img { transform: scale(1.06); }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--r-muted); font-size: 14px; background: var(--r-card); border-radius: var(--r-radius); grid-column: 1 / -1; }
+  .o-note { margin: 22px 2px 0; font-size: 12.5px; color: var(--r-muted); line-height: 1.65; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--r-line); border-top-color: var(--r-accent); border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @keyframes o-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+  @keyframes o-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* 사진 크게 보기 */
+  #lb { position: fixed; inset: 0; background: rgba(23,23,26,.94); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; }
+  #lb.show { display: flex; animation: o-fade .2s ease-out; }
+  #lb.show img { animation: o-pop .3s var(--r-ease); }
+  #lb img { max-width: 94vw; max-height: 78vh; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  #lb .lb-bar { position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+  #lb .lb-caption { color: #fff; font-size: 14px; font-weight: 700; }
+  #lb .lb-close, #lb .lb-nav {
+    background: rgba(255,255,255,.14); border: 0; color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0;
+  }
+  #lb .lb-close { width: 42px; height: 42px; border-radius: 14px; flex: none; }
+  #lb .lb-nav { position: absolute; top: 50%; margin-top: -24px; width: 48px; height: 48px; border-radius: 16px; }
+  #lb .lb-close:hover, #lb .lb-nav:hover { background: rgba(255,255,255,.26); }
+  #lb .lb-prev { left: 12px; } #lb .lb-next { right: 12px; }
+  #lb .lb-count { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 22px); color: rgba(255,255,255,.8); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 380px) {
+    .form-row { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 700px) {
+    .preview-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  }
+  @media (min-width: 880px) {
+    .post-card { padding: 22px 24px; }
+    .form-row { grid-template-columns: 260px 220px; }
+    .cell-filter { margin: 0; padding: 0 0 2px; }
+    #gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .outing-card { padding: 18px 20px; }
+    .oc-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
+
+<!-- 로그인 화면 -->
+<div id="gate-root">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+      <h1>아웃팅 기록</h1>
+      <p class="r-gate-sub">2026년 4학기 · 매달 셀 모임 사진과 이야기를 남겨요.</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">
+        접근 코드는 관리자가 카톡으로 알려줘요 (학기마다 바뀜).<br>
+        선생님은 본인 반, 관리자는 모든 반 아웃팅을 올릴 수 있어요.<br>
+        올린 기록은 모든 선생님이 함께 봐요.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 메인 -->
+<div id="app-root" style="display:none">
+  <div data-r-nav></div>
+  <main class="r-wrap">
+    <div class="r-hello">
+      <div class="r-hello-sub"><span id="my-cell-badge"></span><span id="my-admin-badge" class="r-tag r-tag-note" style="display:none">전체 반</span></div>
+      <h1>아웃팅 기록</h1>
+    </div>
+    <p class="run-desc o-lead">한 달에 한 번 셀 모임을 남겨요. 날짜, 사진, 짧은 이야기를 올리면 모든 선생님이 함께 봐요.</p>
+
+    <!-- 등록 폼 -->
+    <section class="r-tile post-card" id="post-card">
+      <h2 class="r-tile-h">새 아웃팅 올리기</h2>
+      <div class="form-row">
+        <div class="field" id="cell-field">
+          <label>반</label>
+          <select id="f-cell"></select>
+        </div>
+        <div class="field">
+          <label for="f-date">모임 날짜</label>
+          <input id="f-date" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-text">짧은 이야기 (선택)</label>
+        <textarea id="f-text" placeholder="예) 한강공원에서 치킨 먹고 보드게임 했어요" maxlength="500"></textarea>
+      </div>
+      <div class="photo-pick">
+        <label class="pick-btn"><span data-ic="camera"></span>사진 고르기<input id="f-photos" type="file" accept="image/*" multiple></label>
+        <span class="pick-hint">여러 장 한 번에 · 최대 10장 · 자동으로 줄여서 올라가요</span>
+      </div>
+      <div class="preview-grid" id="preview-grid"></div>
+      <div class="save-row">
+        <button class="r-btn r-btn-accent save-btn" id="save-btn" onclick="saveOuting()">저장하기</button>
+        <span class="save-state" id="save-state"></span>
+      </div>
+    </section>
+
+    <!-- 갤러리 -->
+    <section>
+      <div class="gallery-head">
+        <h2>갤러리</h2>
+        <button class="r-btn r-btn-soft" onclick="location.reload()">새로고침</button>
+      </div>
+      <div class="r-seg cell-filter" id="cell-filter"></div>
+      <div id="gallery"></div>
+      <p class="o-note">
+        사진은 고등부 전용 저장소(Supabase Storage)에 보관돼요. 모임 기록 용도로만 써 주세요.<br>
+        삭제는 올린 본인이나 관리자만 할 수 있어요. 문제가 있으면 총무(석준원)에게 알려 주세요.
+      </p>
+    </section>
+  </main>
+</div>
+
+<!-- 사진 크게 보기 -->
+<div id="lb" onclick="if(event.target.id==='lb')closeLb()">
+  <div class="lb-bar">
+    <span class="lb-caption" id="lb-caption"></span>
+    <button class="lb-close" onclick="closeLb()" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <button class="lb-nav lb-prev" onclick="stepLb(-1)" aria-label="이전 사진"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <img id="lb-img" src="" alt="">
+  <button class="lb-nav lb-next" onclick="stepLb(1)" aria-label="다음 사진"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div class="lb-count" id="lb-count"></div>
+</div>
+
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=16"></script>
+<script>
+/* ============================================================
+ * 0. Supabase 헬퍼 (SDK 없이 REST) — 아웃팅 전용
+ * ============================================================ */
+const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+const BUCKET = 'outing-photos';
+const REST_ST = URL_BASE + '/storage/v1';
+const REST_DB = URL_BASE + '/rest/v1';
+const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON };
+
+const OutingPhotos = (function () {
+  // 파일 → 비율 유지 리사이즈(가로 최대 maxW) JPEG blob (풍경용)
+  function compress(file, maxW) {
+    maxW = maxW || 1280;
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onerror = () => reject(new Error('파일을 읽지 못했습니다'));
+      fr.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('이미지를 열지 못했습니다'));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          cv.toBlob(b => b ? resolve(b) : reject(new Error('압축 실패')), 'image/jpeg', 0.8);
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  async function upload(key, blob) {
+    const res = await fetch(REST_ST + '/object/' + BUCKET + '/' + encodeURIComponent(key), {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'image/jpeg', 'x-upsert': 'true', 'cache-control': '3600' }, H),
+      body: blob
+    });
+    if (!res.ok) {
+      let t = ''; try { t = await res.text(); } catch (e) {}
+      throw new Error('사진 업로드 실패 (' + res.status + ') ' + t);
+    }
+    return true;
+  }
+  function url(key) { return REST_ST + '/object/public/' + BUCKET + '/' + encodeURIComponent(key); }
+  return { compress, upload, url };
+})();
+
+const OutingDB = {
+  async list() {
+    const res = await fetch(REST_DB + '/outings?active=eq.true&order=date.desc,created_at.desc&select=*', { headers: H });
+    if (!res.ok) throw new Error('목록 불러오기 실패 (' + res.status + ')');
+    return await res.json();
+  },
+  async insert(rec) {
+    const res = await fetch(REST_DB + '/outings', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, H),
+      body: JSON.stringify(rec)
+    });
+    if (!res.ok) {
+      let t = ''; try { t = await res.text(); } catch (e) {}
+      throw new Error('저장 실패 (' + res.status + ') ' + t);
+    }
+    return true;
+  },
+  async update(id, patch) {
+    const res = await fetch(REST_DB + '/outings?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: Object.assign({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, H),
+      body: JSON.stringify(patch)
+    });
+    if (!res.ok) throw new Error('수정 실패 (' + res.status + ')');
+    return true;
+  }
+};
+
+// 접속 기록 (Supabase access_log, 30분 쓰로틀)
+function logAccess(teacher, page) {
+  if (!teacher) return;
+  try { const k = 'lastlog_' + page, n = Date.now(); if (n - (+(localStorage.getItem(k) || 0)) < 1800000) return; localStorage.setItem(k, String(n)); } catch (e) {}
+  fetch(REST_DB + '/access_log', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, H), body: JSON.stringify({ teacher: teacher, page: page }) }).catch(function () {});
+}
+
+/* ============================================================
+ * 1. 선생님 / 셀 데이터
+ * ============================================================ */
+const TEACHERS = [
+  {name:'안종범', cell:null,    role:'부장집사',   admin:true},
+  {name:'조계웅', cell:null,    role:'목사',   admin:true},
+  {name:'석준원', cell:'6반',   role:'교사·총무',  admin:true},
+  {name:'김광현', cell:'5반',   role:'교사·교육국장', admin:true},
+  {name:'송진우', cell:'3반',   role:'교사·예배국장', admin:true},
+  {name:'오덕현', cell:null,    role:'찬양팀 지도·미디어국장', admin:true},
+  {name:'이유성', cell:'1반',   role:'교사·홍보국장',   admin:true},
+  {name:'이윤정', cell:'2반',   role:'교사'},
+  {name:'정명경', cell:null,    role:'교사 (안식)'},
+  {name:'전성희', cell:'고3-2', role:'담임'},
+  {name:'박대철', cell:'4반',   role:'교사'},
+  {name:'이수지', cell:null,    role:'교사 (안식)'},
+  {name:'정유빈', cell:'3반',   role:'교사'},
+  {name:'양지현', cell:'고3-4', role:'담임'},
+  {name:'최희승', cell:'고3-3', role:'담임'},
+  {name:'고은솔', cell:'1반',   role:'교사'},
+  {name:'이승헌', cell:null,    role:'교사 (안식)'},
+  {name:'조세경', cell:null,    role:'교사 (안식)'},
+  {name:'김희원', cell:'4반',   role:'교사'},
+  {name:'박해니', cell:'2반',   role:'교사'},
+  {name:'이규리', cell:'고3-1', role:'담임'},
+  {name:'김주영', cell:'5반',   role:'교사'},
+  {name:'오은규', cell:'6반',   role:'교사'},
+  {name:'박진호', cell:null, role:'(27년 섬김)'},
+  {name:'송가원', cell:null, role:'(27년 섬김)'},
+  {name:'박승복', cell:null, role:'교사 (새로 오심)'},
+  {name:'김성혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김세혁', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'두나래', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'이화영', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김다은', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'김현진', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'유은희', cell:null, role:'교사 (2027 새로 오심)'},
+  {name:'변희원', cell:null, role:'교사 (새로 오심)'},
+];
+
+const CELL_TEACHERS = {
+  '1반':{homeroom:'이유성',sub:'고은솔'}, '2반':{homeroom:'이윤정',sub:'박해니'},
+  '3반':{homeroom:'정유빈',sub:'송진우'}, '4반':{homeroom:'박대철',sub:'김희원'},
+  '5반':{homeroom:'김광현',sub:'김주영'}, '6반':{homeroom:'석준원',sub:'오은규'},
+  '고3-1':{homeroom:'이규리',sub:''}, '고3-2':{homeroom:'전성희',sub:''},
+  '고3-3':{homeroom:'최희승',sub:''}, '고3-4':{homeroom:'양지현',sub:''},
+};
+
+const OUTING_CELLS = ['1반','2반','3반','4반','5반','6반','고3-1','고3-2','고3-3','고3-4'];
+
+/* ============================================================
+ * 2. 인증 (PIN + 본인 선택)
+ * ============================================================ */
+const PRIVATE_KEY = 'runners2026@jesus';
+
+function fillSelect() {
+  const sel = document.getElementById('teacher-select');
+  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>';
+  const groups = [
+    {label:'관리자 (국장단·목사)', filter: t => t.admin},
+    {label:'고3 담임', filter: t => !t.admin && t.role.includes('담임')},
+    {label:'교사', filter: t => !t.admin && !t.role.includes('담임')},
+  ];
+  groups.forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    TEACHERS.filter(g.filter).forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.name;
+      const cellLabel = t.cell ? ' (' + t.cell + ')' : '';
+      opt.textContent = t.name + cellLabel + ' · ' + t.role;
+      og.appendChild(opt);
+    });
+    if (og.children.length > 0) sel.appendChild(og);
+  });
+  const saved = localStorage.getItem('mock_teacher');
+  if (saved) sel.value = saved;
+}
+
+function showErr(msg) { const el = document.getElementById('gate-err'); if (el) el.textContent = msg || ''; }
+
+function mockLogin() {
+  const pin = (document.getElementById('pin-input').value || '').trim();
+  const name = document.getElementById('teacher-select').value;
+  if (pin !== PRIVATE_KEY) { showErr('접근 코드가 맞지 않아요'); return; }
+  if (!name) { showErr('이름을 골라 주세요'); return; }
+  showErr('');
+  localStorage.setItem('mock_teacher', name);
+  localStorage.setItem('access_pin', pin);
+  showApp();
+}
+
+function logout() {
+  localStorage.removeItem('mock_teacher');
+  document.getElementById('app-root').style.display = 'none';
+  document.getElementById('gate-root').style.display = '';
+}
+
+/* ============================================================
+ * 3. 권한: 내가 올릴 수 있는 셀
+ * ============================================================ */
+function myPostCells(me) {
+  if (me.admin) return OUTING_CELLS.slice();
+  const cells = [];
+  Object.entries(CELL_TEACHERS).forEach(([cell, t]) => {
+    if (t.homeroom === me.name || t.sub === me.name) cells.push(cell);
+  });
+  if (cells.length === 0 && me.cell && OUTING_CELLS.includes(me.cell)) cells.push(me.cell);
+  return cells;
+}
+
+/* ============================================================
+ * 4. 상태
+ * ============================================================ */
+let MY = null;
+let OUTINGS = [];          // 서버에서 불러온 전체 아웃팅
+let FILTER_CELL = 'all';   // 갤러리 셀 필터
+let PENDING = [];          // 등록 폼 대기 사진 [{blob, url}]
+const MAX_PHOTOS = 10;
+
+// 라이트박스 상태
+let LB_KEYS = [];
+let LB_IDX = 0;
+
+/* ============================================================
+ * 5. 진입
+ * ============================================================ */
+async function showApp() {
+  const name = localStorage.getItem('mock_teacher');
+  const me = TEACHERS.find(t => t.name === name);
+  if (!me) { logout(); return; }
+  MY = me;
+  window.CURRENT_ME = me;
+  logAccess(me.name, 'outings');
+
+  document.getElementById('gate-root').style.display = 'none';
+  document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
+  document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 18); });
+
+  const cellBadge = document.getElementById('my-cell-badge');
+  cellBadge.textContent = me.cell ? (me.name + ' 선생님 · ' + me.cell) : (me.name + ' 선생님');
+  cellBadge.style.display = '';
+  document.getElementById('my-admin-badge').style.display = me.admin ? '' : 'none';
+
+  setupForm();
+  renderCellFilter();
+  await loadGallery();
+}
+
+/* ============================================================
+ * 6. 등록 폼
+ * ============================================================ */
+function setupForm() {
+  const postCells = myPostCells(MY);
+  const cellField = document.getElementById('cell-field');
+  const sel = document.getElementById('f-cell');
+
+  if (postCells.length === 0) {
+    document.getElementById('post-card').innerHTML =
+      '<div class="post-empty">배정된 반이 없어서 아웃팅을 올릴 수 없어요. 아래 갤러리는 볼 수 있어요.</div>';
+    return;
+  }
+  if (MY.admin) {
+    cellField.innerHTML = '<label>반</label><select id="f-cell"></select>';
+    const s = document.getElementById('f-cell');
+    s.innerHTML = postCells.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+  } else if (postCells.length === 1) {
+    cellField.innerHTML = '<label>반</label><span class="cell-fixed" id="f-cell-fixed">' + postCells[0] + '</span>';
+  } else {
+    cellField.innerHTML = '<label>반</label><select id="f-cell"></select>';
+    const s = document.getElementById('f-cell');
+    s.innerHTML = postCells.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+  }
+
+  // 날짜 기본 = 오늘
+  const t = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('f-date').value = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+
+  document.getElementById('f-photos').addEventListener('change', handlePick);
+}
+
+function selectedCell() {
+  const fixed = document.getElementById('f-cell-fixed');
+  if (fixed) return fixed.textContent.trim();
+  const sel = document.getElementById('f-cell');
+  return sel ? sel.value : '';
+}
+
+async function handlePick(e) {
+  const files = [...(e.target.files || [])];
+  e.target.value = '';
+  if (!files.length) return;
+  const stateEl = document.getElementById('save-state');
+  for (const file of files) {
+    if (PENDING.length >= MAX_PHOTOS) {
+      stateEl.className = 'save-state err';
+      stateEl.textContent = '사진은 최대 ' + MAX_PHOTOS + '장까지예요';
+      break;
+    }
+    try {
+      const blob = await OutingPhotos.compress(file, 1280);
+      PENDING.push({ blob, url: URL.createObjectURL(blob) });
+    } catch (err) {
+      console.error(err);
+      stateEl.className = 'save-state err';
+      stateEl.textContent = (err.message || '사진을 처리하지 못했어요');
+    }
+  }
+  renderPreview();
+}
+
+const RM_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function renderPreview() {
+  const grid = document.getElementById('preview-grid');
+  grid.innerHTML = PENDING.map((p, i) =>
+    '<div class="preview-cell"><img src="' + p.url + '" alt=""><button class="rm" title="빼기" aria-label="사진 빼기" onclick="removePending(' + i + ')">' + RM_ICON + '</button></div>'
+  ).join('');
+}
+
+function removePending(i) {
+  const p = PENDING[i];
+  if (p && p.url) URL.revokeObjectURL(p.url);
+  PENDING.splice(i, 1);
+  renderPreview();
+}
+
+async function saveOuting() {
+  const cell = selectedCell();
+  const date = document.getElementById('f-date').value;
+  const text = document.getElementById('f-text').value.trim();
+  const stateEl = document.getElementById('save-state');
+  const btn = document.getElementById('save-btn');
+
+  if (!cell) { stateEl.className = 'save-state err'; stateEl.textContent = '반을 골라 주세요'; return; }
+  if (!date) { stateEl.className = 'save-state err'; stateEl.textContent = '모임 날짜를 골라 주세요'; return; }
+  if (PENDING.length === 0 && !text) { stateEl.className = 'save-state err'; stateEl.textContent = '사진이나 이야기 중 하나는 있어야 해요'; return; }
+
+  btn.disabled = true;
+  stateEl.className = 'save-state';
+  stateEl.innerHTML = '<span class="spin"></span>업로드 중…';
+
+  const id = 'O' + Date.now();
+  const keys = [];
+  try {
+    for (let i = 0; i < PENDING.length; i++) {
+      const key = id + '_' + i + '.jpg';
+      await OutingPhotos.upload(key, PENDING[i].blob);
+      keys.push(key);
+    }
+    await OutingDB.insert({ id, cell, date, text: text || null, photos: keys, teacher: MY.name });
+    // 정리 + 즉시 반영
+    PENDING.forEach(p => p.url && URL.revokeObjectURL(p.url));
+    PENDING = [];
+    renderPreview();
+    document.getElementById('f-text').value = '';
+    stateEl.className = 'save-state ok';
+    stateEl.textContent = '저장했어요. 모든 선생님이 볼 수 있어요.';
+    OUTINGS.unshift({ id, cell, date, text: text || null, photos: keys, teacher: MY.name, active: true });
+    renderGallery();
+  } catch (e) {
+    console.error(e);
+    stateEl.className = 'save-state err';
+    stateEl.textContent = (e.message || '저장하지 못했어요. 인터넷 확인 후 다시 해 주세요.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ============================================================
+ * 7. 갤러리
+ * ============================================================ */
+function renderCellFilter() {
+  const wrap = document.getElementById('cell-filter');
+  const cells = ['all'].concat(OUTING_CELLS);
+  wrap.innerHTML = cells.map(c => {
+    const label = c === 'all' ? '전체' : c;
+    const active = c === FILTER_CELL ? ' on' : '';
+    return '<button class="r-chip' + active + '" onclick="setFilter(\'' + c + '\')">' + label + '</button>';
+  }).join('');
+}
+
+function setFilter(c) {
+  FILTER_CELL = c;
+  renderCellFilter();
+  renderGallery();
+}
+
+async function loadGallery() {
+  const gal = document.getElementById('gallery');
+  gal.innerHTML = '<div class="empty"><span class="spin"></span>아웃팅을 불러오는 중…</div>';
+  try {
+    OUTINGS = await OutingDB.list();
+  } catch (e) {
+    console.error(e);
+    gal.innerHTML = '<div class="empty">목록을 불러오지 못했어요. 새로고침 해주세요.</div>';
+    return;
+  }
+  renderGallery();
+}
+
+// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
+function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function fmtDate(d) {
+  // 'YYYY-MM-DD' → 'YYYY. M. D. (요일)'
+  if (!d) return '';
+  const parts = String(d).substring(0, 10).split('-');
+  if (parts.length !== 3) return d;
+  const y = +parts[0], m = +parts[1], day = +parts[2];
+  const wk = ['일','월','화','수','목','금','토'];
+  let w = '';
+  try { w = ' (' + wk[new Date(y, m - 1, day).getDay()] + ')'; } catch (e) {}
+  return y + '. ' + m + '. ' + day + '.' + w;
+}
+
+function canDelete(o) {
+  return MY && (MY.admin || o.teacher === MY.name);
+}
+
+function renderGallery() {
+  const gal = document.getElementById('gallery');
+  let list = OUTINGS.slice();
+  if (FILTER_CELL !== 'all') list = list.filter(o => o.cell === FILTER_CELL);
+
+  if (list.length === 0) {
+    gal.innerHTML = '<div class="empty">' + (FILTER_CELL === 'all'
+      ? '아직 올린 아웃팅이 없어요. 첫 모임을 남겨 보세요.'
+      : FILTER_CELL + ' 아웃팅이 아직 없어요.') + '</div>';
+    return;
+  }
+
+  gal.innerHTML = list.map(o => {
+    const photos = Array.isArray(o.photos) ? o.photos : [];
+    const photosJson = encodeURIComponent(JSON.stringify(photos));
+    const thumbs = photos.map((k, i) =>
+      '<div class="thumb" onclick="openLb(\'' + escJs(photosJson) + '\',' + i + ',\'' + escJs(o.cell + ' · ' + fmtDate(o.date)) + '\')">' +
+        '<img src="' + OutingPhotos.url(k) + '" loading="lazy" alt=""></div>'
+    ).join('');
+    return '<div class="outing-card">' +
+      '<div class="oc-head">' +
+        '<span class="oc-cell">' + escapeHtml(o.cell) + '</span>' +
+        '<span class="oc-date">' + fmtDate(o.date) + '</span>' +
+        (o.teacher ? '<span class="oc-author">' + escapeHtml(o.teacher) + ' 선생님</span>' : '') +
+        (canDelete(o) ? '<button class="oc-del" onclick="deleteOuting(\'' + escJs(o.id) + '\')">삭제</button>' : '') +
+      '</div>' +
+      (o.text ? '<div class="oc-text">' + escapeHtml(o.text) + '</div>' : '') +
+      (photos.length ? '<div class="oc-photos">' + thumbs + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+async function deleteOuting(id) {
+  const o = OUTINGS.find(x => x.id === id);
+  if (!o || !canDelete(o)) return;
+  if (!confirm('이 아웃팅 기록을 삭제하시겠습니까?\n(사진 파일은 저장소에 남지만 목록에서 사라집니다)')) return;
+  try {
+    await OutingDB.update(id, { active: false });
+    OUTINGS = OUTINGS.filter(x => x.id !== id);
+    renderGallery();
+  } catch (e) {
+    console.error(e);
+    alert('삭제 실패 — 인터넷 확인 후 다시 시도해 주세요');
+  }
+}
+
+/* ============================================================
+ * 8. 라이트박스
+ * ============================================================ */
+function openLb(photosJson, idx, caption) {
+  try { LB_KEYS = JSON.parse(decodeURIComponent(photosJson)); } catch (e) { LB_KEYS = []; }
+  if (!LB_KEYS.length) return;
+  LB_IDX = idx || 0;
+  document.getElementById('lb-caption').textContent = caption || '';
+  renderLb();
+  document.getElementById('lb').classList.add('show');
+}
+function renderLb() {
+  document.getElementById('lb-img').src = OutingPhotos.url(LB_KEYS[LB_IDX]);
+  document.getElementById('lb-count').textContent = (LB_IDX + 1) + ' / ' + LB_KEYS.length;
+  const multi = LB_KEYS.length > 1;
+  document.querySelector('#lb .lb-prev').style.display = multi ? '' : 'none';
+  document.querySelector('#lb .lb-next').style.display = multi ? '' : 'none';
+}
+function stepLb(d) {
+  if (!LB_KEYS.length) return;
+  LB_IDX = (LB_IDX + d + LB_KEYS.length) % LB_KEYS.length;
+  renderLb();
+}
+function closeLb() { document.getElementById('lb').classList.remove('show'); }
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lb').classList.contains('show')) return;
+  if (e.key === 'Escape') closeLb();
+  else if (e.key === 'ArrowLeft') stepLb(-1);
+  else if (e.key === 'ArrowRight') stepLb(1);
+});
+
+/* ============================================================
+ * 9. 초기화
+ * ============================================================ */
+fillSelect();
+const savedPin = localStorage.getItem('access_pin');
+const savedName = localStorage.getItem('mock_teacher');
+if (savedPin === PRIVATE_KEY && savedName && TEACHERS.find(t => t.name === savedName)) {
+  showApp();
+}
+document.getElementById('pin-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') mockLogin();
+});
+</script>
+</body>
+</html>

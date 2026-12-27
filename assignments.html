@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="ko" data-theme="run" data-page="assignments">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#EFF5F8">
+<title>Runners · 편성표 (공개용)</title>
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=3">
+<style>
+  /* ---------- 머리말 ---------- */
+  .pg-head { padding: calc(18px + env(safe-area-inset-top)) 0 14px; }
+  .pg-top { display: flex; align-items: center; gap: 10px; }
+  .pg-brand { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; color: var(--r-muted); }
+  .pg-brand .r-lane { width: 30px; height: 30px; }
+  .print-btn { margin-left: auto; padding: 9px 14px; font-size: 13px; background: var(--r-card); }
+  .pg-head h1 { margin: 16px 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .badge-public { font-size: 12px; padding: 3px 9px; border-radius: 9px; }
+  .pg-sub { color: var(--r-muted); font-size: 14px; font-weight: 600; }
+
+  /* ---------- 안내 · 범례 ---------- */
+  .pg-info { display: grid; gap: 12px; margin-bottom: 14px; }
+  .notice { font-size: 13.5px; color: var(--r-ink2); }
+  .legend-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .legend-box + .legend-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--r-line); }
+  .legend-title { flex-basis: 100%; font-size: 12.5px; font-weight: 700; color: var(--r-muted); }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-desc { font-size: 12.5px; color: var(--r-muted); }
+
+  /* ---------- 대가족 ---------- */
+  #root { display: grid; gap: 14px; }
+  .family-section { background: var(--r-card); border-radius: var(--r-radius); padding: 18px 14px 14px; min-width: 0; }
+  .family-header { padding: 0 4px 14px; }
+  .family-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+  .family-icon { display: none; }
+  .family-name { font-size: 21px; font-weight: 700; letter-spacing: -.035em; }
+  .family-meta { font-size: 13px; color: var(--r-muted); font-weight: 600; }
+  .family-role-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 13.5px; }
+  .role-label { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 7px; }
+  .role-label.leader { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .role-label.helper { background: var(--r-sunken); color: var(--r-ink2); }
+  .role-name { font-weight: 700; }
+  .role-note { color: var(--r-muted); font-size: 12.5px; }
+
+  /* ---------- 소그룹반 ---------- */
+  .cell-grid { display: grid; gap: 10px; }
+  .cell-card { background: var(--r-sunken); border-radius: 18px; padding: 14px; min-width: 0; }
+  .cell-head { display: grid; gap: 6px; padding-bottom: 12px; }
+  .cell-name { font-size: 19px; font-weight: 700; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+  .cell-name .count { font-size: 12px; font-weight: 700; color: var(--r-muted); background: var(--r-card); padding: 2px 8px; border-radius: 99px; }
+  .teacher-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .teacher-row .label { flex: none; min-width: 38px; text-align: center; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: var(--r-card); color: var(--r-ink2); }
+  .teacher-row.homeroom .label { background: var(--r-accent); color: #fff; }
+  .teacher-row .name { font-weight: 700; }
+  .teacher-row .name.tba { color: var(--r-faint); font-weight: 600; }
+  .leader-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 7px; background: var(--r-accent-soft); color: var(--r-accent-ink); }
+
+  .members-title { font-size: 12px; font-weight: 700; color: var(--r-muted); margin: 0 0 6px 2px; }
+  .member-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+  .member { background: var(--r-card); border-radius: 12px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; transition: transform .16s var(--r-ease), box-shadow .2s; }
+  .member:active { transform: scale(.97); }
+  .member-name { flex-basis: 100%; font-weight: 700; font-size: 15px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .member.has-label-new { box-shadow: inset 0 0 0 1.5px var(--r-accent); }
+  .member.has-label-rejoin { box-shadow: inset 0 0 0 1.5px var(--r-note); }
+  .member.has-label-urgent { box-shadow: inset 0 0 0 1.5px var(--r-warn); }
+
+  .gender, .grade-pill, .att-pill, .member-label { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; white-space: nowrap; line-height: 1.5; }
+  .gender.male { background: var(--r-sunken); color: var(--r-muted); }
+  .gender.female { background: var(--r-sunken); color: var(--r-muted); }
+  .grade-pill { background: var(--r-sunken); color: var(--r-ink2); }
+  .g3 { background: var(--r-accent); color: #fff; }
+  .att-pill { font-variant-numeric: tabular-nums; }
+  .att-excellent { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .att-good { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .att-warn { background: var(--r-note-soft); color: var(--r-note); }
+  .att-poor { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .att-absent { background: var(--r-sunken); color: var(--r-faint); }
+  .att-new { background: var(--r-sunken); color: var(--r-muted); }
+  .member-label.new { background: var(--r-accent); color: #fff; }
+  .member-label.rejoin { background: var(--r-note-soft); color: var(--r-note); }
+  .member-label.urgent { background: var(--r-warn-soft); color: var(--r-warn-ink); white-space: normal; }
+  .member .member-label { flex-basis: auto; }
+
+  /* ---------- 더 보고 싶은 친구들 ---------- */
+  .special-card { margin-top: 10px; background: var(--r-note-soft); border-radius: 18px; padding: 14px; }
+  .special-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .special-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; padding: 2px 7px; border-radius: 6px; background: var(--r-card); color: var(--r-note); }
+  .special-name { font-size: 17px; font-weight: 700; letter-spacing: -.03em; }
+  .special-meta { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
+  .special-note { font-size: 13px; color: var(--r-ink2); margin: 6px 0 10px; }
+
+  /* ---------- 바닥글 ---------- */
+  footer.r-foot { text-align: center; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  footer .church { font-weight: 700; color: var(--r-muted); }
+
+  @media (min-width: 640px) {
+    .cell-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .family-section { padding: 22px 18px 18px; }
+  }
+  @media (min-width: 880px) {
+    .pg-head { padding-top: 28px; }
+    .pg-head h1 { font-size: 32px; }
+    .pg-info { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+    .family-section { padding: 24px 22px 22px; }
+  }
+
+  /* ---------- 인쇄 (A4 한 장, 대가족 2 × 2) ---------- */
+  @media print {
+    @page { size: A4 portrait; margin: 7mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; animation: none !important; }
+    .r-top, .print-btn, .pg-info .notice { display: none !important; }
+    body.r-body { background: #fff !important; font-size: 8pt; line-height: 1.25; min-height: 0; }
+    .r-wrap { max-width: none !important; padding: 0 !important; }
+    .pg-head { padding: 0 0 2mm !important; margin-bottom: 2mm; border-bottom: 1.2pt solid var(--r-accent); }
+    .pg-head h1 { font-size: 13pt !important; margin: 0 !important; }
+    .pg-sub { font-size: 8pt !important; }
+    .pg-info { display: block !important; margin-bottom: 2mm !important; }
+    .pg-info.r-tile { padding: 1.5mm 2mm !important; border-radius: 1.5mm !important; border: .4pt solid var(--r-line); }
+    .legend-box { gap: 1mm 3mm !important; }
+    .legend-box + .legend-box { margin-top: 1mm !important; padding-top: 1mm !important; }
+    .legend-title { flex-basis: auto !important; font-size: 7pt !important; }
+    .legend-desc { font-size: 6.5pt !important; }
+    #root { grid-template-columns: repeat(2, 1fr) !important; gap: 2.5mm !important; }
+    .family-section { padding: 2mm !important; border-radius: 1.5mm !important; border: .8pt solid var(--r-line); break-inside: avoid; page-break-inside: avoid; }
+    .family-header { padding: 0 0 1.5mm !important; }
+    .family-name { font-size: 10pt !important; }
+    .family-meta, .role-note { font-size: 7pt !important; }
+    .family-role-row { margin-top: .8mm !important; font-size: 7.5pt !important; }
+    .cell-grid { grid-template-columns: 1fr 1fr !important; gap: 1.5mm !important; }
+    .cell-card, .special-card { padding: 1.5mm !important; border-radius: 1mm !important; margin-top: 0; }
+    .special-card { margin-top: 1.5mm !important; }
+    .cell-head { gap: .6mm !important; padding-bottom: 1mm !important; }
+    .cell-name { font-size: 9pt !important; }
+    .teacher-row { font-size: 7.5pt !important; gap: 1.5mm !important; }
+    .members-title, .special-note { display: none !important; }
+    .member-list { grid-template-columns: 1fr 1fr !important; gap: .6mm !important; }
+    .member { padding: .6mm 1mm !important; border-radius: .8mm !important; gap: .6mm !important; }
+    .member-name { flex-basis: auto !important; font-size: 7.5pt !important; margin-right: .5mm; }
+    .gender, .grade-pill, .att-pill, .member-label, .role-label, .leader-badge, .teacher-row .label, .special-tag, .cell-name .count { font-size: 6pt !important; padding: 0 1mm !important; }
+    footer.r-foot { display: none !important; }
+  }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+</head>
+<body class="r-body">
+
+<div class="r-top"><div class="r-wrap"><a class="r-brand" href="dashboard.html" aria-label="내수동 교회 고등부 경주자 RUNNERS, 홈으로"><span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span></a><button class="run-me print-btn" onclick="window.print()">인쇄 · PDF 저장</button></div></div>
+<main class="r-wrap">
+  <header class="pg-head">
+    <h1>4학기 편성표 <span class="r-tag r-tag-ok badge-public">공개용</span></h1>
+    <div class="pg-sub subtitle">2026년 4학기 · 4 대가족 · 10개 반(혼합 6 + 고3 4) · 총 85명</div>
+  </header>
+
+  <section class="r-tile pg-info">
+    <div class="notice">학생과 학부모에게 반 편성을 알려 드리는 페이지입니다. 자유롭게 공유해도 됩니다.</div>
+    <div>
+      <div class="legend-box">
+        <span class="legend-title">라벨</span>
+        <span class="legend-item"><span class="member-label new">새신자</span><span class="legend-desc">첫 출석</span></span>
+        <span class="legend-item"><span class="member-label rejoin">정규합류</span><span class="legend-desc">장결→정규</span></span>
+        <span class="legend-item"><span class="member-label urgent">선생님이 즉각 접촉하는 것 필요</span><span class="legend-desc">담당 사역자 직접 케어</span></span>
+      </div>
+      <div class="legend-box">
+        <span class="legend-title">1학기 출석률</span>
+        <span class="legend-item"><span class="att-pill att-excellent">90~100%</span><span class="legend-desc">매우 우수</span></span>
+        <span class="legend-item"><span class="att-pill att-good">70~89%</span><span class="legend-desc">양호</span></span>
+        <span class="legend-item"><span class="att-pill att-warn">40~69%</span><span class="legend-desc">저조</span></span>
+        <span class="legend-item"><span class="att-pill att-poor">20~39%</span><span class="legend-desc">위험</span></span>
+        <span class="legend-item"><span class="att-pill att-absent">0~19%</span><span class="legend-desc">장결</span></span>
+        <span class="legend-item"><span class="att-pill att-new">신규</span><span class="legend-desc">새 학생</span></span>
+      </div>
+    </div>
+  </section>
+
+  <div id="root"></div>
+
+  <footer class="r-foot">
+    <div class="church">내수동교회 고등부</div>
+    <div>2026년 4학기 (9월~) 편성 · 공개 v2</div>
+  </footer>
+</main>
+
+<script>
+/* ========== 소그룹반별 담임 (확정) ========== */
+const HOMEROOM_TEACHERS = {
+  '1반': '이유성',
+  '2반': '이윤정',
+  '3반': '정유빈',
+  '4반': '박대철',
+  '5반': '김광현',
+  '6반': '석준원',
+  '고3-1': '이규리',
+  '고3-2': '전성희',
+  '고3-3': '최희승',
+  '고3-4': '양지현',
+};
+
+/* ========== 반별 부담임 (최종 라인업) ========== */
+const SUB_TEACHERS = {
+  '1반': '고은솔',
+  '2반': '박해니',
+  '3반': '송진우',
+  '4반': '김희원',
+  '5반': '김주영',
+  '6반': '오은규',
+  '고3-1': '',
+  '고3-2': '',
+  '고3-3': '',
+  '고3-4': '',
+};
+
+/* ========== 학생 라벨 정의 ========== */
+const LABELS = {
+  new:     { text: '새신자',    title: '첫 출석한 신규 학생' },
+  rejoin:  { text: '정규합류',  title: '장결자에서 정규 셀로 전환' },
+  urgent:  { text: '선생님이 즉각 접촉하는 것 필요',  title: '담당 사역자 직접 케어 필요' },
+};
+
+/* ========== 학생 출석률 (1학기 6/21 기준, %) — null은 신규 ========== */
+const ATT = {
+  // 정규 셀
+  '권하율':89,'하은유':95,'홍기진':95,'서이수':100,'장지현':95,'김은':null,
+  '강은교':95,'명주원':95,'조인상':100,'연해준':100,'유나린':100,
+  '박지호':79,'한채은':100,'김라일':100,'안민혁':86,
+  '김준수':74,'원대연':95,'이준호':26,'오현우':100,'이빛가온':89,
+  '민예원':89,'김도연':89,'전지훈':26,'최지은':95,'김나현':0,'윤서희':null,
+  '조한나':95,'김한결':89,'이서후':84,'임태민':32,
+  '조강인':47,'이에녹':100,'최민호':null,'김정록':100,'정태율':95,
+  '심희은':100,'김은우':78,'최가은':74,'양소희':42,
+  '나정인':95,'주성':null,'곽지원':42,'양인혁':100,'김다은':84,'오은수':79,'박재영':null,
+  '이주형':100,'유재희':89,'윤성하':78,'나호윤':100,'이소현':null,'배유나':5,
+  '최유현':84,'이가영':53,'최수지':100,'박동하':32,'송준원':17,
+  '정승빈':100,'김주하':47,'김채은':21,'박지웅':95,'김강은':100,
+  // Special
+  '고예나':11,'김민채':0,'송성모':0,'최승아':0,
+  '최지윤':0,'최서윤':0,'백결':5,'조혁준':0,
+  '김재원':0,'김유진':0,'김강희':0,'박서연':74,
+  '박시우':0,'하어림':0,'박진서':24,'임소명':24,
+  '오희수':16,'박민주':0,'장세민':22,'정원영':16,
+  '이서현':0,'이소민':11,'김도헌':5,'이하준':0,
+};
+
+/* 출석률 → 등급 */
+function attClass(att) {
+  if (att === null || att === undefined) return 'att-new';
+  if (att >= 90) return 'att-excellent';
+  if (att >= 70) return 'att-good';
+  if (att >= 40) return 'att-warn';
+  if (att >= 20) return 'att-poor';
+  return 'att-absent';
+}
+function attText(att) {
+  if (att === null || att === undefined) return '신규';
+  return `${att}%`;
+}
+
+/* ========== 대가족별 가족장 ========== */
+const FAMILY_LEADERS = {
+  '대가족1': { name: '이윤정', from: '2반' },
+  '대가족2': { name: '박대철', from: '4반' },
+  '대가족3': { name: '석준원', from: '6반' },
+  '대가족4': { name: '전성희', from: '고3-2' },
+};
+
+/* ========== 대가족별 공통 헬퍼 (현재 없음 — 전원 부담임으로 배치) ========== */
+const FAMILY_HELPERS = {
+  '대가족1': '',
+  '대가족2': '',
+  '대가족3': '',
+  '대가족4': '',
+};
+
+/* ========== 편성 (대가족반 → 소그룹반/Special → 학생) ========== */
+// 정규 소그룹반 = 출석 학생, '더 자주 보고 싶은 친구들' = 더 자주 만나고 싶은(장기 미출석) 친구들 — 대가족 교사가 더 자주 연락
+// label: 'new' (새신자) | 'rejoin' (정규 합류) | 'urgent' (즉시 접촉)
+const FAMILY_GROUPS = [
+  { name: "대가족 1", cells: [
+    { name: "1반", students: [
+      {name:"오은수", grade:1, gender:"여"},{name:"김나현", grade:2, gender:"여"},
+      {name:"김채은", grade:2, gender:"여"},{name:"박지웅", grade:1, gender:"남"},
+      {name:"이가영", grade:2, gender:"여"},{name:"민예원", grade:2, gender:"여"},
+      {name:"이서현", grade:1, gender:"여"},{name:"이소현", grade:1, gender:"여"},
+      {name:"김라일", grade:2, gender:"남"},
+    ]},
+    { name: "2반", students: [
+      {name:"김정록", grade:1, gender:"남"},{name:"안민혁", grade:1, gender:"남"},
+      {name:"박민주", grade:1, gender:"여"},{name:"전지훈", grade:2, gender:"남"},
+      {name:"이주형", grade:1, gender:"여"},{name:"박동하", grade:1, gender:"남"},
+      {name:"김강은", grade:1, gender:"여"},{name:"원대연", grade:2, gender:"남"},
+      {name:"유재희", grade:2, gender:"여"},
+    ]},
+  ]},
+  { name: "대가족 2", cells: [
+    { name: "3반", students: [
+      {name:"김한결", grade:1, gender:"남"},{name:"최지은", grade:1, gender:"여"},
+      {name:"최민호", grade:2, gender:"남"},{name:"김강희", grade:1, gender:"여"},
+      {name:"배유나", grade:2, gender:"여"},{name:"박재영", grade:1, gender:"남"},
+      {name:"조한나", grade:1, gender:"여"},{name:"하은유", grade:1, gender:"여"},
+      {name:"장지현", grade:2, gender:"여"},
+    ]},
+    { name: "4반", students: [
+      {name:"고예나", grade:1, gender:"여"},{name:"이빛가온", grade:1, gender:"남"},
+      {name:"최수지", grade:1, gender:"여"},{name:"윤서희", grade:2, gender:"여"},
+      {name:"김재원", grade:1, gender:"남"},{name:"하어림", grade:1, gender:"남"},
+      {name:"오현우", grade:1, gender:"남"},{name:"연해준", grade:2, gender:"남"},
+      {name:"송준원", grade:1, gender:"남"},
+    ]},
+  ]},
+  { name: "대가족 3", cells: [
+    { name: "5반", students: [
+      {name:"윤성하", grade:1, gender:"남"},{name:"김은", grade:1, gender:"여"},
+      {name:"김유진", grade:2, gender:"여"},{name:"임태민", grade:2, gender:"남"},
+      {name:"강은교", grade:2, gender:"여"},{name:"유나린", grade:2, gender:"여"},
+      {name:"권하율", grade:1, gender:"남"},{name:"김주하", grade:2, gender:"여"},
+      {name:"정태율", grade:1, gender:"남"},
+    ]},
+    { name: "6반", students: [
+      {name:"나호윤", grade:1, gender:"남"},{name:"이서후", grade:1, gender:"여"},
+      {name:"최유현", grade:1, gender:"여"},{name:"김도연", grade:2, gender:"여"},
+      {name:"양소희", grade:2, gender:"여"},{name:"홍기진", grade:2, gender:"남"},
+      {name:"이준호", grade:2, gender:"남"},{name:"박시우", grade:1, gender:"남"},
+      {name:"이하준", grade:1, gender:"남"},
+    ]},
+  ]},
+  { name: "대가족 4", cells: [
+    { name: "고3-1", students: [
+      {name:"송성모", grade:3, gender:"남"},{name:"김도헌", grade:3, gender:"남"},
+      {name:"이소민", grade:3, gender:"여"},{name:"박지호", grade:3, gender:"여"},
+      {name:"한채은", grade:3, gender:"여"},{name:"김준수", grade:3, gender:"남"},
+      {name:"박진서", grade:3, gender:"여"},{name:"임소명", grade:3, gender:"여"},
+    ]},
+    { name: "고3-2", students: [
+      {name:"이에녹", grade:3, gender:"남"},{name:"백결", grade:3, gender:"남"},
+      {name:"조혁준", grade:3, gender:"남"},{name:"최승아", grade:3, gender:"여"},
+      {name:"조강인", grade:3, gender:"남"},{name:"정승빈", grade:3, gender:"여"},
+      {name:"서이수", grade:3, gender:"여"},{name:"김민채", grade:3, gender:"여"},
+    ]},
+    { name: "고3-3", students: [
+      {name:"곽지원", grade:3, gender:"남"},{name:"김다은", grade:3, gender:"여"},
+      {name:"장세민", grade:3, gender:"남"},{name:"정원영", grade:3, gender:"남"},
+      {name:"주성", grade:3, gender:"남"},{name:"나정인", grade:3, gender:"여"},
+      {name:"명주원", grade:3, gender:"남"},
+    ]},
+    { name: "고3-4", students: [
+      {name:"최가은", grade:3, gender:"여"},{name:"김은우", grade:3, gender:"여"},
+      {name:"최지윤", grade:3, gender:"여"},{name:"최서윤", grade:3, gender:"여"},
+      {name:"오희수", grade:3, gender:"여"},{name:"심희은", grade:3, gender:"여"},
+      {name:"조인상", grade:3, gender:"여"},{name:"양인혁", grade:3, gender:"남"},
+    ]},
+  ]},
+];
+
+/* ========== 렌더링 ========== */
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function memberHtml(s) {
+  const labelInfo = s.label ? LABELS[s.label] : null;
+  const cardCls = labelInfo ? `member has-label-${s.label}` : 'member';
+  const genderCls = s.gender === '남' ? 'male' : 'female';
+  const att = ATT[s.name];
+  return `
+    <div class="${cardCls}">
+      <span class="member-name">${escapeHtml(s.name)}</span>
+      <span class="gender ${genderCls}">${escapeHtml(s.gender)}</span>
+      <span class="grade-pill g${s.grade}">${s.grade}학년</span>
+      <span class="att-pill ${attClass(att)}" title="1학기 출석률">${attText(att)}</span>
+      ${labelInfo ? `<span class="member-label ${s.label}" title="${escapeHtml(labelInfo.title)}">${labelInfo.text}</span>` : ''}
+    </div>
+  `;
+}
+
+function cellHtml(cell, familyId) {
+  const cellId = cell.name.replace(/\s/g,'');
+  const homeroom = HOMEROOM_TEACHERS[cellId] || '';
+  const sub = SUB_TEACHERS[cellId] || '';
+  const isG3 = cellId.startsWith('고3');
+  const leader = FAMILY_LEADERS[familyId];
+  const isLeaderCell = leader && leader.name === homeroom; // 이 소그룹반 담임이 가족장 겸임
+  // 학년→이름 가나다 순으로 정렬: 3학년 → 2학년 → 1학년, 같은 학년이면 이름 가나다
+  const sorted = cell.students.slice().sort((a, b) => {
+    if (a.grade !== b.grade) return b.grade - a.grade; // 3→2→1
+    return a.name.localeCompare(b.name, 'ko');
+  });
+  return `
+    <div class="cell-card">
+      <div class="cell-head">
+        <div class="cell-name">${escapeHtml(cell.name)}<span class="count">${cell.students.length}명</span></div>
+        <div class="teacher-row homeroom">
+          <span class="label">${isG3 ? '담임' : '교사1'}</span>
+          ${homeroom
+            ? `<span class="name">${escapeHtml(homeroom)}</span>${isLeaderCell ? '<span class="leader-badge">대가족장</span>' : ''}`
+            : `<span class="name tba">미정</span>`}
+        </div>
+        ${isG3 ? '' : `
+        <div class="teacher-row sub">
+          <span class="label">교사2</span>
+          ${sub
+            ? `<span class="name">${escapeHtml(sub)}</span>`
+            : `<span class="name tba">미정</span>`}
+        </div>`}
+      </div>
+      <div class="members">
+        <div class="members-title">학생 명단</div>
+        <div class="member-list">${sorted.map(memberHtml).join('')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function specialHtml(special) {
+  if (!special || !special.students || special.students.length === 0) return '';
+  const sorted = special.students.slice().sort((a, b) => {
+    if (a.grade !== b.grade) return b.grade - a.grade;
+    return a.name.localeCompare(b.name, 'ko');
+  });
+  return `
+    <div class="special-card">
+      <div class="special-head">
+        <span class="special-tag">SPECIAL</span>
+        <span class="special-name">${escapeHtml(special.name)}</span>
+        <span class="special-meta">${special.students.length}명</span>
+      </div>
+      <div class="special-note">대가족 선생님들이 더 자주 연락할 친구들입니다.</div>
+      <div class="member-list">${sorted.map(memberHtml).join('')}</div>
+    </div>
+  `;
+}
+
+function familyHtml(family) {
+  const familyId = family.name.replace(/\s/g,'');
+  const regularCount = family.cells.reduce((sum, c) => sum + c.students.length, 0);
+  const specialCount = family.special ? family.special.students.length : 0;
+  const total = regularCount + specialCount;
+  const leader = FAMILY_LEADERS[familyId];
+  const helper = FAMILY_HELPERS[familyId];
+  const metaParts = [`${family.cells.length}개 소그룹반`];
+  if (family.special) metaParts.push(`보고 싶은 친구들 1모임`);
+  metaParts.push(`총 ${total}명`);
+  return `
+    <section class="family-section">
+      <div class="family-header">
+        <div class="family-title">
+          <span class="family-name">${escapeHtml(family.name)}</span>
+          <span class="family-meta">${metaParts.join(' · ')}</span>
+        </div>
+        ${leader ? `
+          <div class="family-role-row">
+            <span class="role-label leader">대가족장</span>
+            <span class="role-name">${escapeHtml(leader.name)}</span>
+            <span class="role-note">(${escapeHtml(leader.from)} ${leader.from.startsWith('고3') ? '담임' : '교사'} 겸임)</span>
+          </div>
+        ` : ''}
+        ${helper ? `
+          <div class="family-role-row">
+            <span class="role-label helper">헬퍼</span>
+            <span class="role-name">${escapeHtml(helper)}</span>
+            <span class="role-note">(대가족반 공통)</span>
+          </div>
+        ` : ''}
+      </div>
+      <div class="cell-grid">${family.cells.map(c => cellHtml(c, familyId)).join('')}</div>
+      ${specialHtml(family.special)}
+    </section>
+  `;
+}
+
+document.getElementById('root').innerHTML =
+  FAMILY_GROUPS.map(familyHtml).join('');
+</script>
+
+</body>
+</html>

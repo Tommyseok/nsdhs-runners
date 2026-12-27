@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko" class="rg-on" data-theme="run" data-page="lineup-board">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F4F1">
+<title>Runners · 반 편성표</title>
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=4">
+<style>
+  /* 반 편성표 — 페이지 전용 (색은 runners.css 변수 사용) */
+  .bd-hello h1 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .bd-hello h1 .r-tag { font-size: 12px; padding: 3px 9px; border-radius: 9px; letter-spacing: 0; }
+  #my-badge:not(:empty)::before { content: "· "; }
+
+  #board-wrap { display: grid; gap: 14px; min-width: 0; }
+
+  /* 요약 · 안내 */
+  .famgroup-banner { background: var(--r-card); border-radius: var(--r-radius); padding: 16px 18px; }
+  .famgroup-banner .main { font-size: 16px; font-weight: 700; letter-spacing: -.03em; line-height: 1.5; color: var(--r-ink); }
+  .famgroup-banner .main b { color: var(--r-accent-ink); }
+  .famgroup-banner .sub { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--r-muted); }
+  .board-legend { font-size: 12.5px; color: var(--r-muted); padding: 2px 4px; line-height: 1.6; }
+  .special-role-tag { background: var(--r-card); border-radius: 18px; padding: 12px 16px; font-size: 14px; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+  .special-role-tag span:last-child { font-size: 12.5px; font-weight: 600; color: var(--r-muted); }
+  .empty-note { background: var(--r-card); border-radius: var(--r-radius); text-align: center; padding: 40px 20px; color: var(--r-muted); font-size: 14px; line-height: 1.7; }
+
+  /* 대가족 */
+  .fam-group { background: var(--r-card); border-radius: var(--r-radius); padding: 18px 14px 14px; min-width: 0; }
+  .fam-heading { margin: 0 4px 14px; font-size: 20px; font-weight: 700; letter-spacing: -.035em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+  .fam-heading::before { content: ""; width: 10px; height: 10px; border-radius: 4px; background: var(--fam, var(--r-accent)); }
+  .fam-heading .fam-sub { font-size: 13px; font-weight: 600; color: var(--r-muted); letter-spacing: 0; }
+  .fam-a { --fam: var(--r-accent); }
+  .fam-b { --fam: var(--r-accent); }
+  .fam-c { --fam: var(--r-accent); }
+  .fam-d { --fam: var(--r-note); }
+  .fam-cards { display: grid; gap: 10px; align-items: start; min-width: 0; }
+
+  /* 반 카드 */
+  .col { background: var(--r-card); border-radius: 18px; padding: 14px; min-width: 0; }
+  .fam-group .col { background: var(--r-sunken); }
+  .col-head { display: grid; gap: 8px; padding-bottom: 12px; }
+  .col-head .nm { font-size: 19px; font-weight: 700; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+  .col-head .nm .count { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--r-muted); background: var(--r-sunken); padding: 2px 8px; border-radius: 99px; }
+  .fam-group .col-head .nm .count, .fam-group .col-head .nm .cls-note { background: var(--r-card); }
+  .col-head .nm .cls-note { letter-spacing: 0; }
+  .col-head .stats { font-size: 12px; color: var(--r-muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .col-head .stats b { color: var(--r-ink2); }
+  .tch-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tch { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .tch.tba { background: var(--r-sunken); color: var(--r-faint); font-weight: 600; }
+  .fam-group .tch.tba { background: var(--r-card); }
+
+  /* 학생 칩 */
+  .col-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+  .stu { background: var(--r-sunken); border-radius: 12px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 4px; min-width: 0; }
+  .fam-group .stu { background: var(--r-card); }
+  .stu.la, .fam-group .stu.la { background: var(--r-note-soft); }
+  .stu .n { flex-basis: 100%; font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: var(--r-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stu .m, .stu .rt, .stu .la-tag { font-size: 11px; font-weight: 700; line-height: 1.5; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+  .stu .m { background: var(--r-card); color: var(--r-ink2); }
+  .stu .m.male { background: var(--r-sunken); color: var(--r-muted); }
+  .stu .m.female { background: var(--r-sunken); color: var(--r-muted); }
+  .stu .m:empty, .stu .rt:empty { display: none; }
+  .stu .la-tag { background: var(--r-card); color: var(--r-note); }
+  .stu .rt { font-variant-numeric: tabular-nums; }
+  .stu .rt.hi { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+  .stu .rt.mid { background: var(--r-note-soft); color: var(--r-note); }
+  .stu .rt.lo { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+  .stu.la .rt { background: var(--r-card); }
+  .col-empty { grid-column: 1 / -1; font-size: 12.5px; color: var(--r-faint); text-align: center; padding: 6px; }
+
+  @media (min-width: 640px) {
+    .fam-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fam-group { padding: 22px 18px 18px; }
+  }
+  @media (min-width: 880px) {
+    .fam-cards { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .col { padding: 14px 12px 12px; }
+    .col-body { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .stu { padding: 7px 8px; gap: 3px; }
+    .stu .n { font-size: 14.5px; }
+    .stu .m, .stu .rt, .stu .la-tag { font-size: 10.5px; padding: 1px 4px; }
+  }
+</style>
+<link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; }</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=4"></script>
+
+<div id="gate-root">
+  <div class="r-gate">
+    <div class="r-gate-card">
+      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
+      <h1>반 편성표</h1>
+      <p class="r-gate-sub">2026년 3번째 텀 확정 편성 · 읽기 전용</p>
+      <div class="r-field">
+        <label for="pin-input">접근 코드</label>
+        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
+      </div>
+      <div class="r-field">
+        <label for="teacher-select">이름</label>
+        <select id="teacher-select" class="r-select"></select>
+      </div>
+      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">입장하기</button>
+      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
+      <div class="r-gate-note">확정된 편성을 보는 화면이에요. 편성 문의는 국장단에게 해 주세요.</div>
+    </div>
+  </div>
+</div>
+
+<div id="app-root" style="display:none">
+  <div data-r-nav></div>
+  <main class="r-wrap bd-main">
+    <div class="r-hello bd-hello">
+      <div class="r-hello-sub">2026년 3번째 텀 확정 편성 <span id="my-badge"></span></div>
+      <h1>반 편성표 <span class="r-tag r-tag-note">읽기 전용</span><span class="r-tag" id="ver-badge" style="display:none"></span></h1>
+    </div>
+    <div id="board-wrap"></div>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=12"></script>
+<script>
+const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
+const REST = URL_BASE + '/rest/v1';
+const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' };
+const PRIVATE_KEY = 'runners2026@jesus';
+const ALL_TEACHERS = [
+  '안종범','조계웅','석준원','김광현','송진우','오덕현','이유성',
+  '이윤정','정명경','전성희','박대철','이수지','정유빈','양지현','최희승','고은솔',
+  '이승헌','조세경','김희원','박해니','이규리','김주영','오은규',
+  '박진호','송가원',
+  '김현진','안강훈','김시내','정귀희','문석주','박정향'
+];
+
+const STUDENTS = {
+  '강은교':{g:2,s:'여',rt:100,c:'셀2'},
+  '고예나':{g:1,s:'여',rt:58,c:'Sp1'},
+  '곽지원':{g:3,s:'남',rt:60,c:'셀9'},
+  '권하율':{g:1,s:'남',rt:88,c:'셀1'},
+  '김강은':{g:1,s:'여',rt:100,c:'셀12'},
+  '김강희':{g:1,s:'여',rt:0,la:1,c:'Sp3'},
+  '김나현':{g:2,s:'여',rt:0,la:1,c:'셀5'},
+  '김다은':{g:3,s:'여',rt:80,c:'셀9'},
+  '김도연':{g:2,s:'여',rt:100,c:'셀5'},
+  '김도헌':{g:3,s:'남',rt:0,la:1,c:'Sp6'},
+  '김라일':{g:2,s:'남',rt:100,c:'셀3'},
+  '김민채':{g:3,s:'여',rt:0,la:1,c:'Sp1'},
+  '김유진':{g:2,s:'여',rt:0,la:1,c:'Sp3'},
+  '김은':{g:1,s:'여',rt:0,la:1,c:'셀1'},
+  '김은우':{g:3,s:'여',rt:38,c:'셀8'},
+  '김재원':{g:1,s:'남',la:1,c:'Sp3'},
+  '김정록':{g:1,s:'남',rt:100,c:'셀7'},
+  '김주하':{g:2,s:'여',rt:36,c:'셀12'},
+  '김준수':{g:3,s:'남',rt:60,c:'셀3'},
+  '김채은':{g:2,s:'여',rt:36,c:'셀12'},
+  '김한결':{g:1,s:'남',rt:100,c:'셀6'},
+  '나정인':{g:3,s:'여',rt:80,c:'셀9'},
+  '나호윤':{g:1,s:'남',rt:83,c:'셀10'},
+  '명주원':{g:3,s:'남',rt:100,c:'셀2'},
+  '민예원':{g:2,s:'여',rt:50,c:'셀5'},
+  '박동하':{g:1,s:'남',rt:18,la:1,c:'셀11'},
+  '박민주':{g:1,s:'여',rt:0,la:1,c:'Sp5'},
+  '박서연':{g:1,s:'여',c:'Sp3',ov:1},
+  '박시우':{g:1,s:'남',rt:0,la:1,c:'Sp4'},
+  '박재영':{g:1,s:'남',rt:83,c:'셀10'},
+  '박지웅':{g:1,s:'남',rt:100,c:'셀6'},
+  '박지호':{g:3,s:'여',rt:95,c:'셀3'},
+  '박진서':{g:3,s:'여',rt:12,la:1,c:'Sp4'},
+  '배유나':{g:2,s:'여',rt:0,la:1,c:'셀10'},
+  '백결':{g:3,s:'남',rt:0,la:1,c:'Sp2'},
+  '서이수':{g:3,s:'여',rt:100,c:'셀1'},
+  '송성모':{g:3,s:'남',rt:0,la:1,c:'Sp1'},
+  '송준원':{g:1,s:'남',rt:55,c:'셀11'},
+  '심희은':{g:3,s:'여',rt:88,c:'셀8'},
+  '안민혁':{g:1,s:'남',rt:80,c:'셀3'},
+  '양소희':{g:2,s:'여',rt:100,c:'셀8'},
+  '양인혁':{g:3,s:'남',rt:100,c:'셀9'},
+  '연해준':{g:2,s:'남',rt:100,c:'셀2'},
+  '오은수':{g:1,s:'여',rt:100,c:'셀8'},
+  '오현우':{g:1,s:'남',rt:100,c:'셀4'},
+  '오희수':{g:3,s:'여',rt:0,la:1,c:'Sp5'},
+  '원대연':{g:2,s:'남',rt:73,c:'셀4'},
+  '유나린':{g:2,s:'여',rt:36,c:'셀2'},
+  '유재희':{g:2,s:'여',rt:91,c:'셀12'},
+  '윤서희':{g:2,s:'여',rt:33,c:'셀5'},
+  '윤성하':{g:1,s:'남',rt:100,c:'셀10'},
+  '이가영':{g:2,s:'여',rt:91,c:'셀11'},
+  '이빛가온':{g:1,s:'남',rt:91,c:'셀4'},
+  '이서현':{g:1,s:'여',rt:9,la:1,c:'Sp6'},
+  '이서후':{g:1,s:'여',rt:100,c:'셀6'},
+  '이소민':{g:3,s:'여',rt:27,c:'Sp6'},
+  '이소현':{g:1,s:'여',rt:0,la:1,c:'셀10'},
+  '이에녹':{g:3,s:'남',rt:100,c:'셀7'},
+  '이주형':{g:1,s:'여',rt:100,c:'셀10'},
+  '이준호':{g:2,s:'남',rt:18,la:1,c:'셀4'},
+  '이하준':{g:1,s:'남',rt:0,la:1,c:'Sp6'},
+  '임소명':{g:3,s:'여',rt:25,c:'Sp4'},
+  '임태민':{g:2,s:'남',rt:0,la:1,c:'셀6'},
+  '장세민':{g:3,s:'남',rt:0,la:1,c:'Sp5'},
+  '장지현':{g:2,s:'여',rt:88,c:'셀1'},
+  '전지훈':{g:2,s:'남',rt:0,la:1,c:'셀4'},
+  '정승빈':{g:3,s:'여',rt:100,c:'셀12'},
+  '정원영':{g:3,s:'남',rt:0,la:1,c:'Sp5'},
+  '정태율':{g:1,s:'남',rt:100,c:'셀7'},
+  '조강인':{g:3,s:'남',rt:33,c:'셀7'},
+  '조인상':{g:3,s:'여',rt:100,c:'셀2'},
+  '조한나':{g:1,s:'여',rt:67,c:'셀6'},
+  '조혁준':{g:3,s:'남',rt:0,la:1,c:'Sp2'},
+  '주성':{g:3,s:'남',rt:0,la:1,c:'셀9'},
+  '최가은':{g:3,s:'여',rt:62,c:'셀8'},
+  '최민호':{g:2,s:'남',rt:67,c:'셀7'},
+  '최서윤':{g:3,s:'여',rt:10,la:1,c:'Sp2'},
+  '최수지':{g:1,s:'여',rt:95,c:'셀11'},
+  '최승아':{g:3,s:'여',rt:0,la:1,c:'Sp1'},
+  '최유현':{g:1,s:'여',rt:50,c:'셀11'},
+  '최지윤':{g:3,s:'여',rt:10,la:1,c:'Sp2'},
+  '최지은':{g:1,s:'여',rt:50,c:'셀5'},
+  '하어림':{g:1,s:'남',rt:0,la:1,c:'Sp4'},
+  '하은유':{g:1,s:'여',rt:100,c:'셀1'},
+  '한채은':{g:3,s:'여',rt:100,c:'셀3'},
+  '홍기진':{g:2,s:'남',rt:100,c:'셀1'}
+};
+
+const SPECIAL_ROLES = [{ n: '오덕현', role: '찬양팀 지도교사', note: '이번 텀 한정' }];
+const FAMILIES = { '1반':'a','2반':'a', '3반':'b','4반':'b', '5반':'c','6반':'c',
+  '고3-1':'d','고3-2':'d','고3-3':'d','고3-4':'d' };
+const FAMILY_LABEL = { a: '1·2반', b: '3·4반', c: '5·6반', d: '고3 전체 4개 반' };
+const FAMILY_NUM = { a: 1, b: 2, c: 3, d: 4 };
+const FAMILY_ORDER = ['a', 'b', 'c', 'd'];
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function classStats(students) {
+  let att = 0, la = 0, hi = 0, boys = 0; const g = { 1: 0, 2: 0, 3: 0 };
+  for (const n of students) {
+    const s = STUDENTS[n]; if (!s) continue;
+    if (s.la) la++; else att++;
+    if (!s.la && (s.rt || 0) >= 80) hi++;
+    if (s.s === '남') boys++;
+    g[s.g] = (g[s.g] || 0) + 1;
+  }
+  return { total: students.length, att, la, hi, boys, g };
+}
+function sortStudents(names) {
+  return names.slice().sort((a, b) => {
+    const sa = STUDENTS[a] || {}, sb = STUDENTS[b] || {};
+    const laA = sa.la ? 1 : 0, laB = sb.la ? 1 : 0;
+    if (laA !== laB) return laA - laB;
+    if (laA) return (sb.rt || 0) - (sa.rt || 0); // 장결자: 출석률 높은 순
+    return (sa.g || 0) - (sb.g || 0); // 출석자: 학년순
+  });
+}
+function stuCard(name) {
+  const s = STUDENTS[name] || {};
+  const rtCls = (s.rt || 0) >= 80 ? 'hi' : (s.rt || 0) >= 50 ? 'mid' : 'lo';
+  const gCls = s.s === '남' ? 'male' : s.s === '여' ? 'female' : '';
+  return `<div class="stu ${s.la ? 'la' : ''}">
+    <span class="n">${esc(name)}</span>
+    <span class="m ${gCls}">${s.g || ''}${s.s || ''}</span>${s.la ? '<span class="la-tag">장결</span>' : ''}
+    <span class="rt ${rtCls}">${s.rt === undefined ? '' : s.rt + '%'}</span>
+  </div>`;
+}
+function classCol(c) {
+  const st = classStats(c.students);
+  const tchHtml = (c.teachers || []).map(t => `<span class="tch">${esc(t)}</span>`).join('') || '<span class="tch tba">미배치</span>';
+  return `<div class="col">
+    <div class="col-head">
+      <div class="nm">${esc(c.nm)} <span class="count">${st.total}명</span></div>
+      <div class="stats">출석 <b>${st.att}</b> · 장결 <b>${st.la}</b> · 80%+ <b>${st.hi}</b> · 남 <b>${st.boys}</b> · 학년 <b>${st.g[1] || 0}/${st.g[2] || 0}/${st.g[3] || 0}</b></div>
+      <div class="tch-row">${tchHtml}</div>
+    </div>
+    <div class="col-body">${sortStudents(c.students).map(stuCard).join('') || '<div class="col-empty">비어 있음</div>'}</div>
+  </div>`;
+}
+function renderBoard(data) {
+  const wrap = document.getElementById('board-wrap');
+  if (!data) {
+    wrap.innerHTML = `<div class="empty-note">아직 확정된 반 편성이 없습니다.<br>국장단에게 문의해 주세요.</div>`;
+    return;
+  }
+  const special = SPECIAL_ROLES.map(r => `<div class="special-role-tag"><span class="r-tag r-tag-note">${r.role}</span> <b>${esc(r.n)}</b> <span>(${esc(r.note)}, 반 배정 대상 아님)</span></div>`).join('');
+  const grouped = {}; for (const id of FAMILY_ORDER) grouped[id] = [];
+  const ungrouped = [];
+  for (const c of data.classes) { const fam = FAMILIES[c.nm]; if (fam) grouped[fam].push(c); else ungrouped.push(c); }
+  let html = `<div class="famgroup-banner">
+    <div class="main">이번 텀은 <b>대가족</b>이 <b>2개 반 · 4명 교사</b>로 구성됩니다</div>
+    <div class="sub">1·2반 / 3·4반 / 5·6반 — 홀짝 두 반씩 한 대가족 · 고3은 4개 반 전체가 하나의 대가족</div>
+  </div>`;
+  for (const id of FAMILY_ORDER) {
+    if (!grouped[id].length) continue;
+    html += `<div class="fam-group fam-${id}">
+      <div class="fam-heading fam-${id}">대가족 ${FAMILY_NUM[id]} <span class="fam-sub">${esc(FAMILY_LABEL[id])}</span></div>
+      <div class="fam-cards">${grouped[id].map(classCol).join('')}</div>
+    </div>`;
+  }
+  if (ungrouped.length) html += `<div class="fam-cards">${ungrouped.map(classCol).join('')}</div>`;
+  html += `<div class="board-legend">카드 = 이름 · 학년/성별 · 출석%(2학기). 회색 카드 = 장결.</div>`;
+  html += special;
+  wrap.innerHTML = html;
+}
+async function loadBoard() {
+  try {
+    const pinnedId = new URLSearchParams(location.search).get('d');
+    const q = pinnedId
+      ? '/lineup_drafts?id=eq.' + encodeURIComponent(pinnedId) + '&select=name,data'
+      : '/lineup_drafts?active=eq.true&status=eq.final&select=name,data&order=updated_at.desc&limit=1';
+    const r = await fetch(REST + q, { headers: H });
+    const rows = r.ok ? await r.json() : [];
+    const vb = document.getElementById('ver-badge');
+    if (pinnedId && rows[0]) { vb.textContent = '고정 · ' + rows[0].name; vb.style.display = ''; }
+    renderBoard(rows[0] ? rows[0].data : null);
+  } catch (e) { renderBoard(null); }
+}
+function logAccess(teacher, page) {
+  if (!teacher) return;
+  try { const k = 'lastlog_' + page, n = Date.now(); if (n - (+(localStorage.getItem(k) || 0)) < 1800000) return; localStorage.setItem(k, String(n)); } catch (e) {}
+  fetch(REST + '/access_log', { method: 'POST', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify({ teacher, page }) }).catch(() => {});
+}
+
+let MY = null;
+function fillSelect() {
+  const sel = document.getElementById('teacher-select');
+  const sorted = ALL_TEACHERS.slice().sort((a, b) => a.localeCompare(b, 'ko'));
+  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>' + sorted.map(t => `<option value="${t}">${t}</option>`).join('');
+  const saved = localStorage.getItem('mock_teacher');
+  if (saved && ALL_TEACHERS.includes(saved)) sel.value = saved;
+}
+function mockLogin() {
+  const pin = (document.getElementById('pin-input').value || '').trim();
+  const name = document.getElementById('teacher-select').value;
+  const err = document.getElementById('gate-err');
+  if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 일치하지 않습니다'; return; }
+  if (!name) { err.textContent = '본인 이름을 선택해 주세요'; return; }
+  localStorage.setItem('mock_teacher', name);
+  localStorage.setItem('access_pin', pin);
+  showApp();
+}
+function logout() { localStorage.removeItem('mock_teacher'); location.reload(); }
+async function showApp() {
+  MY = localStorage.getItem('mock_teacher');
+  if (!MY || !ALL_TEACHERS.includes(MY)) { logout(); return; }
+  document.getElementById('gate-root').style.display = 'none';
+  document.getElementById('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: false }); RunnersNav.onLogout = logout; }
+  document.getElementById('my-badge').textContent = MY + ' 선생님';
+  logAccess(MY, 'board');
+  await loadBoard();
+}
+fillSelect();
+const savedPin = localStorage.getItem('access_pin');
+const savedName = localStorage.getItem('mock_teacher');
+if (savedPin === PRIVATE_KEY && savedName && ALL_TEACHERS.includes(savedName)) showApp();
+document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
+</script>
+</body>
+</html>
