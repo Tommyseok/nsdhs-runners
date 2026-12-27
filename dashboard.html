@@ -245,6 +245,7 @@
 <script src="assets/pastor-calc.js?v=1"></script>
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=16"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
@@ -264,14 +265,8 @@ const Photos = (function () {
   // Storage 키는 영숫자만 허용(한글 불가) → 이름을 UTF-8 hex 로 인코딩
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
-  // 사진이 없으면 우리 그림 얼굴(assets/run/faces). 명단 순서대로 하나씩 나눠 줘서 서로 겹치지 않는다
-  let _face = null;
-  function defaultAvatar(name) {
-    if (!_face) { _face = {}; const n = { f: 0, m: 0 }, max = { f: 56, m: 40 };
-      Object.values(CELL_STUDENTS).flat().forEach(s => { const g = s.gender === '여' ? 'f' : s.gender === '남' ? 'm' : ''; if (g) _face[s.name] = g + String(n[g]++ % max[g]).padStart(2, '0'); }); }
-    if (_face[name]) return 'assets/run/faces/' + _face[name] + '.webp';
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#E9EFF2"/><circle cx="32" cy="25" r="11" fill="#B4C1C9"/><path d="M13 58c0-11 8.5-18 19-18s19 7 19 18z" fill="#B4C1C9"/></svg>');
-  }
+  // 사진이 없으면 우리 그림 얼굴 (assets/run/faces.js). 이름으로 정해져 있어 명단이 바뀌어도 그대로다
+  function defaultAvatar(name) { return RunFaces.by(name, STUDENT_GENDER[name]); }
   // 이름 옆 작은 원형 아바타. 사진 없으면 성별 디폴트. 클릭하면 라이트박스로 확대.
   function avatarImg(name, gender, size) {
     size = size || 28; const def = defaultAvatar(name); const ver = _vers.get(slug(name));
@@ -473,7 +468,7 @@ const CELL_STUDENTS = {
   '5반': [
     {name:'윤성하', grade:1, gender:'남'},{name:'김은', grade:1, gender:'여'},
     {name:'김유진', grade:2, gender:'여'},{name:'임태민', grade:2, gender:'남'},
-    {name:'강은교', grade:2, gender:'여'},{name:'유나린', grade:2, gender:'여'},
+    {name:'유나린', grade:2, gender:'여'},
     {name:'권하율', grade:1, gender:'남'},{name:'김주하', grade:2, gender:'여'},
     {name:'정태율', grade:1, gender:'남'},
   ],
@@ -534,7 +529,7 @@ function specialTag(name) {
  * ============================================================ */
 const BIRTHDAYS = {
   '권하율':'02-11','하은유':'02-13','홍기진':'11-13','서이수':'08-07','장지현':'11-03',
-  '강은교':'04-04','명주원':'01-19','조인상':'04-14','연해준':'04-21','유나린':'09-14',
+  '명주원':'01-19','조인상':'04-14','연해준':'04-21','유나린':'09-14',
   '박지호':'01-25','한채은':'05-01','김준수':'','김라일':'11-10','안민혁':'11-11',
   '원대연':'01-21','이준호':'06-13','전지훈':'09-12','오현우':'06-08','이빛가온':'01-10',
   '민예원':'12-07','김도연':'03-07','최지은':'12-19','김나현':'02-14','윤서희':'',
@@ -591,7 +586,7 @@ const HISTORICAL_ATTENDANCE = {
   '서이수':'OOOOOOOOOOOOOOOOOOOOO','최승아':'XXXXXXXXXXXXXXXXXXX--','나호윤':'OO---OOOOOOOOOOOOOO--','안민혁':'XOO--OOOOOOOOOOXOOO--',
   '이주형':'OOO--OOOOOOOOOOOOOX--','박진서':'OXO--XOOXXXXXXXXXXX--','임소명':'OXO--XOOXXXXXXXXXXX--','박민주':'XXXXXXXXXXXXXXXXXXX--',
   '이빛가온':'OXOOOXOOOOOOOOOOOOO--','이서후':'XOOXOOOOOXOOOOOOOOO--','김주하':'OOXOXXXXOXOOXXXXOOO--','배유나':'XXXXXXXXXXXXOXXXXXX--',
-  '임태민':'XOXOOXXXXXXOXOXXXOX--','김한결':'OOXOOXOOOOOOOOOOOOOO-','최수지':'OOOOOOOOOOOOOOOOOOOO-','강은교':'OOOOOOOOXOOOOOOOOOOO-',
+  '임태민':'XOXOOXXXXXXOXOXXXOX--','김한결':'OOXOOXOOOOOOOOOOOOOO-','최수지':'OOOOOOOOOOOOOOOOOOOO-',
   '연해준':'OOOOOOOOOOOOOOOOOOOO-','원대연':'OOOOOOOOOOOOOOXOOOOO-','한미소':'-XXXXXXXXXXXXXOXXXXX-','김재원':'XXXXXXXXXXXXXXXXXXX--',
   '하은유':'OOOOOOOOOOOOOXOOOOO--','김유진':'XXXXXXXXXXXXXXXXXXX--','민예원':'OOOOOOOOOOOOOXXOOOO--','김도연':'OOOOOOOOOOOOOXXOOOO--',
   '전지훈':'XXXXXXXXXXOOXXXXOOO--','오현우':'OOOOOOOOOOOOOOOOOOOXO','하어림':'XXXXXXXXXXXXXXXXXXXXX','김나현':'XXXXXXXXXXXXXXXXXXXXX',

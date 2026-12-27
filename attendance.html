@@ -144,7 +144,7 @@
 
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
-<script src="assets/run/faces.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=16"></script>
 <script>
 /* ============================================================
@@ -161,7 +161,7 @@ const Photos = (function () {
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
   // 사진이 없으면 우리 그림 얼굴 (assets/run/faces.js)
-  function defaultAvatar(name) { return RunFaces.url(name, Object.values(CELL_STUDENTS).flat().map(n => [n, (STUDENT_INFO[n] || {}).s])); }
+  function defaultAvatar(name) { return RunFaces.by(name, (STUDENT_INFO[name] || {}).s); }
   function avatarImg(name, gender, size) {
     size = size || 28; const def = defaultAvatar(name); const ver = _vers.get(slug(name));
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
@@ -292,7 +292,7 @@ const CELL_STUDENTS = {
   '2반':   ['김정록','안민혁','박민주','전지훈','이주형','박동하','김강은','원대연','유재희'],
   '3반':   ['김한결','최지은','최민호','김강희','배유나','박재영','조한나','하은유','장지현'],
   '4반':   ['고예나','이빛가온','최수지','윤서희','김재원','하어림','오현우','연해준','송준원'],
-  '5반':   ['윤성하','김은','김유진','임태민','강은교','유나린','권하율','김주하','정태율'],
+  '5반':   ['윤성하','김은','김유진','임태민','유나린','권하율','김주하','정태율'],
   '6반':   ['나호윤','이서후','최유현','김도연','양소희','홍기진','이준호','박시우','이하준'],
   '고3-1': ['송성모','김도헌','이소민','박지호','한채은','김준수','박진서','임소명'],
   '고3-2': ['이에녹','백결','조혁준','최승아','조강인','정승빈','서이수','김민채'],
@@ -311,7 +311,7 @@ const STUDENT_INFO = {
   '김정록':{g:1,s:'남'},'안민혁':{g:1,s:'남'},'박민주':{g:1,s:'여'},'전지훈':{g:2,s:'남'},'이주형':{g:1,s:'여'},'박동하':{g:1,s:'남'},'김강은':{g:1,s:'여'},'원대연':{g:2,s:'남'},'유재희':{g:2,s:'여'},
   '김한결':{g:1,s:'남'},'최지은':{g:1,s:'여'},'최민호':{g:2,s:'남'},'김강희':{g:1,s:'여'},'배유나':{g:2,s:'여'},'박재영':{g:1,s:'남'},'조한나':{g:1,s:'여'},'하은유':{g:1,s:'여'},'장지현':{g:2,s:'여'},
   '고예나':{g:1,s:'여'},'이빛가온':{g:1,s:'남'},'최수지':{g:1,s:'여'},'윤서희':{g:2,s:'여'},'김재원':{g:1,s:'남'},'하어림':{g:1,s:'남'},'오현우':{g:1,s:'남'},'연해준':{g:2,s:'남'},'송준원':{g:1,s:'남'},
-  '윤성하':{g:1,s:'남'},'김은':{g:1,s:'여'},'김유진':{g:2,s:'여'},'임태민':{g:2,s:'남'},'강은교':{g:2,s:'여'},'유나린':{g:2,s:'여'},'권하율':{g:1,s:'남'},'김주하':{g:2,s:'여'},'정태율':{g:1,s:'남'},
+  '윤성하':{g:1,s:'남'},'김은':{g:1,s:'여'},'김유진':{g:2,s:'여'},'임태민':{g:2,s:'남'},'유나린':{g:2,s:'여'},'권하율':{g:1,s:'남'},'김주하':{g:2,s:'여'},'정태율':{g:1,s:'남'},
   '나호윤':{g:1,s:'남'},'이서후':{g:1,s:'여'},'최유현':{g:1,s:'여'},'김도연':{g:2,s:'여'},'양소희':{g:2,s:'여'},'홍기진':{g:2,s:'남'},'이준호':{g:2,s:'남'},'박시우':{g:1,s:'남'},'이하준':{g:1,s:'남'},
   '송성모':{g:3,s:'남'},'김도헌':{g:3,s:'남'},'이소민':{g:3,s:'여'},'박지호':{g:3,s:'여'},'한채은':{g:3,s:'여'},'김준수':{g:3,s:'남'},'박진서':{g:3,s:'여'},'임소명':{g:3,s:'여'},
   '이에녹':{g:3,s:'남'},'백결':{g:3,s:'남'},'조혁준':{g:3,s:'남'},'최승아':{g:3,s:'여'},'조강인':{g:3,s:'남'},'정승빈':{g:3,s:'여'},'서이수':{g:3,s:'여'},'김민채':{g:3,s:'여'},
@@ -329,7 +329,7 @@ const HISTORICAL_ATTENDANCE = {
   '서이수':'OOOOOOOOOOOOOOOOOOOOO','최승아':'XXXXXXXXXXXXXXXXXXX--','나호윤':'OO---OOOOOOOOOOOOOO--','안민혁':'XOO--OOOOOOOOOOXOOO--',
   '이주형':'OOO--OOOOOOOOOOOOOX--','박진서':'OXO--XOOXXXXXXXXXXX--','임소명':'OXO--XOOXXXXXXXXXXX--','박민주':'XXXXXXXXXXXXXXXXXXX--',
   '이빛가온':'OXOOOXOOOOOOOOOOOOO--','이서후':'XOOXOOOOOXOOOOOOOOO--','김주하':'OOXOXXXXOXOOXXXXOOO--','배유나':'XXXXXXXXXXXXOXXXXXX--',
-  '임태민':'XOXOOXXXXXXOXOXXXOX--','김한결':'OOXOOXOOOOOOOOOOOOOO-','최수지':'OOOOOOOOOOOOOOOOOOOO-','강은교':'OOOOOOOOXOOOOOOOOOOO-',
+  '임태민':'XOXOOXXXXXXOXOXXXOX--','김한결':'OOXOOXOOOOOOOOOOOOOO-','최수지':'OOOOOOOOOOOOOOOOOOOO-',
   '연해준':'OOOOOOOOOOOOOOOOOOOO-','원대연':'OOOOOOOOOOOOOOXOOOOO-','한미소':'-XXXXXXXXXXXXXOXXXXX-','김재원':'XXXXXXXXXXXXXXXXXXX--',
   '하은유':'OOOOOOOOOOOOOXOOOOO--','김유진':'XXXXXXXXXXXXXXXXXXX--','민예원':'OOOOOOOOOOOOOXXOOOO--','김도연':'OOOOOOOOOOOOOXXOOOO--',
   '전지훈':'XXXXXXXXXXOOXXXXOOO--','오현우':'OOOOOOOOOOOOOOOOOOOXO','하어림':'XXXXXXXXXXXXXXXXXXXXX','김나현':'XXXXXXXXXXXXXXXXXXXXX',
