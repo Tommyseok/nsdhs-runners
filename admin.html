@@ -298,7 +298,7 @@ const TEACHERS = [
   {name:'양지현', cell:'고3-4', role:'담임'},
   {name:'최희승', cell:'고3-3', role:'담임'},
   {name:'고은솔', cell:'1반', role:'교사'},
-  {name:'이승헌', cell:null, role:'교사 (안식)'},
+  {name:'이승헌', cell:null, role:'교사'},
   {name:'조세경', cell:null, role:'교사 (안식)'},
   {name:'김희원', cell:'4반', role:'교사'},
   {name:'박해니', cell:'2반', role:'교사'},
@@ -344,7 +344,7 @@ function ic(name, size){ return window.RunnersNav ? RunnersNav.icon(name, size) 
 // onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
 function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-const ROLE_TAGS = { '조세경':' (안식)', '이수지':' (안식)', '이승헌':' (안식)', '정명경':' (안식)', '박진호':' (27년 섬김)', '송가원':' (27년 섬김)' };
+const ROLE_TAGS = { '조세경':' (안식)', '이수지':' (안식)', '정명경':' (안식)', '박진호':' (27년 섬김)', '송가원':' (27년 섬김)' };
 function roleTag(name){ return ROLE_TAGS[name] || ''; }
 function sundayOf(d){ const x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-x.getDay()); return x; }
 function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
