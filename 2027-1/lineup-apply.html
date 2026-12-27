@@ -131,6 +131,8 @@
   .placement-name { font-size: 15px; font-weight: 800; color: var(--r-ink); margin-bottom: 2px; }
   .placement-row { font-size: 14px; color: var(--r-ink2); line-height: 1.6; margin-top: 4px; }
   .placement-src { font-size: 12px; color: var(--r-muted); font-weight: 700; margin-left: 4px; white-space: nowrap; }
+  #rest-card h1 { font-size: 20px; line-height: 1.45; word-break: keep-all; }
+  .rest-msg { margin: 12px 0 24px; font-size: 16px; line-height: 1.7; color: var(--r-ink); word-break: keep-all; }
   .ap-msg { font-size: 13.5px; color: var(--r-muted); padding: 6px 2px; }
   .ap-msg.err { color: var(--r-warn-ink); font-weight: 600; }
 
@@ -171,6 +173,12 @@
       <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
       <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
       <div class="r-gate-note">제출 내용은 교육국장단만 봅니다.</div>
+    </div>
+    <div class="r-gate-card" id="rest-card" tabindex="-1" hidden>
+      <h1 id="rest-title"></h1>
+      <p class="rest-msg">안식하시는 동안 회복 잘 하시고 빠른 시일 안에 다시 뵙기를 기대합니다.</p>
+      <a class="r-btn r-btn-accent r-btn-block" href="../index.html">홈으로</a>
+      <button class="r-btn r-btn-soft r-btn-block" style="margin-top:8px" onclick="showRest(null)">이름 다시 고르기</button>
     </div>
   </div>
 </div>
@@ -280,6 +288,8 @@ const ALL_TEACHERS = [
   '김현진','안강훈','김시내','정귀희','문석주','박정향',
   '박승복','변희원','김성혁','김세혁','두나래','이화영','김다은','유은희'
 ];
+// 2027년 1학기 안식. 지원 화면 대신 안내를 보인다. 편성 보드 TEACHER_ROSTER_2027의 rest와 같게 유지한다
+const RESTING = ['고은솔','박정향','박해니','김희원','이규리','김주영'];
 // ═══ 교사 사역 은사·강점 체계 ═══
 // 복음적 근거: 롬 12:6-8 · 고전 12장 · 벧전 4:10-11 (말씀 사역과 섬김 사역의 두 축), 딤전 4:12 (본이 됨)
 // 교육학적 근거: 교사 역량 4영역 — 교수(instruction) · 관계 돌봄(relational care) · 영적 모델링 · 공동체 운영(management)
@@ -638,9 +648,14 @@ async function submitApp() {
 /* ===== 인증 ===== */
 function fillSelect() {
   const sel = document.getElementById('teacher-select');
-  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>' + ALL_TEACHERS.slice().sort((a, b) => a.localeCompare(b, 'ko')).map(t => `<option value="${t}">${t}</option>`).join('');
+  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>' + ALL_TEACHERS.slice().sort((a, b) => a.localeCompare(b, 'ko')).map(t => `<option value="${t}">${t}${RESTING.includes(t) ? ' (안식)' : ''}</option>`).join('');
   const saved = localStorage.getItem('mock_teacher');
   if (saved && ALL_TEACHERS.includes(saved)) sel.value = saved;
+}
+function showRest(name) {
+  const card = document.getElementById('rest-card');
+  card.hidden = !name; card.previousElementSibling.hidden = !!name;
+  if (name) { document.getElementById('rest-title').textContent = `이번 텀 ${name} 선생님은 안식입니다.`; card.focus(); }
 }
 function mockLogin() {
   const pin = (document.getElementById('pin-input').value || '').trim();
@@ -648,6 +663,7 @@ function mockLogin() {
   const err = document.getElementById('gate-err');
   if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 일치하지 않습니다'; return; }
   if (!name) { err.textContent = '본인 이름을 선택해 주세요'; return; }
+  if (RESTING.includes(name)) { err.textContent = ''; showRest(name); return; }
   localStorage.setItem('mock_teacher', name);
   localStorage.setItem('access_pin', pin);
   showApp();
@@ -656,6 +672,7 @@ function logout() { localStorage.removeItem('mock_teacher'); location.reload(); 
 async function showApp() {
   MY = localStorage.getItem('mock_teacher');
   if (!MY || !ALL_TEACHERS.includes(MY)) { logout(); return; }
+  if (RESTING.includes(MY)) { showRest(MY); return; }
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: false }); RunnersNav.onLogout = logout; }
