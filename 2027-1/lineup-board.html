@@ -76,6 +76,12 @@
   .stu .rt.mid { background: var(--r-note-soft); color: var(--r-note); }
   .stu .rt.lo { background: var(--r-warn-soft); color: var(--r-warn-ink); }
   .stu.la .rt { background: var(--r-card); }
+  .lv { width: 14px; height: 12px; flex-shrink: 0; } .lv rect { fill: #D5DDE1; } .lv rect.on { fill: var(--r-accent); }
+  .board-legend .lv { margin: 0 3px 0 8px; vertical-align: -1px; } .board-legend .lv:first-of-type { margin-left: 0; }
+  .col-foot { border-top: 1px solid var(--r-line); margin-top: 12px; padding-top: 9px; display: grid; gap: 4px; font-size: 13px; color: var(--r-muted); }
+  .col-foot div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+  .col-foot b { color: var(--r-ink); font-weight: 700; white-space: nowrap; }
+  .login-note a { color: var(--r-accent-ink); font-weight: 700; text-underline-offset: 3px; }
   .col-empty { grid-column: 1 / -1; font-size: 12.5px; color: var(--r-faint); text-align: center; padding: 6px; }
 
   @media (min-width: 640px) {
@@ -234,12 +240,40 @@ const FAMILY_NUM = { a: 1, b: 2, c: 3, d: 4 };
 const FAMILY_ORDER = ['a', 'b', 'c', 'd'];
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+/* ===== 출석 기록(2026-09-06~12-20)과 담임 지원자 수 — 페이지에 적지 않고 카카오로 로그인한 선생님에게만 서버가 준다. 기준은 편성 보드와 같다 ===== */
+let ATT = {}, SERVE = null, SIGNED = null;
+async function loadPrivate() {
+  try {
+    const A = await RunnersNav.auth();
+    SIGNED = !!(await A.session());
+    if (!SIGNED) return;
+    const [att, serve] = await Promise.all(['hs_lineup_att', 'hs_serve'].map(f => A.rpc(f).catch(e => { console.warn(f, e); return null; })));
+    ATT = att || {}; SERVE = serve;
+  } catch (e) { console.warn(e); }
+}
+const rateOf = n => ATT[n] ? Math.round(100 * ATT[n][0] / ATT[n][1]) : (STUDENTS[n] || {}).rt;
+const levelOf = n => { const p = ATT[n][0] / ATT[n][1]; return p >= .8 ? 3 : p >= .5 ? 2 : 1; };
+const LEVEL_NAME = { 3: '잘 나옴', 2: '가끔', 1: '드묾' };
+const levelBars = k => `<svg class="lv" viewBox="0 0 18 16" role="img" aria-label="${LEVEL_NAME[k]}">${[[0, 6], [6.5, 11], [13, 16]].map(([x, h], i) => `<rect${i < k ? ' class="on"' : ''} x="${x}" y="${16 - h}" width="4.5" height="${h}" rx="1"/>`).join('')}</svg>`;
+function expectHtml(c) {
+  const list = c.students.filter(n => ATT[n]);
+  if (!list.length || c.nm === '장결반') return '';
+  const lv = list.map(levelOf), sum = list.reduce((t, n) => t + ATT[n][0] / ATT[n][1], 0);
+  return `<div><span>${[3, 2, 1].filter(k => lv.includes(k)).map(k => `${LEVEL_NAME[k]} ${lv.filter(x => x === k).length}`).join(' · ')}</span><b>예상 출석 ${sum.toFixed(1)}명</b></div>`;
+}
+/* 지원자는 수만 보인다. 이름은 지원 화면에서 안내한 대로 목사님·총무·국장단만 본다. cnt는 나를 뺀 수라 내 지원을 더한다 */
+function applyHtml(c) {
+  const s = SERVE && (SERVE.seats || []).find(x => x.name === c.nm), m = SERVE && SERVE.mine;
+  if (!s || c.nm === '특별반') return '';
+  const mine = m && (s.kind === 'class' ? m.home && m.cls : m.sv) || [], n = s.cnt + (mine.includes(s.name) ? 1 : 0);
+  return `<div><span>${s.kind === 'class' ? '담임' : '섬김'} 필요 ${s.need}명</span><b>지원 ${n}명</b></div>`;
+}
 function classStats(students) {
   let att = 0, la = 0, hi = 0, boys = 0; const g = { 1: 0, 2: 0, 3: 0 };
   for (const n of students) {
     const s = STUDENTS[n]; if (!s) continue;
     if (s.la) la++; else att++;
-    if (!s.la && (s.rt || 0) >= 80) hi++;
+    if (!s.la && (rateOf(n) || 0) >= 80) hi++;
     if (s.s === '남') boys++;
     g[s.g] = (g[s.g] || 0) + 1;
   }
@@ -256,16 +290,17 @@ function sortStudents(names) {
 }
 function stuCard(name) {
   const s = STUDENTS[name] || {};
-  const rtCls = (s.rt || 0) >= 80 ? 'hi' : (s.rt || 0) >= 50 ? 'mid' : 'lo';
+  const rt = rateOf(name), rtCls = (rt || 0) >= 80 ? 'hi' : (rt || 0) >= 50 ? 'mid' : 'lo';
   const gCls = s.s === '남' ? 'male' : s.s === '여' ? 'female' : '';
   return `<div class="stu ${s.la ? 'la' : ''}">
     <span class="n">${esc(name)}</span>
     <span class="m ${gCls}">${s.g || ''}${s.s || ''}</span>${s.la ? '<span class="la-tag">장결</span>' : ''}
-    <span class="rt ${rtCls}">${s.rt === undefined ? '' : s.rt + '%'}</span>
+    ${ATT[name] ? levelBars(levelOf(name)) : ''}<span class="rt ${rtCls}">${rt === undefined ? '' : rt + '%'}</span>
   </div>`;
 }
 function classCol(c) {
   const st = classStats(c.students);
+  const foot = expectHtml(c) + applyHtml(c);
   const tchHtml = (c.teachers || []).map(t => `<span class="tch">${esc(t)}</span>`).join('') || '<span class="tch tba">미배치</span>';
   return `<div class="col">
     <div class="col-head">
@@ -274,6 +309,7 @@ function classCol(c) {
       <div class="tch-row">${tchHtml}</div>
     </div>
     <div class="col-body">${sortStudents(c.students).map(stuCard).join('') || '<div class="col-empty">비어 있음</div>'}</div>
+    ${foot && `<div class="col-foot">${foot}</div>`}
   </div>`;
 }
 function renderBoard(data) {
@@ -289,6 +325,8 @@ function renderBoard(data) {
   let html = `<div class="famgroup-banner">
     <div class="main">2027년 1학기 · 학년 혼합 <b>15개 반</b> + <b>특별반</b> + <b>새가족반</b> + <b>장결반</b></div>
     <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
+    ${SERVE && SERVE.state === 'draft' ? '<div class="sub">담임 지원은 아직 열리지 않았습니다</div>' : ''}
+    ${SIGNED === false ? '<div class="sub login-note"><a href="../login.html?next=2027-1%2Flineup-board.html">카카오로 로그인</a>하면 반별 예상 출석과 담임 지원자 수가 보입니다</div>' : ''}
   </div>`;
   for (const id of FAMILY_ORDER) {
     if (!grouped[id].length) continue;
@@ -298,14 +336,14 @@ function renderBoard(data) {
     </div>`;
   }
   if (ungrouped.length) html += `<div class="fam-cards">${ungrouped.map(classCol).join('')}</div>`;
-  html += `<div class="board-legend">카드 = 이름 · 학년/성별 · 출석%(2026 9~11월, 중3 출신은 없음). 회색 카드 = 장결.</div>`;
+  html += `<div class="board-legend">카드 = 이름 · 학년/성별 · 출석%${Object.keys(ATT).length ? `(2026년 9월 6일~12월 20일). 회색 카드 = 장결.<br>${levelBars(3)}잘 나옴 80% 이상${levelBars(2)}가끔 50~79%${levelBars(1)}드묾 50% 미만<br>예상 출석 = 반 학생들의 출석률을 더한 추정값` : '(2026 9~11월, 중3 출신은 없음). 회색 카드 = 장결'}.${SERVE ? '<br>지원 = 1~3지망으로 그 반을 고른 선생님 수' : ''}</div>`;
   html += special;
   wrap.innerHTML = html;
 }
 async function loadBoard() {
   try {
     const pinnedId = new URLSearchParams(location.search).get('d');
-    const row = await LDB.getFinal(pinnedId || '');
+    const [row] = await Promise.all([LDB.getFinal(pinnedId || ''), loadPrivate()]);
     const rows = row ? [row] : [];
     const vb = document.getElementById('ver-badge');
     if (pinnedId && rows[0]) { vb.textContent = '고정 · ' + rows[0].name; vb.style.display = ''; }
