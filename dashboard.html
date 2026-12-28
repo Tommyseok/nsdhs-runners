@@ -194,6 +194,7 @@
 
     <section class="bn" id="banner" aria-label="주요 행사와 소식" hidden></section>
 
+    <a class="h-duty" id="serve-todo" href="serving.html" hidden><span data-run-ic="flag"></span><span><b>담임 · 섬김</b><span id="serve-todo-text"></span></span></a>
     <a class="h-duty" id="apart-todo" href="keep-apart.html" hidden><span data-run-ic="key"></span><span><b>학생 반 편성 알림</b><span>목사님과 총무만 볼 수 있어요. 눌러서 확인해 주세요.</span></span></a>
 
     <section class="r-tile h-ask" id="ask-tile" hidden></section>
@@ -246,7 +247,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=16"></script>
+<script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
 <script src="assets/run/crew.js?v=3"></script>
@@ -740,6 +741,16 @@ async function loadBanner() {
     const list = await r.json(), now = JSON.stringify(list); if (now !== old) put(list); try { localStorage.setItem(KEY, now); } catch (e) {}
   } catch (e) { console.warn(e); }
 }
+
+/* ===== 담임·섬김 지원: 지원할 때와 맡을 자리를 확인할 때만 보인다 (serving.html) ===== */
+(async () => {
+  try {
+    if (!localStorage.getItem('nsdhs-hs-auth')) return;
+    const s = await (await RunnersNav.auth()).rpc('hs_serve'), due = s.due ? ` ${+s.due.slice(5, 7)}/${+s.due.slice(8, 10)}까지 받습니다.` : '';
+    const t = s.open && s.can && !s.mine ? '맡고 싶은 자리를 골라 주세요.' + due : s.state === 'sent' && s.given && !s.reply ? '맡으실 자리를 확인해 주세요.' : '';
+    if (t) { document.getElementById('serve-todo-text').textContent = t; document.getElementById('serve-todo').hidden = false; }
+  } catch (e) { console.warn('serve', e); }
+})();
 
 /* ===== 같은 반에 넣을 수 없는 학생 알림: 목사님과 총무가 아직 확인하지 않았을 때만. 이름과 이유는 keep-apart.html에서 로그인으로만 열린다 ===== */
 async function loadApart(me) {
