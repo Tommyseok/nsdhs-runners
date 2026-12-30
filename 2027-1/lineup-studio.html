@@ -1042,11 +1042,13 @@ function hubSteps() {
         { t: '보드 위쪽의 [저장], [URL 발행]을 차례로 누릅니다', sub: finTxt, ok: !!fin, act: ['편성 보드 열기', board] }] },
     { n: '3·4', s: '지망', a: '2026-12-26', b: S.due || '2026-12-26', w: due || '12/26(토) 밤까지', t: '선생님 지망 접수', view: 'hub',
       d: '선생님들이 희망하는 반과 섬김을 1~3지망으로 냅니다. 지원한 내용은 본인과 목사님, 총무, 국장단만 봅니다.',
-      todo: [MY === LOG_OWNER
-        ? { t: '지망 링크를 선생님들께 보냅니다', sub: wait && wait + '. 지망 현황에서 먼저 열어 주세요', act: ['지망 링크 복사', 'copyApplyUrl()'] }
+      todo: [...(MY === LOG_OWNER && S.state ? [wait
+          ? { t: '지원을 엽니다', sub: '누르면 나오는 화면에서 마감일을 보고 [지원 열기]를 누릅니다. 대상 선생님께 알림이 갑니다', ok: false, act: ['지원 열러 가기', apps] }
+          : { t: '지원을 열었습니다', ok: true }] : []), MY === LOG_OWNER
+        ? { t: '지망 링크를 선생님들께 보냅니다', sub: wait && '지원을 연 다음에 보내 주세요', act: ['지망 링크 복사', 'copyApplyUrl()'] }
         : S.can === false ? { t: '선생님들이 보는 지원 화면입니다', sub: wait, act: ['지원 화면 보기', "location.href='../serving.html#serve'"] }
         : { t: '희망하는 반과 섬김을 지망합니다', sub: S.mine ? '지망했습니다. 마감 전에는 고칠 수 있습니다' : wait, ok: SERVE ? !!S.mine : undefined, act: [S.mine ? '내 지망 고치기' : '지망하러 가기', "location.href='../serving.html'"] },
-        { t: '들어온 지망을 확인합니다', sub: ppl.length ? `지원 ${got}명 / 대상 ${ppl.length}명` : '', ok: ppl.length ? got === ppl.length : undefined, act: ['지망 현황 보기', apps] }].slice(0, seesApps() ? 2 : 1),
+        { t: '들어온 지망을 확인합니다', sub: ppl.length ? `지원 ${got}명 / 대상 ${ppl.length}명` : '', ok: ppl.length ? got === ppl.length : undefined, act: ['지망 현황 보기', apps] }].slice(0, seesApps() ? 3 : 1),
       brief: !seesApps(), more: MY === LOG_OWNER ? [['지망하러 가기', "location.href='../serving.html'"]] : [] },
     { n: '5', s: '배치', a: '2026-12-27', b: '2026-12-29', w: '12/29(화)까지', t: '선생님 반 배치', view: 'board',
       hint: `[+ 교사]를 누르세요 · ${withT}/${cls.length}반 배치`,
