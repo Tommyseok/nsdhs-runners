@@ -95,6 +95,7 @@
     .stu .n { font-size: 14.5px; }
     .stu .m, .stu .rt, .stu .la-tag { font-size: 10.5px; padding: 1px 4px; }
   }
+  .bd-go { display: inline-flex; margin-top: 12px; text-decoration: none; }
 </style>
 <link rel="stylesheet" href="lineup-run.css?v=1">
 </head>
@@ -325,6 +326,7 @@ function renderBoard(data) {
     <div class="main">2027년 1학기 · 학년 혼합 <b>15개 반</b> + <b>특별반</b> + <b>새가족반</b> + <b>장결반</b></div>
     <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
     ${SERVE && SERVE.state === 'draft' ? '<div class="sub">담임 지원은 아직 열리지 않았습니다</div>' : ''}
+    ${SERVE && SERVE.open && SERVE.can ? `<a class="r-btn r-btn-accent bd-go" href="../serving.html">${SERVE.mine ? '내 지망 고치기' : '지망하러 가기'}</a>` : ''}
     ${SIGNED === false ? '<div class="sub login-note"><a href="../login.html?next=2027-1%2Flineup-board.html">카카오로 로그인</a>하면 반별 예상 출석과 담임 지원자 수가 보입니다</div>' : ''}
   </div>`;
   for (const id of FAMILY_ORDER) {

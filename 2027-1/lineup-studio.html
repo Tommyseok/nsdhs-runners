@@ -271,6 +271,15 @@
     #toast { bottom: 28px; transform: translateX(-50%) translateY(120px); }
     #toast.show { transform: translateX(-50%); }
   }
+  /* 입장 화면: 국장단이 아닌 선생님에게는 코드 칸 대신 지망하러 가기를 보인다 */
+  .ga { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--r-line, #dfe6e9); text-align: center; }
+  .ga p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--r-ink); }
+  .ga a { text-decoration: none; }
+  .ga button { display: none; margin: 12px auto 0; padding: 8px 12px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--r-muted); text-decoration: underline; cursor: pointer; }
+  .teacher .r-gate-card > :not(.run-logo, h1, .ga) { display: none !important; }
+  .teacher .ga { border-top: 0; padding-top: 0; }
+  .teacher .ga a { background: var(--r-accent); color: #fff; }
+  .teacher .ga button { display: block; }
 </style>
 <link rel="stylesheet" href="lineup-run.css?v=4">
 </head>
@@ -293,6 +302,7 @@
       <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">입장하기</button>
       <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
       <div class="r-gate-note">교육국장단만 쓸 수 있는 화면이에요.</div>
+      <div class="ga"><p>선생님은 여기서 희망하는 반과 섬김을 지망하세요.</p><a class="r-btn r-btn-block" href="../serving.html">지망하러 가기</a><button type="button" onclick="document.getElementById('gate-root').classList.remove('teacher')">국장단 입장</button></div>
     </div>
   </div>
 </div>
@@ -304,7 +314,7 @@
   <div class="r-seg ls-views">
     <button class="r-chip" onclick="setView('hub')" id="view-hub-btn">진행 단계</button>
     <button class="r-chip" onclick="setView('board')" id="view-board-btn">편성 보드</button>
-    <button class="r-chip" onclick="setView('apps')" id="view-apps-btn">지망 현황</button>
+    <button class="r-chip" onclick="location.href='../serving.html#admin'" id="view-apps-btn" data-apps hidden>지망 현황</button>
     <button class="r-chip" onclick="setView('match')" id="view-match-btn">성향 매칭</button>
     <button class="r-chip" onclick="setView('log')" id="view-log-btn" hidden>변경 기록</button>
   </div>
@@ -327,7 +337,7 @@
     <div class="studio-bar" id="studio-extra" style="display:none">
       <button class="sbtn" onclick="undoMove()" id="undo-btn">실행취소</button>
       <button class="sbtn" onclick="openConstraints()">제약 관리</button>
-      <button class="sbtn" onclick="setView('apps')">지망 현황</button>
+      <button class="sbtn" onclick="location.href='../serving.html#admin'" data-apps hidden>지망 현황</button>
       <button class="sbtn" onclick="openAuto()">자동 편성</button>
       <button class="sbtn primary" onclick="confirmAutoAssignTeachers()">교사 자동배치</button>
       <button class="sbtn" onclick="addClass()">반 추가</button>
@@ -923,7 +933,20 @@ function renderSpecialRoles() {
   if (!el) return;
   el.innerHTML = SPECIAL_ROLES.map(r => `<div class="special-role-tag">${r.role} — <b>${esc(r.n)}</b> <span>(${esc(r.note)}, 반 배정 대상 아님)</span></div>`).join('');
 }
-function applyUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'lineup-apply.html'; }
+/* 담임·섬김 지망은 serving.html에서 받는다. 총무는 링크를 보내고, 다른 분은 지망하러 간다 */
+let SERVE = null, SERVE_ADM = null;
+const seesApps = () => MY === LOG_OWNER || !!(SERVE && SERVE.staff && !SERVE.can);   // 지망 현황 버튼은 총무, 그리고 지원 대상이 아닌 목사님·부장집사님에게만 보인다
+const showAppsBtn = () => document.querySelectorAll('[data-apps]').forEach(b => { b.hidden = !seesApps(); });
+async function loadServe() {
+  try {
+    const A = await RunnersNav.auth();
+    if (!(await A.session())) return;
+    [SERVE, SERVE_ADM] = await Promise.all(['hs_serve', 'hs_serve_admin'].map(f => A.rpc(f).catch(e => { console.warn(f, e); return null; })));
+    showAppsBtn();
+    if (VIEW === 'hub') renderGuide();
+  } catch (e) { console.warn(e); }
+}
+function applyUrl() { return new URL('../serving.html', location.href).href; }
 function copyApplyUrl() {
   const url = applyUrl();
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
@@ -999,7 +1022,10 @@ function hubSteps() {
   const withT = cls.filter(c => (c.teachers || []).length).length;
   const fin = DRAFT_ROWS.find(d => d.status === 'final');
   const finTxt = fin ? `지금 발행된 명단: ${esc(fin.name)}` : '아직 발행한 명단이 없습니다';
-  const board = "setView('board')", apps = "setView('apps')";
+  const board = "setView('board')", apps = "location.href='../serving.html#admin'";
+  const S = SERVE || {}, ppl = ((SERVE_ADM || {}).people || []).filter(p => p.can), got = ppl.filter(p => p.apply).length;
+  const due = S.due ? `${+S.due.slice(5, 7)}/${+S.due.slice(8, 10)}(${'일월화수목금토'[new Date(S.due + 'T00:00:00Z').getUTCDay()]}) 밤까지` : '';
+  const wait = S.state === 'draft' ? '아직 지원을 열지 않았습니다' : '';
   return [
     { n: '1', s: '명단', a: '2026-12-14', b: '2026-12-20', w: '12/20(주일)까지', t: '선생님 명단 확인', view: 'hub',
       d: '2027 교사 명단 기준입니다. 담임은 5단계에서 정합니다.',
@@ -1014,18 +1040,20 @@ function hubSteps() {
       d: '같은 반이 되면 안 되는 학생이 한 반에 들어가면 보드에 경고가 뜹니다. 선생님들은 여기서 발행한 명단을 보고 지망합니다.',
       todo: [{ t: '보드에서 학생을 누르고, 옮길 반을 누릅니다', act: ['편성 보드 열기', board] },
         { t: '보드 위쪽의 [저장], [URL 발행]을 차례로 누릅니다', sub: finTxt, ok: !!fin, act: ['편성 보드 열기', board] }] },
-    { n: '3·4', s: '지망', a: '2026-12-26', b: '2026-12-26', w: '12/26(토) 밤까지', t: '선생님 지망 접수', view: 'apps',
-      hint: `제출 ${APPS.length}명 / 대상 ${TEACHER_POOL.length}명`,
-      d: '선생님들이 1~3지망 반과 강점, 도움받고 싶은 점, 맡고 싶은 학생을 냅니다. 제출한 내용은 국장단만 봅니다.',
-      todo: [{ t: '지망 페이지 링크를 선생님들께 보냅니다', act: ['지망 링크 복사', 'copyApplyUrl()'] },
-        { t: '들어온 지망을 확인합니다', sub: `제출 ${APPS.length}명 / 대상 ${TEACHER_POOL.length}명`, ok: APPS.length >= TEACHER_POOL.length, act: ['지망 현황 보기', apps] }],
-      more: [['지망 페이지 열기', "window.open('lineup-apply.html')"]] },
+    { n: '3·4', s: '지망', a: '2026-12-26', b: S.due || '2026-12-26', w: due || '12/26(토) 밤까지', t: '선생님 지망 접수', view: 'hub',
+      d: '선생님들이 희망하는 반과 섬김을 1~3지망으로 냅니다. 지원한 내용은 본인과 목사님, 총무, 국장단만 봅니다.',
+      todo: [MY === LOG_OWNER
+        ? { t: '지망 링크를 선생님들께 보냅니다', sub: wait && wait + '. 지망 현황에서 먼저 열어 주세요', act: ['지망 링크 복사', 'copyApplyUrl()'] }
+        : S.can === false ? { t: '선생님들이 보는 지원 화면입니다', sub: wait, act: ['지원 화면 보기', "location.href='../serving.html#serve'"] }
+        : { t: '희망하는 반과 섬김을 지망합니다', sub: S.mine ? '지망했습니다. 마감 전에는 고칠 수 있습니다' : wait, ok: SERVE ? !!S.mine : undefined, act: [S.mine ? '내 지망 고치기' : '지망하러 가기', "location.href='../serving.html'"] },
+        { t: '들어온 지망을 확인합니다', sub: ppl.length ? `지원 ${got}명 / 대상 ${ppl.length}명` : '', ok: ppl.length ? got === ppl.length : undefined, act: ['지망 현황 보기', apps] }].slice(0, seesApps() ? 2 : 1),
+      brief: !seesApps(), more: MY === LOG_OWNER ? [['지망하러 가기', "location.href='../serving.html'"]] : [] },
     { n: '5', s: '배치', a: '2026-12-27', b: '2026-12-29', w: '12/29(화)까지', t: '선생님 반 배치', view: 'board',
       hint: `[+ 교사]를 누르세요 · ${withT}/${cls.length}반 배치`,
       d: '지망을 참고해 반마다 선생님을 정합니다. 12/29(화)에 최종 결정합니다.',
       todo: [{ t: '반마다 [+ 교사]를 눌러 선생님을 넣습니다', sub: `선생님이 있는 반 ${withT} / ${cls.length}`, ok: !!cls.length && withT === cls.length, act: ['편성 보드 열기', board] },
         { t: '보드 위쪽의 [저장], [URL 발행]을 차례로 누릅니다', sub: finTxt, ok: !!fin && !!DRAFT && fin.id === DRAFT.id && !!cls.length && withT === cls.length, act: ['편성 보드 열기', board] }],
-      more: [['지망 현황 보기', apps], ['선생님 명단 보기', 'openRoster()']] },
+      more: (seesApps() ? [['지망 현황 보기', apps]] : []).concat([['선생님 명단 보기', 'openRoster()']]) },
     { n: '7', s: '발표', a: '2026-12-30', b: '2027-01-03', w: '12/30(수)~1/3(주일)', t: '발표와 새 학기 시작', view: 'hub',
       d: '1/3(주일)에 발표합니다. 출석 입력과 학생 정보도 이 명단으로 바꿉니다.',
       todo: [{ t: '반 편성표 링크를 전체 선생님께 보냅니다', sub: finTxt, act: ['편성표 링크 복사', 'copyBoardViewUrl()'] },
@@ -1071,17 +1099,17 @@ function renderHub() {
   } else {
     const dd = N.days > 0 ? N.days + '일 남음' : N.days === 0 ? '오늘까지' : -N.days + '일 지남';
     const nx = steps[i + 1], pv = steps[i - 1];
-    const more = (cur.more || []).concat(pv && canSetStage(pv.n) ? [[`${i}단계로 되돌아가기`, `revertStage('${pv.n}')`]] : []);
+    const more = cur.brief ? [] : (cur.more || []).concat(pv && canSetStage(pv.n) ? [[`${i}단계로 되돌아가기`, `revertStage('${pv.n}')`]] : []);
     now = `<section class="hb-now">
       <div class="hb-top"><b>현재 ${i + 1}단계</b><span>${cur.w}</span><em class="${N.late ? 'late' : ''}">${dd}</em></div>
       <h2>${cur.t}</h2>
       <p class="hb-d">${cur.d}</p>
-      ${N.ahead > 0 ? `<p class="hb-late">일정으로는 오늘 ${N.ahead + 1}단계(${steps[N.ahead].t})를 할 차례입니다. ${i + 1}단계가 끝났으면 아래 버튼으로 넘어가 주세요.</p>` : ''}
+      ${N.ahead > 0 && !cur.brief ? `<p class="hb-late">일정으로는 오늘 ${N.ahead + 1}단계(${steps[N.ahead].t})를 할 차례입니다. ${i + 1}단계가 끝났으면 아래 버튼으로 넘어가 주세요.</p>` : ''}
       ${DIRTY ? `<div class="hb-save"><p>보드에서 바꾼 내용이 아직 저장되지 않았습니다.</p>${btn(true, '저장', 'saveDraft(false)')}</div>` : ''}
       <ol class="hb-todo">${cur.todo.map((x, k) => `<li class="${x.ok ? 'ok' : ''}"><i>${x.ok ? '✓' : k + 1}</i><div><p>${x.t}</p>${x.sub ? `<small>${x.sub}</small>` : ''}${x.act && (k === next || !cur.todo.slice(0, k).some(y => y.act && y.act[1] === x.act[1])) ? btn(k === next, x.act[0], x.act[1]) : ''}</div></li>`).join('')}
-        <li class="fin"><i>${cur.todo.length + 1}</i><div><p>${nx ? `다 됐으면 ${i + 2}단계로 넘어갑니다` : '다 됐으면 마칩니다'}</p>${N.canFin
+        ${cur.brief ? '' : `<li class="fin"><i>${cur.todo.length + 1}</i><div><p>${nx ? `다 됐으면 ${i + 2}단계로 넘어갑니다` : '다 됐으면 마칩니다'}</p>${N.canFin
           ? btn(next === 'fin', nx ? `${i + 1}단계 마치고 ${i + 2}단계로` : '라인업 마치기', `confirmStage('${cur.n}')`)
-          : `<small>이 단계는 ${STAGE_OWNERS[cur.n].join(', ')} 선생님이 마칩니다</small>`}</div></li>
+          : `<small>이 단계는 ${STAGE_OWNERS[cur.n].join(', ')} 선생님이 마칩니다</small>`}</div></li>`}
       </ol>
       ${more.length ? `<div class="hb-more">${more.map(m => `<button onclick="${m[1]}">${m[0]}</button>`).join('')}</div>` : ''}
     </section>`;
@@ -2049,6 +2077,8 @@ async function showApp() {
   logAccess(MY, 'lineup-studio');
   if (!LDB.ready()) showToast('라인업 저장소가 아직 연결되지 않았습니다 (설정 전)');
   loadAtt();
+  showAppsBtn();
+  loadServe();
   await Promise.all([Photos.load().catch(() => {}), loadApps(), loadStageStatus()]);
   const rows = await loadDraftList();
   if (rows.length) await pickDraft(rows.find(d => d.status === 'final')?.id || rows[0].id);
@@ -2060,6 +2090,7 @@ fillSelect();
 const savedPin = localStorage.getItem('access_pin');
 const savedName = localStorage.getItem('mock_teacher');
 if (savedPin === PRIVATE_KEY && savedName && ADMINS.includes(savedName)) showApp();
+else if (savedName && !ADMINS.includes(savedName)) document.getElementById('gate-root').classList.add('teacher');
 document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
 </script>
 </body>
