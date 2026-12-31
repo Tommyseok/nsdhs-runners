@@ -24,9 +24,42 @@ table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5;backgro
 td small,th small{display:block;font-size:13px;font-weight:400;color:var(--r-muted)}.lack{color:var(--r-warn-ink);font-weight:600}
 .box{padding:4px 0;border-radius:16px;overflow:hidden;background:var(--r-card);box-shadow:inset 0 0 0 1px var(--r-line)}.box table{background:none}.box tbody tr:first-child>*{border-top:0}.box thead+tbody tr:first-child>*{border-top:1px solid var(--r-line)}.pt{margin:18px 0 8px;font-size:15.5px;font-weight:700;color:var(--r-accent-ink)}.pt:first-child{margin-top:0}
 .two{display:grid;gap:0 24px}.gp th{color:var(--r-accent-ink);font-size:14.5px}.nm{display:block}
-.rms{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}.rm{padding:14px 16px;border-radius:16px;background:var(--r-card);box-shadow:inset 0 0 0 1px var(--r-line)}.rm h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:18px;letter-spacing:-.02em}.rm h3 small{font-size:13px;font-weight:400;color:var(--r-muted)}
-.tc{display:flex;gap:10px;margin:6px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--r-line);font-size:15.5px}.tc span{color:var(--r-muted)}.tc b{color:var(--r-accent-ink)}.rm ul{margin:0;padding:0;list-style:none}.rm li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:15px}.rm li b{font-weight:600}.rm li span{font-size:13.5px;color:var(--r-ink2)}.rm li .m{color:#3D5F8F}.rm li .f{color:#A8436A}
-@media(max-width:520px){.rms{grid-template-columns:1fr 1fr;gap:8px}.rm{padding:12px}.rm h3{font-size:16.5px}.rm h3 small{font-size:12px}.tc{gap:7px;font-size:14.5px}.rm li{font-size:14.5px}.rm li span{font-size:12.5px;white-space:nowrap}.bt button{font-size:14px}}
+/* 반 카드는 2027-1/lineup-board.html에서 가져온 모양 */
+.rms{display:grid;gap:10px;align-items:start}.legend{margin:12px 4px 0;font-size:13px;color:var(--r-muted);line-height:1.6}.col-head h3{margin:0}
+.col { background: var(--r-card); border-radius: 18px; padding: 14px; min-width: 0; }
+.col-head { display: grid; gap: 8px; padding-bottom: 12px; }
+.col-head .nm { font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.col-head .nm .count { font-size: 12px; font-weight: 700; letter-spacing: 0; color: var(--r-muted); background: var(--r-sunken); padding: 2px 8px; border-radius: 99px; }
+.col-head .nm .cls-note { letter-spacing: 0; }
+.col-head .stats { font-size: 12px; color: var(--r-muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
+.col-head .stats b { color: var(--r-ink2); }
+.tch-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tch { font-size: 13.5px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: var(--r-accent-soft); color: var(--r-accent-ink); }
+.col .tch-row .tch.tba { background: none; padding: 0; color: var(--r-muted); font-weight: 500; } 
+.col-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+.stu { background: var(--r-sunken); border-radius: 12px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 4px; min-width: 0; }
+.stu.la, .stu.la.la { background: var(--r-note-soft); }
+.stu .n { flex-basis: 100%; font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: var(--r-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stu .m, .stu .rt, .stu .la-tag { font-size: 11px; font-weight: 700; line-height: 1.5; padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+.stu .m { background: var(--r-card); color: var(--r-ink2); }
+.stu .m.male { background: #E6EEF8; color: #3D5F8F; }
+.stu .m.female { background: #FBE9EE; color: #A8436A; }
+.stu .m:empty, .stu .rt:empty { display: none; }
+.stu .la-tag { background: var(--r-card); color: var(--r-note); }
+.stu .rt { font-variant-numeric: tabular-nums; }
+.stu .rt.hi { background: var(--r-accent-soft); color: var(--r-accent-ink); }
+.stu .rt.mid { background: var(--r-note-soft); color: var(--r-note); }
+.stu .rt.lo { background: var(--r-warn-soft); color: var(--r-warn-ink); }
+.stu.la .rt { background: var(--r-card); }
+.lv { width: 14px; height: 12px; flex-shrink: 0; } .lv rect { fill: #D5DDE1; } .lv rect.on { fill: var(--r-accent); }
+.legend .lv { margin: 0 3px 0 8px; vertical-align: -1px; } .legend .lv:first-of-type { margin-left: 0; }
+.col-foot { border-top: 1px solid var(--r-line); margin-top: 12px; padding-top: 9px; display: grid; gap: 4px; font-size: 13px; color: var(--r-muted); }
+.col-foot div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+.col-foot b { color: var(--r-ink); font-weight: 700; white-space: nowrap; }
+.col.all{grid-column:1/-1}.col{box-shadow:inset 0 0 0 1px var(--r-line)}.col-empty{grid-column:1/-1;font-size:13px;color:var(--r-muted);text-align:center;padding:6px}
+@media(max-width:520px){.bt button{font-size:14px}}
+@media(min-width:640px){.rms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:880px){.rms{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.col { padding: 14px 12px 12px; } .col-body { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .stu { padding: 7px 8px; gap: 3px; } .stu .n { font-size: 14.5px; } .stu .m, .stu .rt, .stu .la-tag { font-size: 10.5px; padding: 1px 4px; }}
 @media(min-width:900px){.two{grid-template-columns:1fr 1fr;align-items:start}.l{border-left:1px solid var(--r-line)}.pw th{width:150px}.mo td,.mo thead th{padding-left:9px;padding-right:6px}.mo thead tr:last-child th{white-space:normal;vertical-align:bottom}.mo tbody th small{white-space:normal;max-width:84px}}
 @media(max-width:899px){
 .mo,.mo tbody,.mo tr,.mo td,.mo th,.ps,.ps tbody,.ps tr,.ps td,.ps th{display:block}.mo thead,.ps thead{display:none}
@@ -51,8 +84,15 @@ td small,th small{display:block;font-size:13px;font-weight:400;color:var(--r-mut
    발표 전에는 목사님, 부장집사님, 총무에게만, 총무가 발표한 뒤에는 승인된 선생님 모두에게 준다 */
 const $=id=>document.getElementById(id),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),J=l=>l.map(esc).join(", "),sh=s=>esc(s.split(" · ")[0]);let D=null;
 const lack=n=>n>0?` <span class="lack">(${+n}명 더 필요)</span>`:"",HD=l=>`<thead><tr>${l.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead>`;
-const RM=r=>{const g=["남","여"].map(x=>[x,r.s.filter(s=>s[2]===x).length]);return`<article class="rm"><h3>${esc(r.nm)}<small>${r.s.length?`${r.s.length}명${g.some(x=>x[1])?" · "+g.filter(x=>x[1]).map(x=>x[0]+" "+x[1]).join(", "):""}`:""}</small></h3><p class="tc"><span>담임</span>${r.t.length?r.t.map(n=>`<b>${esc(n)}</b>`).join(""):"정하는 중"}</p>${r.s.length?`<ul>${r.s.map(([n,y,x])=>`<li><b>${esc(n)}</b>${y||x?`<span class="${x==="남"?"m":x==="여"?"f":""}">${esc(y||"")}${x?" "+esc(x):""}</span>`:""}</li>`).join("")}</ul>`:'<p class="d" style="margin:0">아직 학생이 없습니다.</p>'}</article>`};
-const T={rooms:["반 편성",()=>D.rooms?`<div class="rms">${D.rooms.map(RM).join("")}</div>`:'<p class="d">발행한 반 편성이 없습니다.</p>'],
+// 반 카드: 2027-1/lineup-board.html과 같은 양식과 계산. 출석(2026-09-06~12-20)은 hs_lineup_att가 [나온 주, 전체 주]로 준다
+let ATT={};
+const PC=n=>ATT[n]?ATT[n][0]/ATT[n][1]:null,LV=n=>PC(n)>=.8?3:PC(n)>=.5?2:1,LN={3:"잘 나옴",2:"가끔",1:"드묾"};
+const BAR=k=>`<svg class="lv" viewBox="0 0 18 16" role="img" aria-label="${LN[k]}">${[[0,6],[6.5,11],[13,16]].map(([x,h],i)=>`<rect${i<k?' class="on"':""} x="${x}" y="${16-h}" width="4.5" height="${h}" rx="1"/>`).join("")}</svg>`;
+const STU=([n,y,x,la])=>{const p=PC(n)===null?null:Math.round(100*PC(n));return`<div class="stu${la?" la":""}"><span class="n">${esc(n)}</span><span class="m ${x==="남"?"male":x==="여"?"female":""}">${esc((y||"").replace("고",""))}${esc(x||"")}</span>${la?'<span class="la-tag">장결</span>':""}${p===null?"":BAR(LV(n))+`<span class="rt ${p>=80?"hi":p>=50?"mid":"lo"}">${p}%</span>`}</div>`};
+const RM=r=>{const la=r.nm==="장결반",L=[...r.s.filter(x=>!x[3]),...r.s.filter(x=>x[3]).sort((a,b)=>(PC(b[0])||0)-(PC(a[0])||0))],A=r.s.filter(x=>ATT[x[0]]).map(x=>x[0]),c=f=>r.s.filter(f).length,G=y=>c(x=>x[1]==="고"+y),v=A.map(LV);
+return`<article class="col${la?" all":""}"><div class="col-head"><h3 class="nm">${esc(r.nm)} <span class="count">${r.s.length}명</span></h3><div class="stats">출석 <b>${c(x=>!x[3])}</b> · 장결 <b>${c(x=>x[3])}</b> · 80%+ <b>${c(x=>!x[3]&&Math.round(100*PC(x[0]))>=80)}</b> · 남 <b>${c(x=>x[2]==="남")}</b> · 학년 <b>${G(1)}/${G(2)}/${G(3)}</b></div><div class="tch-row">${r.t.length?r.t.map(n=>`<span class="tch">${esc(n)}</span>`).join(""):'<span class="tch tba">배정 중</span>'}</div></div><div class="col-body">${L.map(STU).join("")||'<div class="col-empty">비어 있음</div>'}</div>${A.length&&!la?`<div class="col-foot"><div><span>${[3,2,1].filter(k=>v.includes(k)).map(k=>LN[k]+" "+v.filter(x=>x===k).length).join(" · ")}</span><b>예상 출석 ${A.reduce((t,n)=>t+PC(n),0).toFixed(1)}명</b></div></div>`:""}</article>`};
+const LEG=()=>`<p class="legend">카드 = 이름 · 학년/성별${Object.keys(ATT).length?` · 출석%(2026년 9월 6일~12월 20일). 회색 카드 = 장결.<br>${BAR(3)}잘 나옴 80% 이상${BAR(2)}가끔 50~79%${BAR(1)}드묾 50% 미만<br>예상 출석 = 반 학생들의 출석률을 더한 추정값`:". 출석 기록을 불러오지 못했습니다"}</p>`;
+const T={rooms:["반 편성",()=>D.rooms?`<div class="rms">${D.rooms.map(RM).join("")}</div>${LEG()}`:'<p class="d">발행한 반 편성이 없습니다.</p>'],
 place:["배치표",()=>`<section style="max-width:760px">${D.parts.map(([t,l])=>`<p class="pt">${esc(t)}</p><div class="box"><table class="pw"><tbody>${l.map(x=>`<tr><th scope="row">${esc(x.n)}${x.sub?`<small>${esc(x.sub)}</small>`:""}</th><td>${J(x.who)}${lack(x.lack)}<small class="how">${esc(x.how)}</small></td></tr>`).join("")}</tbody></table></div>`).join("")}</section>`],
 roster:["섬김 일정",()=>{const C=D.parts.map(([t,l])=>[t,l.map(x=>x.n)]),W=Object.fromEntries(D.fixed.flatMap(([,l])=>l.map(([x,w])=>[x,w])));return`<p class="d">1월 3일부터 5월 30일까지입니다. 맡은 달에는 매주 섬깁니다. ${J(Object.keys(W))}은 매달 같은 분이 섬깁니다.</p>
 <div class="box mb"><table class="mo"><thead><tr class="gp"><th rowspan="2" scope="col">달</th>${C.map(([t,l])=>`<th class="l" scope="colgroup" colspan="${l.length}">${esc(t)}</th>`).join("")}</tr><tr>${C.map(([,l])=>l.map((x,i)=>`<th scope="col"${i?"":' class="l"'}>${sh(x)}</th>`).join("")).join("")}</tr></thead><tbody>${D.months.map(r=>`<tr><th scope="row">${+r.m}월<small>${J(r.days)}일</small></th>${C.map(([t,l])=>l.map((x,i)=>`<td data-l="${sh(x)}"${i?"":` class="l" data-p="${esc(t)}"`}><span>${(r.by[x]||W[x]||[]).map(n=>`<span class="nm">${esc(n)}</span>`).join("")}</span></td>`).join("")).join("")}</tr>`).join("")}</tbody></table></div>
@@ -60,7 +100,7 @@ roster:["섬김 일정",()=>{const C=D.parts.map(([t,l])=>[t,l.map(x=>x.n)]),W=O
 people:["선생님별",()=>`<div class="box pb"><table class="ps">${HD(["이름","담임","매주","달마다 돌아가며","못 오시는 날"])}<tbody>${D.people.map(p=>`<tr><th scope="row">${esc(p.n)}</th><td data-l="담임">${esc(p.cls)}</td><td data-l="매주">${J(p.every)}</td><td data-l="달마다">${p.rota.length?`<span>${p.rota.map(([s,m])=>`<span style="display:block">${esc(s)} ${J(m)}월</span>`).join("")}</span>`:""}</td><td data-l="못 오시는 날">${p.away.length?`<span class="lack">${J(p.away)}</span>`:""}</td></tr>`).join("")}</tbody></table></div>`]};
 function R(){if(!D)return;const k=T[location.hash.slice(1)]?location.hash.slice(1):"rooms";$("m").innerHTML=`<div class="r-hello"><div class="r-hello-sub">2027년 1학기${D.open?"":" · 발표 전 초안"}</div><h1>${T[k][0]}</h1></div>${D.write?'<a class="bk" href="serving.html#admin">배치판으로 가기</a>':""}<div class="bt">${Object.entries(T).map(([h,[t]])=>`<button type="button" data-h="${h}"${h===k?' class="on" aria-current="page"':""}>${t}</button>`).join("")}</div>${D.old&&k!=="rooms"?`<p class="note">이 표를 만든 뒤에 배치가 바뀌었습니다. ${D.write?"지금 배치는 배치판에서 확인해 주세요.":"바뀐 내용은 총무에게 확인해 주세요."}</p>`:""}${T[k][1]()}`}
 const say=(t,re)=>{$("m").innerHTML=`<p class="d" role="alert">${t}</p>${re?'<button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>':""}`;if(re)$("re").onclick=load};
-async function load(){try{D=await RunnersAuth.rpc("hs_serve_roster");!D?say("아직 올린 섬김표가 없습니다."):D.wait?$("m").innerHTML='<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>편성표와 섬김표</h1></div><p class="d" style="font-size:15.5px">아직 발표하기 전입니다. 1월 3일(주일)에 발표하면 이 화면에서 우리 반 학생과 섬기실 달을 보실 수 있습니다.</p><a class="r-btn r-btn-soft" href="dashboard.html">Home으로</a>':R()}catch(e){console.warn(e);e.code==="42501"?say("승인받은 선생님만 볼 수 있는 화면입니다."):say("불러오지 못했습니다. 인터넷을 확인해 주세요.",1)}}
+async function load(){try{D=await RunnersAuth.rpc("hs_serve_roster");if(D&&D.rooms)ATT=await RunnersAuth.rpc("hs_lineup_att").catch(e=>(console.warn(e),null))||{};!D?say("아직 올린 섬김표가 없습니다."):D.wait?$("m").innerHTML='<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>편성표와 섬김표</h1></div><p class="d" style="font-size:15.5px">아직 발표하기 전입니다. 1월 3일(주일)에 발표하면 이 화면에서 우리 반 학생과 섬기실 달을 보실 수 있습니다.</p><a class="r-btn r-btn-soft" href="dashboard.html">Home으로</a>':R()}catch(e){console.warn(e);e.code==="42501"?say("승인받은 선생님만 볼 수 있는 화면입니다."):say("불러오지 못했습니다. 인터넷을 확인해 주세요.",1)}}
 $("m").onclick=e=>{const b=e.target.closest("[data-h]");if(b)location.hash=b.dataset.h};addEventListener("hashchange",()=>{R();scrollTo(0,0)});RunnersGate.ready.then(load);
 </script>
 </body>

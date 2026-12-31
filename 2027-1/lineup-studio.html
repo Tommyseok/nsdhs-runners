@@ -271,7 +271,7 @@
     #toast { bottom: 28px; transform: translateX(-50%) translateY(120px); }
     #toast.show { transform: translateX(-50%); }
   }
-  /* 입장 화면: 국장단이 아닌 선생님에게는 코드 칸 대신 지망하러 가기를 보인다 */
+  /* 입장 화면: 국장단이 아닌 선생님에게는 코드 칸 대신 편성표와 섬김표 보기를 보인다 */
   .ga { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--r-line, #dfe6e9); text-align: center; }
   .ga p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--r-ink); }
   .ga a { text-decoration: none; }
@@ -302,7 +302,7 @@
       <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">입장하기</button>
       <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
       <div class="r-gate-note">교육국장단만 쓸 수 있는 화면이에요.</div>
-      <div class="ga"><p>선생님은 여기서 희망하는 반과 섬김을 지망하세요.</p><a class="r-btn r-btn-block" href="../serving.html">지망하러 가기</a><button type="button" onclick="document.getElementById('gate-root').classList.remove('teacher')">국장단 입장</button></div>
+      <div class="ga"><p>선생님은 여기서 반 편성과 섬김 일정을 보세요.</p><a class="r-btn r-btn-block" href="../serving-roster.html">편성표와 섬김표 보기</a><button type="button" onclick="document.getElementById('gate-root').classList.remove('teacher')">국장단 입장</button></div>
     </div>
   </div>
 </div>
@@ -1095,11 +1095,11 @@ function hubSteps() {
           : { t: '정해지면 알림으로 알려 드립니다', act: ['내 지원 보기', "location.href='../serving.html'"] }],
       brief: !seesApps(), more: [['편성 보드 열기', board], ['선생님 명단 보기', 'openRoster()']] },
     { n: '7', s: '발표', a: '2027-01-03', b: '2027-01-03', w: '1/3(주일)', t: '발표와 새 학기 시작', view: 'hub',
-      d: '1/3(주일)에 발표합니다. 출석 입력과 학생 정보도 이 명단으로 바꿉니다.',
+      d: seesApps() ? '1/3(주일)에 발표합니다. 출석 입력과 학생 정보도 이 명단으로 바꿉니다.' : S.state === 'done' ? '새 학기 반 편성과 섬김을 발표했습니다.' : '1/3(주일)에 발표합니다.', brief: !seesApps(),
       todo: [...(seesApps() ? [{ t: '담임과 섬김을 전체 선생님께 발표합니다', sub: S.state === 'done' ? '발표했습니다. 전체 선생님이 편성표와 섬김표를 볼 수 있습니다' : '배치판 위쪽의 [전체에 발표하기]를 총무가 누릅니다. 그때부터 전체 선생님이 편성표와 섬김표를 볼 수 있습니다', ok: S.state ? S.state === 'done' : undefined, ...(MY === LOG_OWNER && S.state !== 'done' ? { act: ['발표하러 가기', apps] } : {}) }] : []),
-        { t: '편성표와 섬김표를 확인합니다', sub: S.state && S.state !== 'done' ? '발표 전에는 목사님, 부장집사님, 총무만 볼 수 있습니다' : '반마다 담임과 학생, 달마다 섬기는 선생님을 볼 수 있습니다', act: ['편성표와 섬김표 보기', ROSTER] },
+        { t: '편성표와 섬김표를 확인합니다', sub: S.state && S.state !== 'done' ? (seesApps() ? '발표 전에는 목사님, 부장집사님, 총무만 볼 수 있습니다' : '발표한 다음부터 볼 수 있습니다') : '반마다 담임과 학생, 달마다 섬기는 선생님을 볼 수 있습니다', act: ['편성표와 섬김표 보기', ROSTER] },
         ...(MY === LOG_OWNER ? [{ t: '편성표와 섬김표 링크를 전체 선생님께 보냅니다', sub: S.state !== 'done' ? '발표한 다음에 보내 주세요' : '카카오로 로그인한 선생님이 볼 수 있습니다', act: ['링크 복사', 'copyRosterUrl()'] }] : []),
-        { t: '출석과 학생 정보를 새 학기 명단으로 바꿉니다', sub: '총무가 진행합니다' }] },
+        ...(seesApps() ? [{ t: '출석과 학생 정보를 새 학기 명단으로 바꿉니다', sub: '총무가 진행합니다' }] : [])] },
   ];
 }
 const hubToday = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
@@ -1115,7 +1115,7 @@ function hubNow() {
   const byDate = steps.findIndex(s => today >= s.a && today <= s.b && s.b !== cur.b);
   const late = days < 0, canFin = canSetStage(cur.n);
   let next = cur.todo.findIndex(x => x.ok !== true && x.act);
-  if (canFin && !cur.todo.some(x => x.ok === false) && (late || next < 0)) next = 'fin';
+  if (canFin && !cur.brief && !cur.todo.some(x => x.ok === false) && (late || next < 0)) next = 'fin';
   if (DIRTY) next = 'save';
   return { steps, i, cur, days, late, canFin, next, ahead: late && byDate > i ? byDate : -1 };
 }
@@ -1137,7 +1137,7 @@ function renderHub() {
   }).join('')}</ol>`;
   let now;
   if (N.end) {
-    now = `<div class="hb-now"><h2>라인업을 모두 마쳤습니다</h2><div class="hb-press"><button class="sbtn primary hb-big" onclick="location.href='../serving-roster.html'">편성표와 섬김표 보기</button></div><div class="hb-more"><button onclick="copyRosterUrl()">링크 복사</button><button onclick="revertStage('7')">6단계로 되돌아가기</button></div></div>`;
+    now = `<div class="hb-now"><h2>라인업을 모두 마쳤습니다</h2><div class="hb-press"><button class="sbtn primary hb-big" onclick="location.href='../serving-roster.html'">편성표와 섬김표 보기</button></div>${seesApps() ? `<div class="hb-more"><button onclick="copyRosterUrl()">링크 복사</button><button onclick="revertStage('7')">6단계로 되돌아가기</button></div>` : ''}</div>`;
   } else {
     const dd = N.days > 0 ? N.days + '일 남음' : N.days === 0 ? '오늘까지' : -N.days + '일 지남';
     const nx = steps[i + 1], pv = steps[i - 1];
