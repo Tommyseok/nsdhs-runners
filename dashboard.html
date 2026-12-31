@@ -36,6 +36,7 @@
   .d-stu { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
   .d-stu + .d-stu { border-top: 1px solid var(--r-line); }
   .d-stu .nm { font-weight: 700; }
+  .d-stu a.r-row-main { color: inherit; text-decoration: none; display: block; min-height: 44px; } .r-body .d-stu .r-row-s .go { margin-left: 6px; color: var(--r-accent-ink); font-weight: 600; white-space: nowrap; }
   .d-bars { display: flex; gap: 3px; margin-left: auto; flex: none; }
   .d-bars i { width: 7px; height: 20px; border-radius: 3px; background: var(--r-line); }
   .d-bars i.f { background: var(--r-accent); }
@@ -1122,6 +1123,7 @@ function renderPastorSummary(me) {
     <a class="r-btn r-btn-soft r-btn-block" style="margin-top:14px" href="pastor.html">목회자 화면에서 자세히 보기</a>`;
 }
 
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-contact]'); if (a) try { sessionStorage.setItem('contact_open', a.dataset.contact); } catch (x) {} });
 function renderMyClass(me) {
   const titleEl = document.getElementById('my-class-title');
   const bodyEl = document.getElementById('my-class-body');
@@ -1188,10 +1190,10 @@ function renderMyClass(me) {
     return `
       <div class="d-stu">
         ${Photos.avatarImg(s.name, s.gender, 40)}
-        <div class="r-row-main">
+        <a class="r-row-main" href="contacts.html" data-contact="${escapeHtml(s.name)}">
           <div><span class="nm">${escapeHtml(s.name)}</span> ${specialTag(s.name, cell)}</div>
-          <div class="r-row-s">${s.grade ? s.grade + '학년 · ' : ''}${escapeHtml(s.gender || '')}</div>
-        </div>
+          <div class="r-row-s">${s.grade ? s.grade + '학년 · ' : ''}${escapeHtml(s.gender || '')} <span class="go">연락처 ›</span></div>
+        </a>
         <div class="d-bars" title="최근 6주">${att.map(c => `<i class="${c || ''}"></i>`).join('')}</div>
         ${pct}
       </div>

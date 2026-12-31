@@ -102,6 +102,7 @@
   .student-head { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
   .student-head > span:first-child { margin-right: 4px; }
   .student-name { font-size: 15.5px; font-weight: 700; }
+  a.ct { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: inherit; text-decoration: none; } a.ct .go { font-size: 12.5px; font-weight: 600; color: var(--r-accent-ink); white-space: nowrap; }
   .pill { font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 7px; white-space: nowrap; background: var(--r-sunken); color: var(--r-ink2); }
   .pill.gender-m { background: var(--r-sunken); color: var(--r-muted); }
   .pill.gender-f { background: var(--r-sunken); color: var(--r-muted); }
@@ -263,6 +264,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-term.js?v=2"></script>
+<script src="assets/runners-contact.js"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -612,6 +614,15 @@ let KEEP_PAIRS = [];
  *      필드: school, phone, birthday, address, parent, parentPhone, note
  * ==================================================================== */
 let CONTACT = {};
+/* 학생 연락처 화면과 같은 저장소. 로그인한 분이 볼 수 있는 학생만 온다. null이면 아직 받지 않음 */
+let MINE = null, MINE_BAD = false;
+async function loadMine() {
+  MINE_BAD = false;
+  try { const d = await RunnersAuth.rpc('hs_student_contacts'), m = {}; d.list.forEach(s => { m[s.name] = s; }); MINE = m; }
+  catch (e) { console.warn('contacts', e.code); MINE_BAD = true; }
+  if (TERM && CURRENT_TAB === 'contact') renderContact(); else CONTACT_RENDERED = false;
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-contact]'); if (a) try { sessionStorage.setItem('contact_open', a.dataset.contact); } catch (x) {} });
 // 연락처·가족 정보는 암호화 저장소(student_vault)에 있습니다 — 교적부 코드 입력 시 로드
 const Vault = (() => {
   const SALT = 'nsdhs-vault-2026', ITER = 150000;
@@ -834,7 +845,7 @@ function studentHtml(s, sameCellNames, splitWithinCell, keepWithinCell) {
   return `
     <div class="${cls}" data-name="${escapeHtml(s.name)}">
       <div class="student-head">
-        <span style="display:inline-flex;align-items:center;gap:8px;vertical-align:middle">${Photos.avatarImg(s.name, s.gender, 34)}<span class="student-name">${escapeHtml(s.name)}</span></span>${specialTag(s.name)}
+        <span style="display:inline-flex;align-items:center;gap:8px;vertical-align:middle">${Photos.avatarImg(s.name, s.gender, 34)}<a class="ct" href="contacts.html" data-contact="${escapeHtml(s.name)}"><span class="student-name">${escapeHtml(s.name)}</span> <span class="go">연락처 ›</span></a></span>${specialTag(s.name)}
         <span class="pill ${genderCls}">${escapeHtml(s.gender)}</span>
         <span class="pill grade${s.grade}">${s.grade}학년</span>
         <span class="pill ${attClass(att)}">${attText(att)}</span>
@@ -976,7 +987,9 @@ function contactRow(label, icon, value, isEmpty) {
 
 function contactStudentHtml(s) {
   const att = ATT[s.name];
-  const c = CONTACT[s.name] || {};
+  const o = CONTACT[s.name], w = MINE && MINE[s.name], c = Object.assign({}, o), P = RunnersContact;
+  if (w) { if (w.school) c.school = w.school; if (w.birthday) c.birthday = P.birthText(w.birthday, w.calendar); if (w.phone) c.phone = P.phoneText(w.phone); if (w.address) c.address = w.address; }
+  const ps = w && w.parents && w.parents.length ? w.parents : null, closed = !o && !w;
   const labelInfo = s.label ? LABELS[s.label] : (s.la ? LABELS.jangkyeol : null);
   const genderCls = s.gender === '남' ? 'gender-m' : 'gender-f';
   let cls = 'student';
@@ -987,22 +1000,22 @@ function contactStudentHtml(s) {
   return `
     <div class="${cls}" data-name="${escapeHtml(s.name)}">
       <div class="student-head">
-        <span style="display:inline-flex;align-items:center;gap:8px;vertical-align:middle">${Photos.avatarImg(s.name, s.gender, 34)}<span class="student-name">${escapeHtml(s.name)}</span></span>${specialTag(s.name)}
+        <span style="display:inline-flex;align-items:center;gap:8px;vertical-align:middle">${Photos.avatarImg(s.name, s.gender, 34)}<a class="ct" href="contacts.html" data-contact="${escapeHtml(s.name)}"><span class="student-name">${escapeHtml(s.name)}</span> <span class="go">연락처 ›</span></a></span>${specialTag(s.name)}
         <span class="pill ${genderCls}">${escapeHtml(s.gender)}</span>
         <span class="pill grade${s.grade}">${s.grade}학년</span>
         <span class="pill ${attClass(att)}">${attText(att)}</span>
         ${labelInfo ? `<span class="pill label-${s.label}" title="${escapeHtml(labelInfo.title)}">${labelInfo.text}</span>` : ''}
       </div>
+      ${closed ? `<div class="contact-row" style="display:block;color:var(--r-muted)">${MINE ? '맡은 반 학생만 연락처가 보입니다.' : MINE_BAD ? '연락처를 불러오지 못했습니다.' : '불러오는 중'}</div>` : `
       ${contactRow('학교',   '', c.school,   !c.school)}
       ${contactRow('생일',   '', c.birthday, !c.birthday)}
-      ${contactRow('옷사이즈','', c.size,    !c.size)}
+      ${c.size ? contactRow('옷사이즈','', c.size, false) : ''}
       ${contactRow('학생',   '', c.phone,    !c.phone)}
       ${contactRow('주소',   '', c.address,  !c.address)}
       <div class="contact-parent">
         <div class="parent-title">부모님</div>
-        ${contactRow('이름',   '', c.parent,      !c.parent)}
-        ${contactRow('연락처', '', c.parentPhone, !c.parentPhone)}
-      </div>
+        ${ps ? ps.map(p => contactRow(p.rel || '이름', '', p.name, !p.name) + contactRow('연락처', '', P.phoneText(p.phone), !p.phone)).join('') : contactRow('이름', '', c.parent, !c.parent) + contactRow('연락처', '', c.parentPhone, !c.parentPhone)}
+      </div>`}
       ${c.family ? `<div class="contact-family">${escapeHtml(c.family)}</div>` : ''}
       ${c.note ? `<div class="contact-note">${escapeHtml(c.note)}</div>` : ''}
     </div>
@@ -1082,10 +1095,7 @@ function contactFamilyHtml(family) {
 function entryBannerHtml() {
   return `
     <div class="data-entry-banner">
-      <strong>데이터 출처</strong><br>
-      교적부 시트 (2026-06-04 기준). 학교 · 생일 · 학생 연락처 · 주소 · 부모님 이름 · 부모님 연락처가
-      교적부에 입력된 학생은 자동 반영됩니다.<br>
-      <span style="color:var(--r-muted);font-size:12px">교적부에 항목 추가/수정 후 알려주시면 일괄 갱신합니다.</span>
+      <a href="contacts.html" style="color:var(--r-accent-ink);font-weight:700">학생 연락처</a> 화면과 같은 내용입니다. 이름을 누르면 그 학생의 연락처가 열리고, 거기에서 고칠 수 있습니다.
     </div>
   `;
 }
@@ -1098,7 +1108,8 @@ function vaultBannerHtml(kind) {
 }
 function renderContact() {
   const root = document.getElementById('root-contact');
-  const lock = Object.keys(CONTACT).length ? '' : vaultBannerHtml('연락처·가족 정보');
+  if (!MINE && !MINE_BAD) loadMine();
+  const lock = Object.keys(CONTACT).length ? '' : vaultBannerHtml('가족·비고');
   root.innerHTML = lock + entryBannerHtml() + tocHtml('t') + FAMILY_GROUPS.map(contactFamilyHtml).join('');
 }
 

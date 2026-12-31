@@ -52,10 +52,12 @@ dl{margin:0}.at{margin:0 2px 16px;font-size:13.5px;color:var(--r-muted)}
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-contact.js"></script>
 <script src="assets/contacts-sheet.js?v=1"></script>
+<script src="assets/contacts-old.js?v=1"></script>
 <script>
 /* 학생 연락처. 이 파일에는 학생 이름도 연락처도 없다. 저장소(hs_student_contacts)가 로그인한 분을 확인하고 볼 수 있는 학생만 준다.
    받은 연락처는 이 화면에만 두고 휴대폰에 저장하지 않는다. 주소창에도 이름을 넣지 않는다 */
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), C = RunnersContact, M = $('m');
+let WANT = ''; try { WANT = sessionStorage.getItem('contact_open') || ''; sessionStorage.removeItem('contact_open'); } catch (e) {}
 let D = null, VER = {}, F = { q: '', cls: '', grade: '', none: false }, Y = 0, dirty = false;
 const hex = n => [...new TextEncoder().encode(n)].map(b => b.toString(16).padStart(2, '0')).join('');
 const pic = s => { const v = VER[hex(s.name)]; return v ? RunnersAuth.client.storage.from('student-photos').getPublicUrl(hex(s.name) + '.jpg').data.publicUrl + '?v=' + encodeURIComponent(v) : RunFaces.by(s.name, s.sex); };
@@ -77,10 +79,10 @@ function list() {
   const head = `<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>${D.all ? '학생 연락처' : '우리 반 연락처'}</h1></div>`;
   if (!D.list.length) { M.innerHTML = head + `<p class="d">${D.wait ? '아직 준비하고 있습니다. 준비를 마치면 맡은 반 학생의 연락처가 여기에 열립니다.' : '맡은 반이 없습니다. 반을 맡은 선생님께 그 반 학생의 연락처가 보이는 화면입니다.'}</p>`; return; }
   M.innerHTML = head + (D.all ? `<div class="fl"><input class="r-input" id="q" type="search" placeholder="학생, 보호자, 학교 이름" aria-label="찾기" autocomplete="off" value="${esc(F.q)}"><div><select class="r-select" id="fc" aria-label="반"><option value="">모든 반</option>${D.cls.map(c => `<option${c === F.cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><select class="r-select" id="fg" aria-label="학년"><option value="">모든 학년</option>${['고1', '고2', '고3'].map(g => `<option${g === F.grade ? ' selected' : ''}>${g}</option>`).join('')}</select></div><label class="ck"><input type="checkbox" id="fn"${F.none ? ' checked' : ''}>연락처 없는 학생만 (${none}명)</label></div><p class="at" style="margin:0 2px" id="n" role="status"></p>` : '')
-    + '<div id="ls"></div>' + (D.put ? '<button type="button" class="r-btn r-btn-soft r-btn-block" id="sh">시트에서 넣기</button>' : '') + (D.all ? '' : '<p class="at" style="margin-top:14px">맡은 반 학생만 보입니다. 다른 분께 전하거나 캡처해서 올리지 말아 주세요.</p>');
+    + '<div id="ls"></div>' + (D.put ? '<div class="bs"><button type="button" class="r-btn r-btn-soft r-btn-block" id="od">예전 교적부에서 가져오기</button><button type="button" class="r-btn r-btn-soft r-btn-block" id="sh">시트에서 넣기</button></div>' : '') + (D.all ? '' : '<p class="at" style="margin-top:14px">맡은 반 학생만 보입니다. 다른 분께 전하거나 캡처해서 올리지 말아 주세요.</p>');
   rows();
   if (D.all) { $('q').oninput = e => { F.q = e.target.value.trim(); rows(); }; $('fc').onchange = e => { F.cls = e.target.value; rows(); }; $('fg').onchange = e => { F.grade = e.target.value; rows(); }; $('fn').onchange = e => { F.none = e.target.checked; rows(); }; }
-  if (D.put) $('sh').onclick = () => go({ v: 'sheet' });
+  if (D.put) { $('sh').onclick = () => go({ v: 'sheet' }); $('od').onclick = () => go({ v: 'old' }); }
 }
 
 /* ---- 자세한 화면 ---- */
@@ -129,21 +131,47 @@ function sheet() {
   M.innerHTML = `<button type="button" class="bk" data-back>‹ 목록</button><h1>시트에서 넣기</h1><p class="d">교적부 시트에서 제목 줄까지 함께 선택해 복사한 뒤 아래에 붙여 넣으세요. 이미 있는 내용은 그대로 두고 빈칸만 채웁니다.</p><div class="box fm"><div class="r-field"><label for="tx">붙여 넣기</label><textarea class="r-textarea" id="tx" rows="6" autocomplete="off" spellcheck="false"></textarea></div><button type="button" class="r-btn r-btn-accent r-btn-block" id="rd" style="margin-bottom:12px">읽어 보기</button></div><div id="pv" aria-live="polite"></div>`;
   $('tx').oninput = () => { dirty = true; $('pv').innerHTML = ''; R = null; };
   $('rd').onclick = () => {
-    R = ContactsSheet.read($('tx').value, D.list.map(s => s.name)); if (R.error) { $('pv').innerHTML = `<p class="er" role="alert">${esc(R.error)}</p>`; return; }
+    preview(ContactsSheet.read($('tx').value, D.list.map(s => s.name)), () => { $('tx').value = ''; });
+  };
+}
+/* 읽은 결과를 보여 주고 넣는다. 시트와 예전 교적부가 함께 쓴다 */
+function preview(R, clear) {
+    if (R.error) { $('pv').innerHTML = `<p class="er" role="alert">${esc(R.error)}</p>`; return; }
     const left = D.list.filter(s => !R.rows.some(r => r.name === s.name)).length, li = (a, b) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`, sec = (t, x) => x ? `<h2 class="g">${t}</h2><ul class="box rs">${x}</ul>` : '';
-    $('pv').innerHTML = sec(`${R.rows.length}명을 읽었습니다`, R.fields.map(([k, n]) => li(k, n + '명')).join('') + li('이 시트에 없는 27년 학생', left + '명')) + sec('읽지 못한 값', R.bad.map(b => li(b.name, b.what.join(', '))).join('')) + sec('27년 명단에 없는 이름 (넣지 않음)', R.unknown.length ? li(R.unknown.length + '명', R.unknown.join(', ')) : '') + sec('두 번 나온 이름 (첫 줄만 넣음)', R.twice.length ? li(R.twice.length + '명', R.twice.join(', ')) : '') + sec('쓰지 않은 칸', R.skipped.length ? li(R.skipped.length + '칸', R.skipped.join(', ')) : '')
+    $('pv').innerHTML = sec(`${R.rows.length}명을 읽었습니다`, R.fields.map(([k, n]) => li(k, n + '명')).join('') + li('여기에 없는 27년 학생', left + '명')) + sec('읽지 못한 값', R.bad.map(b => li(b.name, b.what.join(', '))).join('')) + sec('27년 명단에 없는 이름 (넣지 않음)', R.unknown.length ? li(R.unknown.length + '명', R.unknown.join(', ')) : '') + sec('두 번 나온 이름 (첫 줄만 넣음)', R.twice.length ? li(R.twice.length + '명', R.twice.join(', ')) : '') + sec('쓰지 않은 칸', R.skipped.length ? li(R.skipped.length + '칸', R.skipped.join(', ')) : '')
       + `<button type="button" class="r-btn r-btn-accent r-btn-block" id="pt">${R.rows.length}명 넣기</button>`;
     $('pt').onclick = async () => {
       const b = $('pt'); b.disabled = true; b.textContent = '넣는 중';
-      try { const r = await RunnersAuth.rpc('hs_student_contacts_put', { rows: R.rows }); $('tx').value = ''; R = null; dirty = false; await fetchAll(); $('pv').innerHTML = `<p class="er ok" role="status">${+r.saved}명을 넣었습니다.${+r.same ? ` ${+r.same}명은 이미 있어서 그대로 두었습니다.` : ''} 아직 번호가 없는 학생은 ${D.list.filter(s => !has(s)).length}명입니다.</p><button type="button" class="r-btn r-btn-soft r-btn-block" data-back>목록으로</button>`; }
+      try { const r = await RunnersAuth.rpc('hs_student_contacts_put', { rows: R.rows }); clear(); R = null; dirty = false; await fetchAll(); $('pv').innerHTML = `<p class="er ok" role="status">${+r.saved}명을 넣었습니다.${+r.same ? ` ${+r.same}명은 이미 있어서 그대로 두었습니다.` : ''} 아직 번호가 없는 학생은 ${D.list.filter(s => !has(s)).length}명입니다.</p><button type="button" class="r-btn r-btn-soft r-btn-block" data-back>목록으로</button>`; }
       catch (x) { console.warn('put', x.code); b.insertAdjacentHTML('beforebegin', `<p class="er" role="alert">${esc(WHY(x))}</p>`); b.disabled = false; b.textContent = '다시 넣기'; }
     };
+}
+
+/* ---- 예전 교적부에서 가져오기 (총무만) ---- */
+function old() {
+  dirty = false;
+  const f = (id, t) => `<div class="r-field"><label for="${id}">${t}</label><input class="r-input" id="${id}" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`;
+  M.innerHTML = `<button type="button" class="bk" data-back>‹ 목록</button><h1>예전 교적부에서 가져오기</h1><p class="d">교적부 코드를 넣으면 예전에 적어 둔 학교, 생일, 전화번호, 주소, 보호자를 이 화면으로 옮깁니다. 이미 있는 내용은 그대로 두고 빈칸만 채웁니다. 코드는 저장하지 않습니다.</p><form class="box fm" id="of" autocomplete="off">${f('c1', '고등부 교적부 코드')}${f('c2', '중등부 교적부 코드 (올라온 고1, 코드가 다를 때만)')}<button class="r-btn r-btn-accent r-btn-block" id="rd" style="margin-bottom:12px">읽어 보기</button></form><div id="pv" aria-live="polite"></div>`;
+  $('of').oninput = () => { $('pv').innerHTML = ''; };
+  $('of').onsubmit = async e => {
+    e.preventDefault(); const b = $('rd'), pv = $('pv'), say = t => { pv.innerHTML = `<p class="er" role="alert">${esc(t)}</p>`; }, codes = [$('c1').value, $('c2').value];
+    if (!codes.some(c => c.trim())) return say('교적부 코드를 넣어 주세요.');
+    b.disabled = true; b.textContent = '읽는 중'; pv.innerHTML = '';
+    try {
+      const O = await ContactsOld.read(codes, D.list.map(s => s.name), async t => { const r = await RunnersAuth.client.from(t).select('name,cipher,iv'); if (r.error) throw r.error; return r.data; });
+      if (!pv.isConnected) return;
+      if (!O.open.length) return say('코드가 맞지 않습니다. 확인하고 다시 넣어 주세요.');
+      preview(ContactsSheet.read(O.text, D.list.map(s => s.name)), () => { $('c1').value = $('c2').value = ''; });
+      const no = O.shut.filter(x => x.n).map(x => `${x.label} 교적부에 있는 ${x.n}명은 코드가 맞지 않아 읽지 못했습니다.`).concat(O.broken.length ? [`${O.broken.length}명은 내용을 풀지 못했습니다.`] : []);
+      if (no.length) pv.insertAdjacentHTML('afterbegin', `<p class="er" role="alert">${esc(no.join(' '))}</p>`);
+    } catch (x) { console.warn('old', x.code); if (pv.isConnected) say('불러오지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.'); }
+    finally { b.disabled = false; b.textContent = '읽어 보기'; }
   };
 }
 
 /* ---- 화면 옮기기. 휴대폰 뒤로 가기로 돌아온다 ---- */
-const SHOW = { list, one, edit, sheet };
-function show(st) { const v = st && SHOW[st.v] ? st.v : 'list'; if (v === 'sheet' && !D.put) return list(); SHOW[v](st && st.i); if (v === 'list') scrollTo(0, Y); else scrollTo(0, 0); }
+const SHOW = { list, one, edit, sheet, old };
+function show(st) { const v = st && SHOW[st.v] ? st.v : 'list'; if ((v === 'sheet' || v === 'old') && !D.put) return list(); SHOW[v](st && st.i); if (v === 'list') scrollTo(0, Y); else scrollTo(0, 0); }
 let at = null;
 function go(st) { if (!at || at.v === 'list') Y = scrollY; history.pushState(st, ''); at = st; show(st); }
 addEventListener('popstate', e => {
@@ -159,7 +187,7 @@ async function fetchAll() { const d = await RunnersAuth.rpc('hs_student_contacts
 async function load() {
   try {
     await Promise.all([fetchAll(), RunnersAuth.client.storage.from('student-photos').list('', { limit: 1000 }).then(r => (r.data || []).forEach(o => { VER[o.name.replace(/\.jpg$/, '')] = o.updated_at || '1'; })).catch(() => {})]);
-    history.replaceState(null, ''); at = null; list();
+    history.replaceState(null, ''); at = null; list(); if (WANT) { const i = D.list.findIndex(s => s.name === WANT); WANT = ''; if (i >= 0) go({ v: 'one', i }); else if (D.list.length) M.insertAdjacentHTML('afterbegin', '<p class="er" role="alert" style="margin-top:12px">맡은 반 학생이 아니어서 연락처가 보이지 않습니다.</p>'); }
   } catch (e) { console.warn('contacts', e.code); M.innerHTML = '<h1>학생 연락처</h1><p class="d" role="alert">불러오지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>'; $('re').onclick = load; }
 }
 /* 로그아웃하면 카카오 로그인도 끊고 화면을 비운다. 뒤로 가기로 옛 화면이 살아나면 새로 확인한다 */
