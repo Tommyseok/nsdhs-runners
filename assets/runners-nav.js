@@ -204,9 +204,9 @@
     if (s.access_token && s.expires_at * 1000 > Date.now() + 60000) return Promise.resolve(s.access_token);
     return auth().then(function (A) { return A.session(); }).then(function (x) { return x ? x.access_token : ''; });
   }
-  /* 화면들이 공개 키로 보내던 요청을, 로그인한 선생님이면 그 로그인으로 보낸다. 27년 라인업(lineup27_)과 중등부는 그대로 */
+  /* 화면들이 공개 키로 보내던 요청을, 로그인한 선생님이면 그 로그인으로 보낸다. 중등부는 그대로 */
   var DB = 'https://hycwzggbgnimuuhporwf.supabase.co/', send = window.fetch,
-    MINE = /^(rest\/v1\/(notices|schedule|nav_settings|access_log|prayers|attendance|outings|lessons|council_[a-z_]+|lineup_[a-z]+|term3_[a-z_]+)\b|storage\/v1\/object\/(list\/)?(student-photos|outing-photos|lesson-files)\b)/;
+    MINE = /^(rest\/v1\/(notices|schedule|nav_settings|access_log|prayers|attendance|outings|lessons|council_[a-z_]+|lineup(27)?_[a-z]+|term3_[a-z_]+)\b|storage\/v1\/object\/(list\/)?(student-photos|outing-photos|lesson-files)\b)/;
   window.fetch = function (u, o) {
     var h = o && o.headers;
     if (typeof u !== 'string' || u.indexOf(DB) !== 0 || !MINE.test(u.slice(DB.length)) || !h || h.Authorization !== 'Bearer ' + h.apikey) return send.apply(window, arguments);

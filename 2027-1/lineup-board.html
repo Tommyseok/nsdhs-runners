@@ -134,8 +134,8 @@
 
 <script src="../assets/run/icons.js?v=1"></script>
 <script src="faces.js?v=2"></script>
-<script src="../assets/runners-nav.js?v=8"></script>
-<script src="lineup-db.js"></script>
+<script src="../assets/runners-nav.js?v=18"></script>
+<script src="lineup-db.js?v=4"></script>
 <script>
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
@@ -314,6 +314,10 @@ function classCol(c) {
 }
 function renderBoard(data) {
   const wrap = document.getElementById('board-wrap');
+  if (!data && SIGNED === false) {
+    wrap.innerHTML = '<div class="empty-note">반 편성표는 카카오로 로그인한 선생님만 볼 수 있습니다.<br><br><a class="r-btn r-btn-accent" href="../login.html?next=2027-1%2Flineup-board.html">카카오로 로그인</a></div>';
+    return;
+  }
   if (!data) {
     wrap.innerHTML = `<div class="empty-note">아직 확정된 반 편성이 없습니다.<br>국장단에게 문의해 주세요.</div>`;
     return;
@@ -344,7 +348,8 @@ function renderBoard(data) {
 async function loadBoard() {
   try {
     const pinnedId = new URLSearchParams(location.search).get('d');
-    const [row] = await Promise.all([LDB.getFinal(pinnedId || ''), loadPrivate()]);
+    await loadPrivate();   // 로그인했는지 먼저 알아야 못 읽었을 때 맞는 안내를 보인다
+    const row = await LDB.getFinal(pinnedId || '');
     const rows = row ? [row] : [];
     const vb = document.getElementById('ver-badge');
     if (pinnedId && rows[0]) { vb.textContent = '고정 · ' + rows[0].name; vb.style.display = ''; }

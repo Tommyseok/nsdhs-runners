@@ -32,10 +32,10 @@ const LDB = (function () {
     const r = await fetch(SB + path, Object.assign({ headers: SBH() }, opt || {}));
     const t = await r.text();
     if (!r.ok) {
-      let m = '', d = '';
-      try { const j = JSON.parse(t); m = j.message || ''; d = j.details || ''; } catch (_) {}
+      let m = '', d = '', c = '';
+      try { const j = JSON.parse(t); m = j.message || ''; d = j.details || ''; c = j.code || ''; } catch (_) {}
       if (m === 'keep_apart') { const e = new Error(m); e.pair = d.split(','); throw e; }   // 같은 반에 넣을 수 없는 학생. 이름은 저장소가 알려 준다
-      throw new Error(/^(owner_only|admin_only)$/.test(m) ? m : 'supabase ' + r.status);
+      throw new Error(/^(owner_only|admin_only)$/.test(m) ? m : c === '42501' ? 'login_only' : 'supabase ' + r.status);
     }
     return t ? JSON.parse(t) : null;
   }
@@ -80,7 +80,8 @@ const LDB = (function () {
     setFinal: async id => {
       const by = me(), t = now();
       // 새 발행이 막히면 지금 발행본이 그대로 남도록 새것을 먼저 올린다
-      await sb(T.d + '?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'final', updated_by: by, updated_at: t }) });
+      const hit = await sb(T.d + '?id=eq.' + encodeURIComponent(id) + '&select=id', { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=representation' }, SBH()), body: JSON.stringify({ status: 'final', updated_by: by, updated_at: t }) });
+      if (!hit || !hit.length) throw new Error('login_only');   // 권한이 없으면 저장소가 오류 없이 0건만 돌려준다
       await sb(T.d + '?status=eq.final&id=neq.' + encodeURIComponent(id), { method: 'PATCH', headers: minimal(), body: JSON.stringify({ status: 'draft', updated_by: by }) });
       return t;
     },
@@ -121,6 +122,7 @@ function ldbErrorText(e) {
     bad_key: '접근 코드가 맞지 않습니다. 다시 로그인해 주세요',
     bad_name: '선생님 명단에 없는 이름입니다',
     admin_only: '교육국장단만 할 수 있습니다',
+    login_only: '카카오 로그인이 풀렸거나 국장단 계정이 아닙니다. 새 창에서 로그인한 뒤 다시 눌러 주세요. 바꾼 내용은 이 화면에 그대로 있습니다',
     owner_only: '이 단계는 담당자만 확정하거나 취소할 수 있습니다',
     site_unreachable: '교사 사이트를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요',
     too_large: '초안이 너무 큽니다',

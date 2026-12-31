@@ -511,8 +511,8 @@
 
 <script src="../assets/run/icons.js?v=1"></script>
 <script src="faces.js?v=2"></script>
-<script src="../assets/runners-nav.js?v=8"></script>
-<script src="lineup-db.js?v=3"></script>
+<script src="../assets/runners-nav.js?v=18"></script>
+<script src="lineup-db.js?v=4"></script>
 <script>
 /* ===== 상수 ===== */
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -2110,9 +2110,20 @@ function mockLogin() {
   showApp();
 }
 function logout() { localStorage.removeItem('mock_teacher'); location.reload(); }
+/* 편성표는 카카오로 로그인한 국장단·목사님·총무만 고친다(저장소도 같은 기준으로 막는다) */
+async function staffLogin() {
+  try {
+    const A = await RunnersNav.auth();
+    if (!(await A.session())) return '편성표는 카카오로 로그인해야 열립니다. 아래 카카오 로그인을 눌러 주세요.';
+    const me = await A.me();
+    return me.linked && (me.admin || me.pastor || me.invite) ? '' : '이 카카오 계정은 국장단으로 등록되어 있지 않습니다. 총무에게 문의해 주세요.';
+  } catch (e) { console.warn(e); return '로그인을 확인하지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.'; }
+}
 async function showApp() {
   MY = localStorage.getItem('mock_teacher');
   if (!MY || !ADMINS.includes(MY)) { document.getElementById('gate-root').style.display = ''; document.getElementById('app-root').style.display = 'none'; return; }
+  const need = await staffLogin();
+  if (need) { document.getElementById('gate-err').textContent = need; return; }
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   document.getElementById('my-badge').textContent = MY;
