@@ -72,6 +72,7 @@
       ['council.html', '국장단 포털', 'flag'],
       ['meeting-2027.html', '2027 교사총회', 'cal'],
       ['serving.html', '담임·섬김', 'users'],
+      ['serving-roster.html', '편성표·섬김표', 'table'],
       ['retreat.html', '수련회 자료', 'flag'],
       ['menu.html', '메뉴신청', 'cup'],
       ['2027-1/lineup-studio.html', '2027 1학기 라인업', 'puzzle'],
@@ -112,7 +113,7 @@
     pray: 'M12 20Q4 15 4.5 9.5Q5 5 9 5Q11 5 12 7.5Q13 5 15 5Q19.5 5 19.5 9.5Q20 15 12 20Z', grid: 'M4 7H20M4 12H20M4 17H20'
   };
   var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'lessons.html': 'book', 'worship-duty.html': 'flag',
-    'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
+    'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'serving-roster.html': 'table', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
     'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
   function menuIc(it) { return RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }

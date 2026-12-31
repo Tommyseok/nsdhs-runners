@@ -983,6 +983,12 @@ function copyApplyUrl() {
     () => { prompt('아래 링크를 복사하세요', url); });
 }
 function boardViewUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'lineup-board.html'; }
+function copyRosterUrl() {
+  const url = new URL('../serving-roster.html', location.href).href;
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+    () => showToast('편성표와 섬김표 링크 복사됨. 카톡에 붙여넣어 공유하세요'),
+    () => { prompt('아래 링크를 복사하세요', url); });
+}
 function copyBoardViewUrl() {
   const url = boardViewUrl();
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
@@ -1050,7 +1056,7 @@ function hubSteps() {
   const cls = DRAFT ? data().classes.filter(c => c.nm !== '장결반') : [];
   const fin = DRAFT_ROWS.find(d => d.status === 'final');
   const finTxt = fin ? `지금 발행된 명단: ${esc(fin.name)}` : '아직 발행한 명단이 없습니다';
-  const board = "setView('board')", apps = "location.href='../serving.html#admin'";
+  const ROSTER = "location.href='../serving-roster.html'", board = "setView('board')", apps = "location.href='../serving.html#admin'";
   const S = SERVE || {}, ppl = ((SERVE_ADM || {}).people || []).filter(p => p.can), got = ppl.filter(p => p.apply).length;
   const due = S.due ? `${+S.due.slice(5, 7)}/${+S.due.slice(8, 10)}(${'일월화수목금토'[new Date(S.due + 'T00:00:00Z').getUTCDay()]}) 밤까지` : '';
   const wait = S.state === 'draft' ? '아직 지원을 열지 않았습니다' : '';
@@ -1090,7 +1096,9 @@ function hubSteps() {
       brief: !seesApps(), more: [['편성 보드 열기', board], ['선생님 명단 보기', 'openRoster()']] },
     { n: '7', s: '발표', a: '2027-01-03', b: '2027-01-03', w: '1/3(주일)', t: '발표와 새 학기 시작', view: 'hub',
       d: '1/3(주일)에 발표합니다. 출석 입력과 학생 정보도 이 명단으로 바꿉니다.',
-      todo: [{ t: '반 편성표 링크를 전체 선생님께 보냅니다', sub: finTxt, act: ['편성표 링크 복사', 'copyBoardViewUrl()'] },
+      todo: [...(seesApps() ? [{ t: '담임과 섬김을 전체 선생님께 발표합니다', sub: S.state === 'done' ? '발표했습니다. 전체 선생님이 편성표와 섬김표를 볼 수 있습니다' : '배치판 위쪽의 [전체에 발표하기]를 총무가 누릅니다. 그때부터 전체 선생님이 편성표와 섬김표를 볼 수 있습니다', ok: S.state ? S.state === 'done' : undefined, ...(MY === LOG_OWNER && S.state !== 'done' ? { act: ['발표하러 가기', apps] } : {}) }] : []),
+        { t: '편성표와 섬김표를 확인합니다', sub: S.state && S.state !== 'done' ? '발표 전에는 목사님, 부장집사님, 총무만 볼 수 있습니다' : '반마다 담임과 학생, 달마다 섬기는 선생님을 볼 수 있습니다', act: ['편성표와 섬김표 보기', ROSTER] },
+        ...(MY === LOG_OWNER ? [{ t: '편성표와 섬김표 링크를 전체 선생님께 보냅니다', sub: S.state !== 'done' ? '발표한 다음에 보내 주세요' : '카카오로 로그인한 선생님이 볼 수 있습니다', act: ['링크 복사', 'copyRosterUrl()'] }] : []),
         { t: '출석과 학생 정보를 새 학기 명단으로 바꿉니다', sub: '총무가 진행합니다' }] },
   ];
 }
@@ -1129,7 +1137,7 @@ function renderHub() {
   }).join('')}</ol>`;
   let now;
   if (N.end) {
-    now = `<div class="hb-now"><h2>라인업을 모두 마쳤습니다</h2><div class="hb-press"><button class="sbtn primary hb-big" onclick="copyBoardViewUrl()">편성표 링크 복사</button></div><div class="hb-more"><button onclick="revertStage('7')">6단계로 되돌아가기</button></div></div>`;
+    now = `<div class="hb-now"><h2>라인업을 모두 마쳤습니다</h2><div class="hb-press"><button class="sbtn primary hb-big" onclick="location.href='../serving-roster.html'">편성표와 섬김표 보기</button></div><div class="hb-more"><button onclick="copyRosterUrl()">링크 복사</button><button onclick="revertStage('7')">6단계로 되돌아가기</button></div></div>`;
   } else {
     const dd = N.days > 0 ? N.days + '일 남음' : N.days === 0 ? '오늘까지' : -N.days + '일 지남';
     const nx = steps[i + 1], pv = steps[i - 1];
