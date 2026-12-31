@@ -946,6 +946,35 @@ async function loadServe() {
     if (VIEW === 'hub') renderGuide();
   } catch (e) { console.warn(e); }
 }
+/* 5단계: 배치판에서 확정한 자리(hs_serve_admin)와 편성표의 담임을 맞춰 본다. 지원 자리 이름과 반 이름이 같다 */
+const seatOf = (adm, nm) => (adm.people || []).filter(p => (p.seats || []).includes(nm)).map(p => p.name);
+function placed(adm = SERVE_ADM) {
+  if (!adm || !adm.seats) return null;
+  const n = k => adm.seats.filter(s => s.kind === k).reduce((t, s) => [t[0] + Math.min(s.need, seatOf(adm, s.name).length), t[1] + s.need], [0, 0]);
+  const given = (adm.people || []).filter(p => (p.seats || []).length), same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const diff = DRAFT ? data().classes.filter(c => adm.seats.some(s => s.name === c.nm)).map(c => ({ nm: c.nm, from: c.teachers || [], to: seatOf(adm, c.nm) })).filter(x => !same(x.from, x.to)) : [];
+  return { cls: n('class'), srv: n('serve'), given: given.length, yes: given.filter(p => p.reply && p.reply.ok).length, diff };
+}
+async function bringHomeroom() {
+  if (SAVING) return;
+  if (DIRTY) { showToast('보드에서 바꾼 내용을 먼저 저장해 주세요'); return; }
+  if (!DRAFT || DRAFT.status !== 'final') { showToast('편성 보드에서 발행된 초안을 먼저 불러와 주세요'); return; }
+  try {
+    const A = await RunnersNav.auth();
+    [SERVE, SERVE_ADM] = await Promise.all(['hs_serve', 'hs_serve_admin'].map(f => A.rpc(f)));   // 다른 분이 방금 바꿨을 수 있어 새로 읽는다
+  } catch (e) { showToast('배치판을 읽지 못했습니다 — ' + ldbErrorText(e)); return; }
+  const P = placed(); renderGuide();
+  if (!P || !P.cls[0]) { showToast('배치판에서 확정한 담임이 아직 없습니다'); return; }
+  if (!P.diff.length) { showToast('편성표가 이미 배치판과 같습니다'); return; }
+  const name = l => l.length ? l.join(', ') : '비움';
+  const warn = P.diff.flatMap(x => TEACHER_SEP.filter(([t, s]) => x.to.includes(t) && (data().classes.find(c => c.nm === x.nm).students || []).includes(s)).map(([t, s]) => `${x.nm}: ${t} 선생님과 ${s} 학생은 같은 반을 피해야 합니다.`));
+  if (!confirm('배치판에서 확정한 담임을 편성표에 옮길까요?\n\n' + P.diff.map(x => `${x.nm}: ${name(x.from)} → ${name(x.to)}`).join('\n') + (warn.length ? '\n\n확인해 주세요\n' + warn.join('\n') : '') + '\n\n바로 저장되고, 선생님들이 보는 반 편성표에 담임 이름이 나옵니다.' + (['sent', 'done'].includes(SERVE.state) ? '' : '\n아직 선생님들께 맡을 자리를 보내지 않았습니다.'))) return;
+  snapshot();
+  for (const x of P.diff) data().classes.find(c => c.nm === x.nm).teachers = x.to.slice();
+  markDirty(); render();
+  if (await saveDraft(false, '배치판에서 확정한 자리')) showToast('반 편성표에 담임을 옮겼습니다');
+}
+window.addEventListener('pageshow', e => { if (e.persisted) loadServe(); });   // 배치판에서 뒤로 왔을 때
 function applyUrl() { return new URL('../serving.html', location.href).href; }
 function copyApplyUrl() {
   const url = applyUrl();
@@ -1019,13 +1048,13 @@ async function revertStage(key) {
 /* 단계마다: a~b 기간, todo 할 일(ok: true 됨 / false 아직 / 없음 = 화면이 알 수 없음), hint 보드·지망 화면 아래 안내, view 일하는 화면 */
 function hubSteps() {
   const cls = DRAFT ? data().classes.filter(c => c.nm !== '장결반') : [];
-  const withT = cls.filter(c => (c.teachers || []).length).length;
   const fin = DRAFT_ROWS.find(d => d.status === 'final');
   const finTxt = fin ? `지금 발행된 명단: ${esc(fin.name)}` : '아직 발행한 명단이 없습니다';
   const board = "setView('board')", apps = "location.href='../serving.html#admin'";
   const S = SERVE || {}, ppl = ((SERVE_ADM || {}).people || []).filter(p => p.can), got = ppl.filter(p => p.apply).length;
   const due = S.due ? `${+S.due.slice(5, 7)}/${+S.due.slice(8, 10)}(${'일월화수목금토'[new Date(S.due + 'T00:00:00Z').getUTCDay()]}) 밤까지` : '';
   const wait = S.state === 'draft' ? '아직 지원을 열지 않았습니다' : '';
+  const PL = placed(), sent = ['sent', 'done'].includes(S.state);
   return [
     { n: '1', s: '명단', a: '2026-12-14', b: '2026-12-20', w: '12/20(주일)까지', t: '선생님 명단 확인', view: 'hub',
       d: '2027 교사 명단 기준입니다. 담임은 5단계에서 정합니다.',
@@ -1050,13 +1079,16 @@ function hubSteps() {
         : { t: '희망하는 반과 섬김을 지망합니다', sub: S.mine ? '지망했습니다. 마감 전에는 고칠 수 있습니다' : wait, ok: SERVE ? !!S.mine : undefined, act: [S.mine ? '내 지망 고치기' : '지망하러 가기', "location.href='../serving.html'"] },
         { t: '들어온 지망을 확인합니다', sub: ppl.length ? `지원 ${got}명 / 대상 ${ppl.length}명` : '', ok: ppl.length ? got === ppl.length : undefined, act: ['지망 현황 보기', apps] }].slice(0, seesApps() ? 3 : 1),
       brief: !seesApps(), more: MY === LOG_OWNER ? [['지망하러 가기', "location.href='../serving.html'"]] : [] },
-    { n: '5', s: '배치', a: '2026-12-27', b: '2026-12-29', w: '12/29(화)까지', t: '선생님 반 배치', view: 'board',
-      hint: `[+ 교사]를 누르세요 · ${withT}/${cls.length}반 배치`,
-      d: '지망을 참고해 반마다 선생님을 정합니다. 12/29(화)에 최종 결정합니다.',
-      todo: [{ t: '반마다 [+ 교사]를 눌러 선생님을 넣습니다', sub: `선생님이 있는 반 ${withT} / ${cls.length}`, ok: !!cls.length && withT === cls.length, act: ['편성 보드 열기', board] },
-        { t: '보드 위쪽의 [저장], [URL 발행]을 차례로 누릅니다', sub: finTxt, ok: !!fin && !!DRAFT && fin.id === DRAFT.id && !!cls.length && withT === cls.length, act: ['편성 보드 열기', board] }],
-      more: (seesApps() ? [['지망 현황 보기', apps]] : []).concat([['선생님 명단 보기', 'openRoster()']]) },
-    { n: '7', s: '발표', a: '2026-12-30', b: '2027-01-03', w: '12/30(수)~1/3(주일)', t: '발표와 새 학기 시작', view: 'hub',
+    { n: '5', s: '배치', a: '2027-01-01', b: '2027-01-02', w: '1/2(토)까지', t: '담임과 섬김 배치', view: 'hub', go: seesApps(),
+      d: seesApps() ? '목사님, 부장집사님, 총무가 지원 현황을 보며 배치판에서 정합니다.' : '목사님, 부장집사님, 총무가 자리를 정합니다.',
+      todo: seesApps() ? [
+        { t: '배치판에서 담임과 섬김을 확정합니다', sub: PL ? `담임 ${PL.cls[0]} / ${PL.cls[1]}자리 · 섬김 ${PL.srv[0]} / ${PL.srv[1]}자리 확정` : '', ok: PL ? sent || (PL.cls[0] >= PL.cls[1] && PL.srv[0] >= PL.srv[1]) : undefined, act: ['배치판 열기', apps] },
+        { t: '맡을 자리를 선생님들께 보내고 확인을 받습니다', sub: sent && PL ? `확인 ${PL.yes}명 / 보낸 선생님 ${PL.given}명` : '배치판 위쪽의 [맡을 자리 보내기]를 총무가 누릅니다', ok: PL ? S.state === 'done' || (sent && PL.yes === PL.given) : undefined, ...(MY === LOG_OWNER ? { act: ['맡을 자리 보내러 가기', apps + ';'] } : {}) },
+        { t: '확정한 담임을 반 편성표에 옮깁니다', sub: PL ? (PL.diff.length ? `편성표와 다른 반 ${PL.diff.length}곳` : PL.cls[0] ? '편성표와 같습니다' : '확정한 담임이 아직 없습니다') : '', ok: PL ? !!PL.cls[0] && !PL.diff.length : undefined, act: ['편성표에 옮기기', 'bringHomeroom()'] }]
+        : [S.state === 'sent' && (S.given || []).length ? { t: '맡으실 자리를 확인하고 답해 주세요', ok: S.reply ? true : undefined, act: ['내 자리 보기', "location.href='../serving.html'"] }
+          : { t: '정해지면 알림으로 알려 드립니다', act: ['내 지원 보기', "location.href='../serving.html'"] }],
+      brief: !seesApps(), more: [['편성 보드 열기', board], ['선생님 명단 보기', 'openRoster()']] },
+    { n: '7', s: '발표', a: '2027-01-03', b: '2027-01-03', w: '1/3(주일)', t: '발표와 새 학기 시작', view: 'hub',
       d: '1/3(주일)에 발표합니다. 출석 입력과 학생 정보도 이 명단으로 바꿉니다.',
       todo: [{ t: '반 편성표 링크를 전체 선생님께 보냅니다', sub: finTxt, act: ['편성표 링크 복사', 'copyBoardViewUrl()'] },
         { t: '출석과 학생 정보를 새 학기 명단으로 바꿉니다', sub: '총무가 진행합니다' }] },
@@ -1126,6 +1158,7 @@ function renderHub() {
 /* 현재 단계를 누르면 일하는 화면으로 간다. 이 화면에서 할 일이면 할 일로 내려간다 */
 function goStep() {
   const { cur } = hubNow();
+  if (cur && cur.go) { location.href = '../serving.html#admin'; return; }
   if (cur && cur.view !== 'hub') return setView(cur.view);
   const n = document.querySelector('.hb-now');
   if (n) n.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -1540,7 +1573,7 @@ function showApart(e) {
   document.getElementById('apart-ovl').classList.add('show');
   return true;
 }
-async function saveDraft(saveAs) {
+async function saveDraft(saveAs, why0) {
   if (SAVING) return false;
   let id = DRAFT.id, name = DRAFT.name;
   const fresh = saveAs || !id;
@@ -1550,7 +1583,8 @@ async function saveDraft(saveAs) {
     id = 'D' + Date.now();
   }
   const sent = JSON.stringify(DRAFT.data), row = { id, name, data: JSON.parse(sent) };
-  if (moved(row.data).length) {
+  if (why0) NOTE_WHY = why0;
+  else if (moved(row.data).length) {
     const why = prompt('왜 옮겼는지 한 줄로 적어 주세요. 편성 보드 위에 표시됩니다.\n예: 두 학생 분리 (같은 반이었음)', NOTE_WHY);
     if (why === null) return false;
     NOTE_WHY = why.trim().slice(0, 80);
