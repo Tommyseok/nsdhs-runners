@@ -212,6 +212,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
 <script src="assets/runners-contact.js?v=2"></script>
 <script>
@@ -337,15 +338,17 @@ const CELL_STUDENTS = {
   '고3-4':[{name:'최가은',grade:3,gender:'여'},{name:'김은우',grade:3,gender:'여'},{name:'최지윤',grade:3,gender:'여'},{name:'최서윤',grade:3,gender:'여'},{name:'오희수',grade:3,gender:'여'},{name:'심희은',grade:3,gender:'여'},{name:'조인상',grade:3,gender:'여'},{name:'양인혁',grade:3,gender:'남'}],
 };
 const CELL_ORDER = ['1반','2반','3반','4반','5반','6반','고3-1','고3-2','고3-3','고3-4'];
-const ALL_CELLS = CELL_ORDER;
+/* 위 반은 26년 기록을 볼 때만 쓴다. 이번 학기 반은 assets/runners-term.js로 저장소에서 받는다 */
+let TERM = null;
+const termStudents = () => TERM ? TERM.order.flatMap(c => TERM.cells[c]) : [];
+const placeOf = t => { const c = TERM && TERM.order.filter(c => TERM.teachers[c].includes(t.name))[0]; return c ? c + ' 담임' : t.admin ? t.role : TERM ? (TERM.serving[t.name] ? '섬김' : '섬김 없음') : ''; };
+const NO_TERM = '<div class="sub">새 학기 반을 불러오지 못했어요. 화면을 새로 고쳐 주세요.</div>';
 
 /* ============ 유틸 ============ */
 function ic(name, size){ return window.RunnersNav ? RunnersNav.icon(name, size) : ''; }
 // onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
 function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-const ROLE_TAGS = { '조세경':' (안식)', '이수지':' (안식)', '정명경':' (안식)', '박진호':' (27년 섬김)', '송가원':' (27년 섬김)' };
-function roleTag(name){ return ROLE_TAGS[name] || ''; }
 function sundayOf(d){ const x=new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-x.getDay()); return x; }
 function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtWk(w){ const d=new Date(w+'T00:00:00'); return (d.getMonth()+1)+'/'+d.getDate(); }
@@ -362,7 +365,7 @@ function fillSelect(){
   TEACHERS.filter(t=>t.admin).forEach(t=>{ const o=document.createElement('option'); o.value=t.name; o.textContent=t.name+' · '+t.role; og.appendChild(o); });
   sel.appendChild(og);
   const other=document.createElement('optgroup'); other.label='그 외 (관리자 아님)';
-  TEACHERS.filter(t=>!t.admin).forEach(t=>{ const o=document.createElement('option'); o.value=t.name; o.textContent=t.name+roleTag(t.name); other.appendChild(o); });
+  TEACHERS.filter(t=>!t.admin).forEach(t=>{ const o=document.createElement('option'); o.value=t.name; o.textContent=t.name; other.appendChild(o); });
   sel.appendChild(other);
   const saved=localStorage.getItem('mock_teacher'); if(saved) sel.value=saved;
 }
@@ -396,7 +399,8 @@ let EDIT_NOTICE = null, EDIT_PRAYER = null, EDIT_SCHED = null, OLD_SCHED = false
 async function renderAll(){
   const body=document.getElementById('admin-body');
   body.innerHTML='<div class="card"><span class="spin"></span><span class="loading">현황을 불러오는 중…</span></div>';
-  const [logs, att, photoSet, sbNotices, sbSchedule, sbPrayers, sbNav] = await Promise.all([
+  const [T, logs, att, photoSet, sbNotices, sbSchedule, sbPrayers, sbNav] = await Promise.all([
+    RunnersGate.ready.then(() => RunnersTerm.load()).catch(e => { console.warn('term', e); return null; }),
     Hub.select('access_log?select=teacher,page,at&order=at.desc&limit=3000'),
     Hub.loadAttendance(),
     Photos.load(),
@@ -405,6 +409,7 @@ async function renderAll(){
     Hub.select('prayers?select=*&share=eq.true&active=eq.true&order=date.desc'),
     Hub.select('nav_settings?select=*&order=key.asc'),
   ]);
+  TERM = T && T.order ? T : null;
   LAST_NOTICES = sbNotices || []; LAST_SCHEDULE = sbSchedule || []; LAST_PRAYERS = sbPrayers || []; LAST_NAV = sbNav || [];
   body.innerHTML =
     '<div class="a-col">' + sectionAccess(logs) + sectionNav(LAST_NAV) + '<div class="card" id="login-card"></div></div>' +
@@ -436,7 +441,7 @@ function sectionAccess(logs){
   });
   const inWeek = TEACHERS.filter(t=>by[t.name]&&by[t.name].weekCount>0).sort((a,b)=>(by[b.name].weekLast||'').localeCompare(by[a.name].weekLast||''));
   const notWeek = TEACHERS.filter(t=>!by[t.name]||by[t.name].weekCount===0);
-  const rows = inWeek.map(t=>`<tr><td>${esc(t.name)} ${t.admin?'<span class="tag warn">관리자</span>':''}</td><td>${esc(t.cell||t.role)}</td><td>${relTime(by[t.name].weekLast)}</td><td class="r">${by[t.name].weekCount}회</td></tr>`).join('');
+  const rows = inWeek.map(t=>`<tr><td>${esc(t.name)} ${t.admin?'<span class="tag warn">관리자</span>':''}</td><td>${esc(placeOf(t))}</td><td>${relTime(by[t.name].weekLast)}</td><td class="r">${by[t.name].weekCount}회</td></tr>`).join('');
   return `
   <div class="card a-access">
     <h2><span class="h-ic">${ic('chart',18)}</span>접속 현황 <span class="tag muted">지난 7일</span></h2>
@@ -446,7 +451,7 @@ function sectionAccess(logs){
       <div class="kpi ${notWeek.length?'danger':'ok'}"><div class="n">${notWeek.length}</div><div class="l">이번 주 미접속</div></div>
       <div class="kpi info"><div class="n">${TEACHERS.length}</div><div class="l">전체 선생님</div></div>
     </div>
-    ${notWeek.length?`<div style="margin-bottom:14px"><b class="warn-t">지난 7일 미접속</b><div class="chips" style="margin-top:8px">${notWeek.map(t=>{const seen=by[t.name]?` · 마지막 ${relTime(by[t.name].lastAll)}`:' · 기록 없음';return `<span class="chip danger" title="${t.admin?'관리자':esc(t.cell||t.role)}${seen}">${esc(t.name)}${t.cell?' ('+esc(t.cell)+')':''}${esc(roleTag(t.name))}</span>`;}).join('')}</div></div>`:'<div class="tag ok" style="margin-bottom:14px">지난 7일 동안 모두 접속했어요.</div>'}
+    ${notWeek.length?`<div style="margin-bottom:14px"><b class="warn-t">지난 7일 미접속</b><div class="chips" style="margin-top:8px">${notWeek.map(t=>{const seen=by[t.name]?` · 마지막 ${relTime(by[t.name].lastAll)}`:' · 기록 없음';return `<span class="chip danger" title="${esc(placeOf(t))}${seen}">${esc(t.name)}${placeOf(t)?' ('+esc(placeOf(t))+')':''}</span>`;}).join('')}</div></div>`:'<div class="tag ok" style="margin-bottom:14px">지난 7일 동안 모두 접속했어요.</div>'}
     <div class="tbl"><table><thead><tr><th>선생님</th><th>소속</th><th>최근 접속</th><th class="r">7일 횟수</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="loading">지난 7일 동안 접속 기록이 없습니다.</td></tr>'}</tbody></table></div>
   </div>`;
 }
@@ -460,7 +465,7 @@ function sectionAttendance(att){
   return `
   <div class="card">
     <h2><span class="h-ic">${ic('check',18)}</span>출석 입력 / 누락</h2>
-    <div class="sub">셀별 출석 입력 현황입니다. 공유 저장소 기준입니다.</div>
+    <div class="sub">반별 출석 입력 현황입니다. 공유 저장소 기준입니다.</div>
     <div class="week-pick"><label for="wk-sel">주차</label><select id="wk-sel">${opts}</select></div>
     <div id="att-body">${attTable(att)}</div>
   </div>`;
@@ -468,54 +473,57 @@ function sectionAttendance(att){
 function attTable(att){
   const wkData=att[SEL_WEEK]||{};
   let done=0, partial=0, missing=0;
-  const rows=CELL_ORDER.map(cell=>{
-    const studs=CELL_STUDENTS[cell]||[];
+  const now=SEL_WEEK>=RunnersTerm.START;
+  if(now&&!TERM) return NO_TERM;
+  const rows=(now?TERM.order.filter(c=>TERM.cells[c].length):CELL_ORDER).map(cell=>{
+    const studs=now?TERM.cells[cell]:CELL_STUDENTS[cell]||[];
     const entered=studs.filter(s=>wkData[s.name]&&wkData[s.name].status).length;
-    const ct=CELL_TEACHERS[cell]||{};
+    const ct=now?{homeroom:TERM.teachers[cell].join(', ')}:CELL_TEACHERS[cell]||{};
     let tag;
     if(entered===0){ tag='<span class="tag danger">미입력</span>'; missing++; }
     else if(entered<studs.length){ tag='<span class="tag warn">일부 ('+entered+'/'+studs.length+')</span>'; partial++; }
     else { tag='<span class="tag ok">완료</span>'; done++; }
-    return `<tr><td><b>${cell}</b></td><td>${esc(ct.homeroom||'')}${ct.sub?' · '+esc(ct.sub):''}</td><td class="c">${entered}/${studs.length}</td><td class="c">${tag}</td></tr>`;
+    return `<tr><td><b>${esc(cell)}</b></td><td>${esc(ct.homeroom||'')}${ct.sub?' · '+esc(ct.sub):''}</td><td class="c">${entered}/${studs.length}</td><td class="c">${tag}</td></tr>`;
   }).join('');
   return `
     <div class="kpis">
-      <div class="kpi ok"><div class="n">${done}</div><div class="l">입력 완료 셀</div></div>
+      <div class="kpi ok"><div class="n">${done}</div><div class="l">입력 완료 반</div></div>
       <div class="kpi warn"><div class="n">${partial}</div><div class="l">일부 입력</div></div>
-      <div class="kpi danger"><div class="n">${missing}</div><div class="l">미입력 셀</div></div>
+      <div class="kpi danger"><div class="n">${missing}</div><div class="l">미입력 반</div></div>
     </div>
-    <div class="tbl"><table><thead><tr><th>셀</th><th>교사1·교사2</th><th class="c">입력</th><th class="c">상태</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="muted-note">'더 자주 보고 싶은 친구들'은 출석 입력 대상이 아니라 뺐습니다. 미입력 셀 담당 선생님께 안내해 주세요.</div>`;
+    <div class="tbl"><table><thead><tr><th>반</th><th>${now?'담임':'교사1·교사2'}</th><th class="c">입력</th><th class="c">상태</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="muted-note">${now?'새 학기 반 기준입니다. 학생이 없는 반은 뺐습니다.':'26년 반 기준입니다. 새 반은 1월 3일 주일부터 나옵니다.'} 미입력 반 담임 선생님께 안내해 주세요.</div>`;
 }
 
 /* 3) 사진 등록 현황 */
 function sectionPhotos(photoSet){
-  let have=0; const missingByCell=[];
-  ALL_CELLS.forEach(cell=>{
-    const studs=CELL_STUDENTS[cell]||[];
+  let have=0; const missingByCell=[], head=`<h2><span class="h-ic">${ic('camera',18)}</span>사진 등록 현황</h2>`;
+  if(!TERM) return `<div class="card">${head}${NO_TERM}</div>`;
+  TERM.order.forEach(cell=>{
+    const studs=TERM.cells[cell];
     const miss=[];
     studs.forEach(s=>{ if(photoSet.has(Photos.slug(s.name))) have++; else miss.push(s); });
     if(miss.length) missingByCell.push({cell, miss});
   });
-  const total=ALL_CELLS.reduce((a,c)=>a+(CELL_STUDENTS[c]||[]).length,0);
+  const total=termStudents().length;
   const missTotal=total-have;
-  const missHtml=missingByCell.map(g=>`<div class="grp"><div class="grp-h"><b>${g.cell}</b> <span class="tag muted">${g.miss.length}명</span></div><div class="chips">${g.miss.map(s=>`<span class="chip"><img class="stu-photo-sm" src="${Photos.defaultAvatar(s.gender)}" alt="">${esc(s.name)}</span>`).join('')}</div></div>`).join('');
+  const missHtml=missingByCell.map(g=>`<div class="grp"><div class="grp-h"><b>${esc(g.cell)}</b> <span class="tag muted">${g.miss.length}명</span></div><div class="chips">${g.miss.map(s=>`<span class="chip"><img class="stu-photo-sm" src="${Photos.defaultAvatar(s.gender)}" alt="">${esc(s.name)}</span>`).join('')}</div></div>`).join('');
   return `
   <div class="card">
-    <h2><span class="h-ic">${ic('camera',18)}</span>사진 등록 현황</h2>
+    ${head}
     <div class="sub">전체 ${total}명 중 사진 등록 상태</div>
     <div class="kpis">
       <div class="kpi ok"><div class="n">${have}</div><div class="l">등록 완료</div></div>
       <div class="kpi ${missTotal?'danger':'ok'}"><div class="n">${missTotal}</div><div class="l">미등록</div></div>
       <div class="kpi info"><div class="n">${Math.round(have/total*100)}%</div><div class="l">등록률</div></div>
     </div>
-    ${missTotal?`<div><b class="warn-t">미등록 학생 (셀별)</b>${missHtml}</div>`:'<div class="tag ok">모든 학생 사진이 등록됐어요.</div>'}
+    ${missTotal?`<div><b class="warn-t">미등록 학생 (반별)</b>${missHtml}</div>`:'<div class="tag ok">모든 학생 사진이 등록됐어요.</div>'}
   </div>`;
 }
 
 /* 4) 공지 · 일정 · 전체 공유 기도 — 직접 등록/관리 */
 function sectionManage(notices, schedule, prayers){
-  const studentOpts = ALL_CELLS.flatMap(c=>(CELL_STUDENTS[c]||[]).map(s=>s.name)).map(n=>`<option>${esc(n)}</option>`).join('');
+  const studentOpts = termStudents().map(s=>s.name).map(n=>`<option>${esc(n)}</option>`).join('');
   const today = ymd(new Date()), schedRow = x => x.id === EDIT_SCHED ? schedEditCard(x) : schedViewCard(x);
   const next = (schedule||[]).filter(x => (x.date||'') >= today), old = (schedule||[]).filter(x => (x.date||'') < today).reverse();
   const schedList = (next.map(schedRow).join('') || '<div class="loading" style="padding:10px 0">앞으로의 일정이 없습니다.</div>')
@@ -677,7 +685,7 @@ async function postSchedule(){
 }
 async function postPrayer(){
   const student=_v('pr-student'), text=_v('pr-text'); if(!student||!text){ alert('대상과 내용을 입력해 주세요'); return; }
-  let cell=''; for(const c of ALL_CELLS){ if((CELL_STUDENTS[c]||[]).some(s=>s.name===student)){ cell=c; break; } }
+  const cell=TERM&&TERM.of[student]||'';
   try{ await Hub.upsert('prayers', {id:'P'+Date.now(), date:ymd(new Date()), type:'student', student, cell, family:null, teacher:MY.name, text, share:true, urgent:_ck('pr-urgent'), active:true}); renderAll(); }
   catch(e){ alert('등록 실패: '+(e.message||e)); }
 }
@@ -856,8 +864,7 @@ function lgNoti(){
     let s=await lgSub();
     if(on){
       if(!s){ const {key}=await Push.call({action:'key'}), g=await navigator.serviceWorker.ready; s=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob((key+'='.repeat((4-key.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}); }
-      const t=TEACHERS.find(t=>t.name===MY_LOGIN)||{};
-      await Push.call({action:'subscribe',subscription:s.toJSON(),teacher:MY_LOGIN,cell:t.cell||null});
+      await Push.call({action:'subscribe',subscription:s.toJSON(),teacher:MY_LOGIN,cell:TERM&&TERM.order.filter(c=>TERM.teachers[c].includes(MY_LOGIN))[0]||null});
     }
     if(s) await RunnersAuth.rpc('hs_login_notify',{endpoint:s.endpoint,on_:on});
   });

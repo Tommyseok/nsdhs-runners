@@ -191,7 +191,7 @@
     <div class="grid" id="grid"></div>
 
     <footer class="r-foot">
-      연락처와 상황 메모는 암호화해서 저장하고, 교적부 코드를 아는 교사만 볼 수 있어요. 출석률은 3학기(6/7~)부터 누적한 값이에요.
+      연락처와 상황 메모는 암호화해서 저장하고, 교적부 코드를 아는 교사만 볼 수 있어요. 출석률은 26년 6월 7일부터 누적한 값이에요.
     </footer>
   </main>
 </div>
@@ -205,10 +205,10 @@
 </div>
 <div id="toast"></div>
 
-<script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=2"></script>
 <script>
 /* ===== 공통 상수 ===== */
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
@@ -226,119 +226,10 @@ const ALL_TEACHERS = [
   '김현진','안강훈','김시내','정귀희','문석주','박정향'
 ];
 
-/* ===== 반 편성 (teachers.html과 동일 원본) — 담당 반 조회용 ===== */
-const HOMEROOM_TEACHERS = {
-  '1반': '이유성', '2반': '이윤정', '3반': '정유빈', '4반': '박대철',
-  '5반': '김광현', '6반': '석준원',
-  '고3-1': '이규리', '고3-2': '전성희', '고3-3': '최희승', '고3-4': '양지현',
-};
-const SUB_TEACHERS = {
-  '1반': '고은솔', '2반': '박해니', '3반': '송진우', '4반': '김희원',
-  '5반': '김주영', '6반': '오은규',
-  '고3-1': '', '고3-2': '', '고3-3': '', '고3-4': '',
-};
-const FAMILY_LEADERS = {
-  '대가족1': { name: '이윤정', from: '2반' },
-  '대가족2': { name: '박대철', from: '4반' },
-  '대가족3': { name: '석준원', from: '6반' },
-  '대가족4': { name: '전성희', from: '고3-2' },
-};
-// 선생님 이름 → 담당 반 (교사1·교사2 모두 매핑)
-const TEACHER_CLASS = {};
-Object.entries(HOMEROOM_TEACHERS).forEach(([cls, name]) => { if (name) TEACHER_CLASS[name] = cls; });
-Object.entries(SUB_TEACHERS).forEach(([cls, name]) => { if (name) TEACHER_CLASS[name] = cls; });
-// 전체 학생 열람 권한: 국장단 + 대가족장(부장 안종범은 국장단에 포함)
-const FULL_ACCESS = new Set([...ADMINS, ...Object.values(FAMILY_LEADERS).map(l => l.name)]);
-
-const STUDENTS = {
-  '고예나':{g:1,s:'여',rt:58,c:'4반'},
-  '곽지원':{g:3,s:'남',rt:60,c:'고3-3'},
-  '권하율':{g:1,s:'남',rt:88,c:'5반'},
-  '김강은':{g:1,s:'여',rt:100,c:'2반'},
-  '김강희':{g:1,s:'여',rt:0,c:'3반'},
-  '김나현':{g:2,s:'여',rt:0,c:'1반'},
-  '김다은':{g:3,s:'여',rt:80,c:'고3-3'},
-  '김도연':{g:2,s:'여',rt:100,c:'6반'},
-  '김도헌':{g:3,s:'남',rt:0,c:'고3-1'},
-  '김라일':{g:2,s:'남',rt:100,c:'1반'},
-  '김민채':{g:3,s:'여',rt:0,c:'고3-2'},
-  '김유진':{g:2,s:'여',rt:0,c:'5반'},
-  '김은':{g:1,s:'여',rt:0,c:'5반'},
-  '김은우':{g:3,s:'여',rt:38,c:'고3-4'},
-  '김재원':{g:1,s:'남',c:'4반'},
-  '김정록':{g:1,s:'남',rt:100,c:'2반'},
-  '김주하':{g:2,s:'여',rt:36,c:'5반'},
-  '김준수':{g:3,s:'남',rt:60,c:'고3-1'},
-  '김채은':{g:2,s:'여',rt:36,c:'1반'},
-  '김한결':{g:1,s:'남',rt:100,c:'3반'},
-  '나정인':{g:3,s:'여',rt:80,c:'고3-3'},
-  '나호윤':{g:1,s:'남',rt:83,c:'6반'},
-  '명주원':{g:3,s:'남',rt:100,c:'고3-3'},
-  '민예원':{g:2,s:'여',rt:50,c:'1반'},
-  '박동하':{g:1,s:'남',rt:18,c:'2반'},
-  '박민주':{g:1,s:'여',rt:0,c:'2반'},
-  '박서연':{g:1,s:'여',c:null,ov:1},
-  '박시우':{g:1,s:'남',rt:0,c:'6반'},
-  '박재영':{g:1,s:'남',rt:83,c:'3반'},
-  '박지웅':{g:1,s:'남',rt:100,c:'1반'},
-  '박지호':{g:3,s:'여',rt:95,c:'고3-1'},
-  '박진서':{g:3,s:'여',rt:12,c:'고3-1'},
-  '배유나':{g:2,s:'여',rt:0,c:'3반'},
-  '백결':{g:3,s:'남',rt:0,c:'고3-2'},
-  '서이수':{g:3,s:'여',rt:100,c:'고3-2'},
-  '송성모':{g:3,s:'남',rt:0,c:'고3-1'},
-  '송준원':{g:1,s:'남',rt:55,c:'4반'},
-  '심희은':{g:3,s:'여',rt:88,c:'고3-4'},
-  '안민혁':{g:1,s:'남',rt:80,c:'2반'},
-  '양소희':{g:2,s:'여',rt:100,c:'6반'},
-  '양인혁':{g:3,s:'남',rt:100,c:'고3-4'},
-  '연해준':{g:2,s:'남',rt:100,c:'4반'},
-  '오은수':{g:1,s:'여',rt:100,c:'1반'},
-  '오현우':{g:1,s:'남',rt:100,c:'4반'},
-  '오희수':{g:3,s:'여',rt:0,c:'고3-4'},
-  '원대연':{g:2,s:'남',rt:73,c:'2반'},
-  '유나린':{g:2,s:'여',rt:36,c:'5반'},
-  '유재희':{g:2,s:'여',rt:91,c:'2반'},
-  '윤서희':{g:2,s:'여',rt:33,c:'4반'},
-  '윤성하':{g:1,s:'남',rt:100,c:'5반'},
-  '이가영':{g:2,s:'여',rt:91,c:'1반'},
-  '이빛가온':{g:1,s:'남',rt:91,c:'4반'},
-  '이서현':{g:1,s:'여',rt:9,c:'1반'},
-  '이서후':{g:1,s:'여',rt:100,c:'6반'},
-  '이소민':{g:3,s:'여',rt:27,c:'고3-1'},
-  '이소현':{g:1,s:'여',rt:0,c:'1반'},
-  '이에녹':{g:3,s:'남',rt:100,c:'고3-2'},
-  '이주형':{g:1,s:'여',rt:100,c:'2반'},
-  '이준호':{g:2,s:'남',rt:18,c:'6반'},
-  '이하준':{g:1,s:'남',rt:0,c:'6반'},
-  '임소명':{g:3,s:'여',rt:25,c:'고3-1'},
-  '임태민':{g:2,s:'남',rt:0,c:'5반'},
-  '장세민':{g:3,s:'남',rt:0,c:'고3-3'},
-  '장지현':{g:2,s:'여',rt:88,c:'3반'},
-  '전지훈':{g:2,s:'남',rt:0,c:'2반'},
-  '정승빈':{g:3,s:'여',rt:100,c:'고3-2'},
-  '정원영':{g:3,s:'남',rt:0,c:'고3-3'},
-  '정태율':{g:1,s:'남',rt:100,c:'5반'},
-  '조강인':{g:3,s:'남',rt:33,c:'고3-2'},
-  '조인상':{g:3,s:'여',rt:100,c:'고3-4'},
-  '조한나':{g:1,s:'여',rt:67,c:'3반'},
-  '조혁준':{g:3,s:'남',rt:0,c:'고3-2'},
-  '주성':{g:3,s:'남',rt:0,c:'고3-3'},
-  '최가은':{g:3,s:'여',rt:62,c:'고3-4'},
-  '최민호':{g:2,s:'남',rt:67,c:'3반'},
-  '최서윤':{g:3,s:'여',rt:10,c:'고3-4'},
-  '최수지':{g:1,s:'여',rt:95,c:'4반'},
-  '최승아':{g:3,s:'여',rt:0,c:'고3-2'},
-  '최유현':{g:1,s:'여',rt:50,c:'6반'},
-  '최지윤':{g:3,s:'여',rt:10,c:'고3-4'},
-  '최지은':{g:1,s:'여',rt:50,c:'3반'},
-  '하어림':{g:1,s:'남',rt:0,c:'4반'},
-  '하은유':{g:1,s:'여',rt:100,c:'3반'},
-  '한채은':{g:3,s:'여',rt:100,c:'고3-1'},
-  '홍기진':{g:2,s:'남',rt:100,c:'6반'}
-};
-// 장결 표시는 assets/janggyeol.js 한 곳에서 관리
-(window.RUNNERS_JANGGYEOL || []).forEach(n => { if (STUDENTS[n]) STUDENTS[n].la = 1; });
+/* ===== 이번 학기 반과 학생 (assets/runners-term.js). 로그인한 뒤 저장소에서 받는다 ===== */
+let TERM = null, STUDENTS = {};
+// 전체 학생 열람: 국장단, 목사님, 부장집사님. 다른 분은 맡은 반만 본다
+const fullAccess = () => ADMINS.includes(MY) || !!(TERM && TERM.kind === 'lead');
 
 // onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
 function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
@@ -438,15 +329,14 @@ function setG(g, btn) {
   renderGrid();
 }
 function rtTag(s) {
-  if (s.ov) return '<span class="r-tag">해외</span>';
   if (s.rt === undefined) return '';
   const cls = s.rt >= 80 ? 'r-tag-ok' : s.rt >= 50 ? 'r-tag-note' : 'r-tag-warn';
   return `<span class="r-tag ${cls} r-num">${s.rt}%</span>`;
 }
-function myScopeClass() { return TEACHER_CLASS[MY] || null; }
+function myScopeClass() { return TERM ? TERM.cell : null; }
 function scopedNames() {
   const all = Object.keys(STUDENTS);
-  if (FULL_ACCESS.has(MY)) return all;
+  if (fullAccess()) return all;
   const cls = myScopeClass();
   if (!cls) return []; // 담당 반이 없는 계정(총무 등)은 반 정보 없이는 학생을 볼 수 없음
   return all.filter(n => STUDENTS[n].c === cls);
@@ -467,17 +357,17 @@ function renderGrid() {
     if (sort === 'rt-asc') return (STUDENTS[a].rt ?? 999) - (STUDENTS[b].rt ?? 999) || a.localeCompare(b, 'ko');
     return a.localeCompare(b, 'ko');
   });
-  if (!scope.length && !FULL_ACCESS.has(MY)) {
-    document.getElementById('count-line').textContent = '아직 담당 반이 없어요.\n맡은 반이 정해지면 우리 반 학생이 여기에 나와요.';
+  if (!scope.length && !fullAccess()) {
+    document.getElementById('count-line').textContent = '맡은 반이 없어요.\n담임을 맡은 선생님에게 우리 반 학생이 나와요.';
     document.getElementById('grid').innerHTML = '';
     return;
   }
-  document.getElementById('count-line').textContent = FULL_ACCESS.has(MY)
+  document.getElementById('count-line').textContent = fullAccess()
     ? `${names.length}명 표시 / 전체 ${Object.keys(STUDENTS).length}명`
     : `${names.length}명 표시 / 내 반(${esc(myScopeClass())}) ${scope.length}명`;
   document.getElementById('grid').innerHTML = names.map(n => {
     const s = STUDENTS[n];
-    return `<div class="scard" onclick="openPanel('${n}')">
+    return `<div class="scard" onclick="openPanel('${escJs(n)}')">
       ${Photos.img(n)}
       <div class="s-main">
         <div class="nm">${esc(n)}</div>
@@ -501,12 +391,12 @@ function openPanel(name) {
       <span onclick="openPhoto('${escJs(name)}')" title="누르면 크게 보기">${Photos.img(name)}</span>
       <div style="min-width:0">
         <div class="nm">${esc(name)}</div>
-        <div class="meta"><span>고${s.g} · ${s.s} · 현재 ${esc(s.c || '-')}</span>${s.la ? '<span class="r-tag r-tag-note">장결</span>' : ''}${s.ov ? '<span class="r-tag">해외</span>' : ''}</div>
+        <div class="meta"><span>고${s.g} · ${s.s} · ${esc(s.c || '-')}</span>${s.la ? '<span class="r-tag r-tag-note">장결</span>' : ''}</div>
       </div>
       <button class="close" onclick="closePanel()" aria-label="닫기">${RunnersNav.icon('close', 18)}</button>
     </div>
     <div class="psec">
-      <h3>주차별 출석 <span class="sp"></span><span class="hint">3~4학기(6/7~)</span></h3>
+      <h3>주차별 출석 <span class="sp"></span><span class="hint">26년 6월 7일부터</span></h3>
       <div class="att-sum" id="att-sum">불러오는 중...</div>
       <div class="att-strip" id="att-strip"></div>
       <div class="att-legend"><span><i style="background:var(--r-accent)"></i>출석</span><span><i style="background:var(--r-accent-soft)"></i>부분 출석</span><span><i style="background:var(--r-sunken);box-shadow:inset 0 0 0 1px var(--r-line)"></i>결석</span></div>
@@ -699,8 +589,17 @@ async function showApp() {
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); RunnersNav.onLogout = logout; }
   document.getElementById('my-badge').textContent = MY + ' 선생님';
-  const scopeBadge = document.getElementById('scope-badge');
-  if (FULL_ACCESS.has(MY)) { scopeBadge.textContent = '전체 열람'; scopeBadge.className = 'r-tag r-tag-ok'; }
+  const line = document.getElementById('count-line'), scopeBadge = document.getElementById('scope-badge');
+  line.textContent = '불러오는 중이에요';
+  let rate = {};
+  try {
+    const got = await Promise.all([RunnersGate.ready.then(() => RunnersTerm.load()), RunnersTerm.rates().catch(e => { console.warn('rates', e); return {}; })]);
+    TERM = got[0]; rate = got[1];
+  } catch (e) { console.warn(e); line.textContent = '불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'; return; }
+  if (!TERM || !TERM.order) { TERM = null; line.textContent = '새 학기 반을 준비하고 있어요.'; return; }
+  STUDENTS = {};
+  TERM.order.forEach(c => TERM.cells[c].forEach(x => { STUDENTS[x.name] = { g: x.grade, s: x.gender, c, la: x.la, rt: rate[x.name] }; }));
+  if (fullAccess()) { scopeBadge.textContent = '전체 열람'; scopeBadge.className = 'r-tag r-tag-ok'; }
   else if (myScopeClass()) { scopeBadge.textContent = myScopeClass() + '만 열람'; scopeBadge.className = 'r-tag'; }
   else { scopeBadge.textContent = '담당 반 없음'; scopeBadge.className = 'r-tag r-tag-warn'; }
   logAccess(MY, 'students');

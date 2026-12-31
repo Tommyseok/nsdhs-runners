@@ -15,6 +15,7 @@ window.RunnersTerm = (function () {
     });
     T.mine = T.order.filter(function (c) { return T.teachers[c].indexOf(me.name) >= 0; });
     T.cell = T.mine[0] || null;
+    T.serving = {}; (r.people || []).forEach(function (x) { T.serving[x.n] = 1; });
     var people = r.people || [], p = people.filter(function (x) { return x.n === me.name; })[0], full = [];
     (r.parts || []).forEach(function (g) { (g[1] || []).forEach(function (x) { full.push(x.n); }); });
     function label(s) { return full.filter(function (n) { return n === s || n.indexOf(s + ' ') === 0; })[0] || s; }
@@ -49,8 +50,20 @@ window.RunnersTerm = (function () {
       return { cell: c, teachers: T.teachers[c], total: names.length, done: names.filter(st).length, came: names.filter(function (n) { return st(n) === 'full' || st(n) === 'partial'; }).length, absent: names.filter(function (n) { return st(n) === 'absent'; }) };
     });
   }
+  /* 학생별 출석률(%). 26년 6월 7일부터, 부분 출석도 출석으로 센다 (학생 정보의 주차별 출석과 같은 셈) */
+  async function rates() {
+    var A = window.RunnersAuth || await RunnersNav.auth(), n = {}, out = {};
+    for (var off = 0; ; off += 1000) {
+      var got = await A.client.from('attendance').select('student,status').gte('week', '2026-06-07').order('week').order('student').range(off, off + 999);
+      if (got.error) throw got.error;
+      got.data.forEach(function (r) { if (!r.status) return; var x = n[r.student] = n[r.student] || [0, 0]; x[1]++; if (r.status !== 'absent') x[0]++; });
+      if (got.data.length < 1000) break;
+    }
+    Object.keys(n).forEach(function (k) { out[k] = Math.round(n[k][0] / n[k][1] * 100); });
+    return out;
+  }
   /* 달마다 도는 자리의 다음 차례. 학기가 끝났으면 0 */
   function next(months, day) { var m = day.getFullYear() < 2027 ? 1 : day.getFullYear() > 2027 ? 13 : day.getMonth() + 1; return months.filter(function (x) { return x >= m; })[0] || 0; }
 
-  return { START: START, load: load, shape: shape, last: last, week: week, next: next };
+  return { START: START, load: load, shape: shape, last: last, week: week, next: next, rates: rates };
 })();

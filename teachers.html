@@ -220,19 +220,19 @@
   <div data-r-nav></div>
   <main class="r-wrap">
     <div class="r-hello">
-      <div class="r-hello-sub">2026년 4학기 · 교사용 비공개</div>
+      <div class="r-hello-sub">2027년 1학기 · 교사용 비공개</div>
       <h1>셀편성</h1>
     </div>
 
     <section class="r-tile t-wrap-tools">
-      <div class="t-meta">4 대가족 · 10개 반(혼합 6 + 고3 4) · 총 85명 · 학생별 케어 정보 포함</div>
+      <div class="t-meta" id="t-meta">학생별 케어 정보 포함</div>
       <div class="t-links">
         <a class="nav-link relations" href="relations.html?key=runners2026@jesus" target="_blank"><span data-ic="link"></span>관계도 (1·3학기 토글)</a>
-        <a class="nav-link public" href="assignments.html" target="_blank"><span data-ic="table"></span>공개용 편성표</a>
+        <a class="nav-link public" href="serving-roster.html"><span data-ic="table"></span>편성표와 섬김표</a>
         <a class="nav-link attend" href="attendance-overview.html"><span data-ic="chart"></span>출석현황</a>
       </div>
       <div class="notice-bar">
-        <strong>교사·사역자 전용 비공개 페이지입니다.</strong> 학생 가정·건강·심리 정보가 있으니 외부 공유·캡처·재전송은 하지 말아 주세요. 학생·학부모에게는 위의 공개용 편성표만 안내해 주세요.
+        <strong>교사·사역자 전용 비공개 페이지입니다.</strong> 학생 가정·건강·심리 정보가 있으니 외부 공유·캡처·재전송은 하지 말아 주세요. 학생·학부모에게는 '학생 공유용'에서 복사한 글만 보내 주세요.
       </div>
     </section>
 
@@ -255,14 +255,14 @@
     <div id="root-contact" style="display:none"></div>
     <div id="root-share" style="display:none"></div>
 
-    <footer class="r-foot">내수동교회 고등부 교사용 · 2026년 4학기(9월~) 편성</footer>
+    <footer class="r-foot">내수동교회 고등부 교사용 · 2027년 1학기 편성</footer>
   </main>
 </div>
 
-<script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=2"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -391,7 +391,7 @@ function authorize() {
     localStorage.setItem('teacher_key', urlKey);
     document.getElementById('app-root').style.display = 'block';
     showAppChrome();
-    render();
+    loadTerm();
   } else if (saved === PRIVATE_KEY) {
     location.search = '?key=' + encodeURIComponent(saved);
   } else {
@@ -402,56 +402,26 @@ function authorize() {
 /* ====================================================================
  * 1. 데이터 — 교사·셀편성
  * ==================================================================== */
-const HOMEROOM_TEACHERS = {
+/* 이번 학기 반 (assets/runners-term.js). 로그인한 뒤 저장소에서 받는다 */
+let TERM = null, ATT = {}, FAMILY_GROUPS = [];
+const homeroomOf = cell => (TERM.teachers[cell.name] || []).join(', ');
+/* 아래 반과 담당은 26년 4학기 것이다. 학생 카드에 지난 반으로만 쓴다 */
+const OLD_HOMEROOM = {
   '1반': '이유성', '2반': '이윤정', '3반': '정유빈', '4반': '박대철',
   '5반': '김광현', '6반': '석준원',
   '고3-1': '이규리', '고3-2': '전성희', '고3-3': '최희승', '고3-4': '양지현',
 };
-const SUB_TEACHERS = {
+const OLD_SUB = {
   '1반': '고은솔', '2반': '박해니', '3반': '송진우', '4반': '김희원',
   '5반': '김주영', '6반': '오은규',
   '고3-1': '', '고3-2': '', '고3-3': '', '고3-4': '',
 };
-const FAMILY_LEADERS = {
-  '대가족1': { name: '이윤정', from: '2반' },
-  '대가족2': { name: '박대철', from: '4반' },
-  '대가족3': { name: '석준원', from: '6반' },
-  '대가족4': { name: '전성희', from: '고3-2' },
-};
-
 const LABELS = {
   new:      { text: '새신자',  title: '첫 출석한 신규 학생' },
   rejoin:   { text: '정규합류', title: '장결자에서 정규 셀로 전환' },
   urgent:   { text: '즉시접촉', title: '담당 사역자 직접 케어 필요' },
   jangkyeol:{ text: '장결',    title: '장기결석 케어 대상' },
 };
-// 장결(장기결석) 케어 대상 — students.html STUDENTS의 la:1과 동일 명단
-const JANGGYEOL = new Set(window.RUNNERS_JANGGYEOL || []); // assets/janggyeol.js 한 곳에서 관리
-
-/* ====================================================================
- * 2. 출석률 (1학기 6/21 기준, %)
- * ==================================================================== */
-const ATT = {
-  '권하율':89,'하은유':95,'홍기진':95,'서이수':100,'장지현':95,'김은':null,
-  '강은교':95,'명주원':95,'조인상':100,'연해준':100,'유나린':100,
-  '박지호':79,'한채은':100,'김라일':100,'안민혁':86,
-  '김준수':74,'원대연':95,'이준호':26,'오현우':100,'이빛가온':89,
-  '민예원':89,'김도연':89,'전지훈':26,'최지은':95,'김나현':0,'윤서희':null,
-  '조한나':95,'김한결':89,'이서후':84,'임태민':32,
-  '조강인':47,'이에녹':100,'최민호':null,'김정록':100,'정태율':95,
-  '심희은':100,'김은우':78,'최가은':74,'양소희':42,
-  '나정인':95,'주성':null,'곽지원':42,'양인혁':100,'김다은':84,'오은수':79,'박재영':null,
-  '이주형':100,'유재희':89,'윤성하':78,'나호윤':100,'이소현':null,'배유나':5,
-  '최유현':84,'이가영':53,'최수지':100,'박동하':32,'송준원':17,
-  '정승빈':100,'김주하':47,'김채은':21,'박지웅':95,'김강은':100,
-  '고예나':11,'김민채':0,'송성모':0,'최승아':0,
-  '최지윤':0,'최서윤':0,'백결':5,'조혁준':0,
-  '김재원':0,'김유진':0,'김강희':0,'박서연':74,
-  '박시우':0,'하어림':0,'박진서':24,'임소명':24,
-  '오희수':16,'박민주':0,'장세민':22,'정원영':16,
-  '이서현':0,'이소민':11,'김도헌':5,'이하준':0,
-};
-
 /* ====================================================================
  * 3. 1학기 담임 정보 (학생 → 1학기 반·담임·부담임)
  *    출처: 반편성_교사나눔_정리.md
@@ -524,7 +494,7 @@ const PREV_INFO = {
 
 /* ====================================================================
  * 3-B. 3학기 담임 정보 (학생 → 3학기 소그룹반·담임 · 2026-09-01 폐지된 구 구조 기록용)
- *    출처: 4학기 배포 전 teachers.html FAMILY_GROUPS/HOMEROOM_TEACHERS (git 4ac745d~1)
+ *    출처: 4학기 배포 전 teachers.html (git 4ac745d~1)
  * ==================================================================== */
 const PREV3_INFO = {
   // 소그룹반1 (이윤정)
@@ -683,7 +653,7 @@ function afterVaultLoad() {
   if (!document.getElementById('root')) return;
   render();
   CONTACT_RENDERED = false;
-  if (CURRENT_TAB === 'contact') { renderContact(); CONTACT_RENDERED = true; }
+  if (TERM && CURRENT_TAB === 'contact') { renderContact(); CONTACT_RENDERED = true; }
 }
 async function tryVaultRestore() {
   let code = null;
@@ -693,9 +663,9 @@ async function tryVaultRestore() {
 }
 
 /* ====================================================================
- * 6. 편성 (assignments.html과 동일 데이터)
+ * 6. 26년 4학기 편성 (지난 반 기록용)
  * ==================================================================== */
-const FAMILY_GROUPS = [
+const OLD_GROUPS = [
   { name: "대가족 1", cells: [
     { name: "1반", students: [
       {name:"오은수", grade:1, gender:"여"},{name:"김나현", grade:2, gender:"여"},
@@ -772,6 +742,9 @@ const FAMILY_GROUPS = [
   ]},
 ];
 
+const PREV4_INFO = {};
+OLD_GROUPS.forEach(f => f.cells.forEach(c => c.students.forEach(x => { PREV4_INFO[x.name] = { cell: c.name, h: OLD_HOMEROOM[c.name], s: OLD_SUB[c.name] }; })));
+
 /* ====================================================================
  * 7. 렌더링
  * ==================================================================== */
@@ -784,7 +757,7 @@ function attClass(att) {
   return 'att-absent';
 }
 function attText(att) {
-  if (att === null || att === undefined) return '신규';
+  if (att === null || att === undefined) return '기록 없음';
   return `${att}%`;
 }
 function escapeHtml(s) {
@@ -804,7 +777,7 @@ function studentHtml(s, sameCellNames, splitWithinCell, keepWithinCell) {
   const prev = PREV_INFO[s.name];
   const notes = STUDENT_NOTES[s.name] || [];
   const genderCls = s.gender === '남' ? 'gender-m' : 'gender-f';
-  const labelInfo = s.label ? LABELS[s.label] : (JANGGYEOL.has(s.name) ? LABELS.jangkyeol : null);
+  const labelInfo = s.label ? LABELS[s.label] : (s.la ? LABELS.jangkyeol : null);
   let cls = 'student';
   if (s.label === 'urgent') cls += ' has-urgent';
   else if (s.label === 'new') cls += ' has-new';
@@ -816,14 +789,14 @@ function studentHtml(s, sameCellNames, splitWithinCell, keepWithinCell) {
     if (prev.cell) {
       prevHtml = `
         <div class="prev-row">
-          <span class="prev-label">1학기:</span>
+          <span class="prev-label">26년 1학기:</span>
           <span class="prev-cell">${escapeHtml(prev.cell)}</span>
           <span class="prev-teacher">담임 ${escapeHtml(prev.h)}${prev.s ? ` · 부담임 ${escapeHtml(prev.s)}` : ''}</span>
           ${prev.note ? `<span style="color:var(--r-muted)"> · ${escapeHtml(prev.note)}</span>` : ''}
         </div>
       `;
     } else {
-      prevHtml = `<div class="prev-row"><span class="prev-label">1학기:</span> <span style="color:var(--r-muted)">${escapeHtml(prev.note || '정보 없음')}</span></div>`;
+      prevHtml = `<div class="prev-row"><span class="prev-label">26년 1학기:</span> <span style="color:var(--r-muted)">${escapeHtml(prev.note || '정보 없음')}</span></div>`;
     }
   }
 
@@ -832,12 +805,20 @@ function studentHtml(s, sameCellNames, splitWithinCell, keepWithinCell) {
   if (prev3) {
     prev3Html = `
       <div class="prev-row">
-        <span class="prev-label">3학기:</span>
+        <span class="prev-label">26년 3학기:</span>
         <span class="prev-cell">${escapeHtml(prev3.cell)}</span>
         ${prev3.h ? `<span class="prev-teacher">담임 ${escapeHtml(prev3.h)}</span>` : ''}
       </div>
     `;
   }
+
+  const prev4 = PREV4_INFO[s.name], prev4Html = prev4 ? `
+      <div class="prev-row">
+        <span class="prev-label">26년 4학기:</span>
+        <span class="prev-cell">${escapeHtml(prev4.cell)}</span>
+        <span class="prev-teacher">${escapeHtml([prev4.h, prev4.s].filter(Boolean).join(' · '))}</span>
+      </div>
+    ` : '';
 
   const notesHtml = notes.map(n => `<li class="${escapeHtml(n.t)}">${escapeHtml(n.m)}</li>`).join('');
 
@@ -861,6 +842,7 @@ function studentHtml(s, sameCellNames, splitWithinCell, keepWithinCell) {
       </div>
       ${prevHtml}
       ${prev3Html}
+      ${prev4Html}
       ${notes.length > 0 ? `<ul class="notes">${notesHtml}</ul>` : ''}
       ${warnHtml}
       ${keepHtml}
@@ -881,11 +863,7 @@ function pairsForStudent(name, sameCellNames) {
 
 function cellHtml(cell, familyId, sameCellNames) {
   const cellId = cell.name.replace(/\s/g,'');
-  const homeroom = HOMEROOM_TEACHERS[cellId] || '';
-  const sub = SUB_TEACHERS[cellId] || '';
-  const isG3 = cellId.startsWith('고3');
-  const leader = FAMILY_LEADERS[familyId];
-  const isLeaderCell = leader && leader.name === homeroom;
+  const homeroom = homeroomOf(cell);
   const sorted = cell.students.slice().sort((a,b) => {
     if (a.grade !== b.grade) return b.grade - a.grade;
     return a.name.localeCompare(b.name, 'ko');
@@ -894,30 +872,26 @@ function cellHtml(cell, familyId, sameCellNames) {
   const cellNames = new Set(cell.students.map(s => s.name));
 
   return `
-    <div class="cell-card">
+    <div class="cell-card" id="c-${escapeHtml(cell.name)}">
       <div class="cell-head">
         <div class="cell-name">${escapeHtml(cell.name)}<span class="count">${cell.students.length}명</span></div>
         <div class="teacher-row homeroom">
-          <span class="label">${isG3 ? '담임' : '교사1'}</span>
+          <span class="label">담임</span>
           ${homeroom
-            ? `<span class="name">${escapeHtml(homeroom)}</span>${isLeaderCell ? '<span class="leader-badge">대가족장</span>' : ''}`
+            ? `<span class="name">${escapeHtml(homeroom)}</span>`
             : `<span class="name tba">미정</span>`}
         </div>
-        ${isG3 ? '' : `
-        <div class="teacher-row sub">
-          <span class="label">교사2</span>
-          ${sub ? `<span class="name">${escapeHtml(sub)}</span>` : `<span class="name tba">미정</span>`}
-        </div>`}
       </div>
       <div class="student-list">
         ${sorted.map(s => {
           const {splits, keeps} = pairsForStudent(s.name, cellNames);
           return studentHtml(s, cellNames, splits, keeps);
-        }).join('')}
+        }).join('') || EMPTY_CELL}
       </div>
     </div>
   `;
 }
+const EMPTY_CELL = '<div class="student">아직 학생이 없어요</div>';
 
 /* ===== 장결자(더 자주 보고 싶은 친구들) 배정 셀 — PPT 라인업 기준 ===== */
 function specialTag() { return ''; } // Sp(장결자 특별반) 폐지 — 일반 반에 흡수, 배지 없음
@@ -952,9 +926,8 @@ function familyHtml(family) {
   const regularCount = family.cells.reduce((sum, c) => sum + c.students.length, 0);
   const specialCount = family.special ? family.special.students.length : 0;
   const total = regularCount + specialCount;
-  const leader = FAMILY_LEADERS[familyId];
   const sameCellNames = namesInGroup(family);
-  const metaParts = [`${family.cells.length}개 소그룹반`];
+  const metaParts = [`${family.cells.length}개 반`];
   if (family.special) metaParts.push('보고 싶은 친구들 1모임');
   metaParts.push(`총 ${total}명`);
   return `
@@ -965,13 +938,6 @@ function familyHtml(family) {
           <span class="family-name">${escapeHtml(family.name)}</span>
           <span class="family-meta">${metaParts.join(' · ')}</span>
         </div>
-        ${leader ? `
-          <div class="family-role-row">
-            <span class="role-label leader">대가족장</span>
-            <span class="role-name">${escapeHtml(leader.name)}</span>
-            <span class="role-note">(${escapeHtml(leader.from)} ${leader.from.startsWith('고3') ? '담임' : '교사'} 겸임)</span>
-          </div>
-        ` : ''}
       </div>
       <div class="cell-grid">
         ${family.cells.map(c => cellHtml(c, familyId, sameCellNames)).join('')}
@@ -981,14 +947,11 @@ function familyHtml(family) {
   `;
 }
 
-function tocHtml() {
+function tocHtml(at) {
   return `
     <div class="toc">
       <span class="toc-label">빠른 이동</span>
-      ${FAMILY_GROUPS.map(f => {
-        const id = f.name.replace(/\s/g,'');
-        return `<a class="toc-link" href="#${id}">${escapeHtml(f.name)}</a>`;
-      }).join('')}
+      ${FAMILY_GROUPS.flatMap(f => f.cells).map(c => `<a class="toc-link" href="#${at}-${encodeURIComponent(c.name)}">${escapeHtml(c.name)}</a>`).join('')}
     </div>
   `;
 }
@@ -1014,7 +977,7 @@ function contactRow(label, icon, value, isEmpty) {
 function contactStudentHtml(s) {
   const att = ATT[s.name];
   const c = CONTACT[s.name] || {};
-  const labelInfo = s.label ? LABELS[s.label] : (JANGGYEOL.has(s.name) ? LABELS.jangkyeol : null);
+  const labelInfo = s.label ? LABELS[s.label] : (s.la ? LABELS.jangkyeol : null);
   const genderCls = s.gender === '남' ? 'gender-m' : 'gender-f';
   let cls = 'student';
   if (s.label === 'urgent') cls += ' has-urgent';
@@ -1048,33 +1011,24 @@ function contactStudentHtml(s) {
 
 function contactCellHtml(cell, familyId) {
   const cellId = cell.name.replace(/\s/g,'');
-  const homeroom = HOMEROOM_TEACHERS[cellId] || '';
-  const sub = SUB_TEACHERS[cellId] || '';
-  const isG3 = cellId.startsWith('고3');
-  const leader = FAMILY_LEADERS[familyId];
-  const isLeaderCell = leader && leader.name === homeroom;
+  const homeroom = homeroomOf(cell);
   const sorted = cell.students.slice().sort((a,b) => {
     if (a.grade !== b.grade) return b.grade - a.grade;
     return a.name.localeCompare(b.name, 'ko');
   });
   return `
-    <div class="cell-card contact-card">
+    <div class="cell-card contact-card" id="t-${escapeHtml(cell.name)}">
       <div class="cell-head">
         <div class="cell-name">${escapeHtml(cell.name)}<span class="count">${cell.students.length}명</span></div>
         <div class="teacher-row homeroom">
-          <span class="label">${isG3 ? '담임' : '교사1'}</span>
+          <span class="label">담임</span>
           ${homeroom
-            ? `<span class="name">${escapeHtml(homeroom)}</span>${isLeaderCell ? '<span class="leader-badge">대가족장</span>' : ''}`
+            ? `<span class="name">${escapeHtml(homeroom)}</span>`
             : `<span class="name tba">미정</span>`}
         </div>
-        ${isG3 ? '' : `
-        <div class="teacher-row sub">
-          <span class="label">교사2</span>
-          ${sub ? `<span class="name">${escapeHtml(sub)}</span>` : `<span class="name tba">미정</span>`}
-        </div>`}
       </div>
       <div class="student-list">
-        ${sorted.map(contactStudentHtml).join('')}
+        ${sorted.map(contactStudentHtml).join('') || EMPTY_CELL}
       </div>
     </div>
   `;
@@ -1105,7 +1059,7 @@ function contactFamilyHtml(family) {
   const regularCount = family.cells.reduce((sum, c) => sum + c.students.length, 0);
   const specialCount = family.special ? family.special.students.length : 0;
   const total = regularCount + specialCount;
-  const metaParts = [`${family.cells.length}개 소그룹반`];
+  const metaParts = [`${family.cells.length}개 반`];
   if (family.special) metaParts.push('보고 싶은 친구들 1모임');
   metaParts.push(`총 ${total}명`);
   return `
@@ -1145,11 +1099,11 @@ function vaultBannerHtml(kind) {
 function renderContact() {
   const root = document.getElementById('root-contact');
   const lock = Object.keys(CONTACT).length ? '' : vaultBannerHtml('연락처·가족 정보');
-  root.innerHTML = lock + entryBannerHtml() + tocHtml() + FAMILY_GROUPS.map(contactFamilyHtml).join('');
+  root.innerHTML = lock + entryBannerHtml() + tocHtml('t') + FAMILY_GROUPS.map(contactFamilyHtml).join('');
 }
 
 /* ====================================================================
- * 7-D. Share 탭 렌더링 (학생 공유용 — 이름·학년·성별·교사1·교사2, 고3은 담임만)
+ * 7-D. Share 탭 렌더링 (학생 공유용 — 이름·학년·성별·담임)
  * ==================================================================== */
 function shareStudentHtml(s) {
   const genderCls = s.gender === '남' ? 'male' : 'female';
@@ -1164,24 +1118,20 @@ function shareStudentHtml(s) {
 
 function shareCellHtml(cell, familyId) {
   const cellId = cell.name.replace(/\s/g,'');
-  const homeroom = HOMEROOM_TEACHERS[cellId] || '';
-  const sub = SUB_TEACHERS[cellId] || '';
-  const isG3 = cellId.startsWith('고3');
-  const leader = FAMILY_LEADERS[familyId];
-  const isLeaderCell = leader && leader.name === homeroom;
+  const homeroom = homeroomOf(cell);
   const sorted = cell.students.slice().sort((a,b) => {
     if (a.grade !== b.grade) return b.grade - a.grade;
     return a.name.localeCompare(b.name, 'ko');
   });
-  const teacherText = homeroom + (isLeaderCell ? ' (대가족장)' : '') + (!isG3 && sub ? ` · ${sub}` : '');
+  const teacherText = homeroom ? '담임 ' + homeroom : '';
   const copyId = 'copy-' + cellId;
   return `
     <div class="share-card" data-copy-target="${copyId}">
       <div class="share-head">
         <span class="share-cell-name">${escapeHtml(cell.name)}</span>
         <span class="share-cell-count">${cell.students.length}명</span>
-        <span class="share-teachers" title="${isG3 ? '담임' : '교사1 · 교사2'}">${escapeHtml(teacherText)}</span>
-        <button class="copy-cell-btn" onclick="copyCellText(this, ${JSON.stringify(cell.name).replace(/"/g,'&quot;')}, ${JSON.stringify(homeroom).replace(/"/g,'&quot;')}, ${JSON.stringify(sub).replace(/"/g,'&quot;')}, ${JSON.stringify(sorted).replace(/"/g,'&quot;')})">복사</button>
+        <span class="share-teachers">${escapeHtml(teacherText)}</span>
+        <button class="copy-cell-btn" onclick="copyCellText(this, ${JSON.stringify(cell.name).replace(/"/g,'&quot;')}, ${JSON.stringify(homeroom).replace(/"/g,'&quot;')}, ${JSON.stringify(sorted).replace(/"/g,'&quot;')})">복사</button>
       </div>
       <div class="share-students" id="${copyId}">
         ${sorted.map(shareStudentHtml).join('')}
@@ -1202,7 +1152,7 @@ function shareSpecialHtml(special, familyId) {
       <div class="share-head">
         <span class="share-cell-name" style="color:var(--r-note)">${escapeHtml(special.name)}</span>
         <span class="share-cell-count">${special.students.length}명</span>
-        <button class="copy-cell-btn" onclick="copyCellText(this, ${JSON.stringify(special.name).replace(/"/g,'&quot;')}, '', '', ${JSON.stringify(sorted).replace(/"/g,'&quot;')})">복사</button>
+        <button class="copy-cell-btn" onclick="copyCellText(this, ${JSON.stringify(special.name).replace(/"/g,'&quot;')}, '', ${JSON.stringify(sorted).replace(/"/g,'&quot;')})">복사</button>
       </div>
       <div class="share-students" id="${copyId}">
         ${sorted.map(shareStudentHtml).join('')}
@@ -1227,26 +1177,26 @@ function shareFamilyHtml(family) {
   `;
 }
 
+const shareGroups = () => FAMILY_GROUPS.map(f => ({ ...f, cells: f.cells.filter(c => c.students.length && c.name !== '장결반') }));
 function shareBannerHtml() {
   return `
     <div class="share-banner">
-      <strong>학생 공유용</strong> 이름 · 학년 · 성별 · 교사1 · 교사2만 표시합니다(고3은 담임만). (출석률·메모·연락처 비공개)
+      <strong>학생 공유용</strong> 이름 · 학년 · 성별 · 담임만 표시합니다. 출석률·메모·연락처와 장결반은 넣지 않았습니다.
       <button class="copy-all r-btn r-btn-accent" onclick="copyAllShare()">전체 복사 (텍스트)</button>
     </div>
   `;
 }
 
-function plainTextForCell(cellName, homeroom, sub, students) {
-  const isG3 = cellName.replace(/\s/g,'').startsWith('고3');
-  const teacherLine = homeroom ? `${isG3 ? '담임' : '교사1'} ${homeroom}${!isG3 && sub ? ` · 교사2 ${sub}` : ''}` : '';
+function plainTextForCell(cellName, homeroom, students) {
+  const teacherLine = homeroom ? `담임 ${homeroom}` : '';
   const lines = [`[${cellName}]`];
   if (teacherLine) lines.push(teacherLine);
   students.forEach(s => lines.push(`• ${s.name} (${s.grade}학년 ${s.gender})`));
   return lines.join('\n');
 }
 
-function copyCellText(btn, cellName, homeroom, sub, students) {
-  const text = plainTextForCell(cellName, homeroom, sub, students);
+function copyCellText(btn, cellName, homeroom, students) {
+  const text = plainTextForCell(cellName, homeroom, students);
   navigator.clipboard.writeText(text).then(() => {
     const orig = btn.textContent;
     btn.textContent = '복사됨';
@@ -1257,26 +1207,24 @@ function copyCellText(btn, cellName, homeroom, sub, students) {
 
 function copyAllShare() {
   const lines = [];
-  FAMILY_GROUPS.forEach(family => {
+  shareGroups().forEach(family => {
     const total = family.cells.reduce((sum, c) => sum + c.students.length, 0)
                 + (family.special ? family.special.students.length : 0);
     lines.push('');
     lines.push(`===== ${family.name} (총 ${total}명) =====`);
     family.cells.forEach(cell => {
-      const cellId = cell.name.replace(/\s/g,'');
-      const homeroom = HOMEROOM_TEACHERS[cellId] || '';
-      const sub = SUB_TEACHERS[cellId] || '';
+      const homeroom = homeroomOf(cell);
       const sorted = cell.students.slice().sort((a,b) => a.grade !== b.grade ? b.grade - a.grade : a.name.localeCompare(b.name, 'ko'));
       lines.push('');
-      lines.push(plainTextForCell(cell.name, homeroom, sub, sorted));
+      lines.push(plainTextForCell(cell.name, homeroom, sorted));
     });
     if (family.special) {
       const sorted = family.special.students.slice().sort((a,b) => a.grade !== b.grade ? b.grade - a.grade : a.name.localeCompare(b.name, 'ko'));
       lines.push('');
-      lines.push(plainTextForCell(family.special.name, '', '', sorted));
+      lines.push(plainTextForCell(family.special.name, '', sorted));
     }
   });
-  const text = '내수동 고등부 2026 4학기 셀편성\n' + lines.join('\n');
+  const text = '내수동 고등부 2027 1학기 편성\n' + lines.join('\n');
   navigator.clipboard.writeText(text).then(() => {
     const btn = document.querySelector('.copy-all');
     if (btn) {
@@ -1288,7 +1236,7 @@ function copyAllShare() {
 
 function renderShare() {
   const root = document.getElementById('root-share');
-  root.innerHTML = shareBannerHtml() + FAMILY_GROUPS.map(shareFamilyHtml).join('');
+  root.innerHTML = shareBannerHtml() + shareGroups().map(shareFamilyHtml).join('');
 }
 
 /* ====================================================================
@@ -1308,11 +1256,11 @@ function switchTab(tab) {
     b.classList.toggle('active', b.getAttribute('data-tab') === tab);
   });
   showPairLock();
-  if (tab === 'contact' && !CONTACT_RENDERED) {
+  if (TERM && tab === 'contact' && !CONTACT_RENDERED) {
     renderContact();
     CONTACT_RENDERED = true;
   }
-  if (tab === 'share' && !SHARE_RENDERED) {
+  if (TERM && tab === 'share' && !SHARE_RENDERED) {
     renderShare();
     SHARE_RENDERED = true;
   }
@@ -1326,10 +1274,27 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* 새 학기 반을 받은 뒤에 그린다 */
+async function loadTerm() {
+  const say = t => { document.getElementById('root').innerHTML = `<section class="r-tile r-empty">${t}</section>`; };
+  say('불러오는 중이에요');
+  try {
+    const got = await Promise.all([RunnersGate.ready.then(() => RunnersTerm.load()), RunnersTerm.rates().catch(e => { console.warn('rates', e); return {}; })]);
+    if (!got[0] || !got[0].order) return say('새 학기 반을 준비하고 있어요.');
+    TERM = got[0]; ATT = got[1];
+  } catch (e) { console.warn(e); return say('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'); }
+  FAMILY_GROUPS = [{ name: '2027년 1학기', cells: TERM.order.map(name => ({ name, students: TERM.cells[name] })) }];
+  document.getElementById('t-meta').textContent = `${TERM.order.length}개 반 · 총 ${Object.keys(TERM.of).length}명 · 학생별 케어 정보 포함`;
+  render();
+  if (CURRENT_TAB === 'contact') { renderContact(); CONTACT_RENDERED = true; }
+  if (CURRENT_TAB === 'share') { renderShare(); SHARE_RENDERED = true; }
+}
+
 function render() {
+  if (!TERM) return;
   const root = document.getElementById('root');
   const lock = Object.keys(STUDENT_NOTES).length ? '' : vaultBannerHtml('학생 상세 메모');
-  root.innerHTML = lock + tocHtml() + FAMILY_GROUPS.map(familyHtml).join('');
+  root.innerHTML = lock + tocHtml('c') + FAMILY_GROUPS.map(familyHtml).join('');
 
   // 검색 — 3개 탭 모두 동작
   const search = document.getElementById('search');

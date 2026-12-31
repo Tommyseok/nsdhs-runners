@@ -89,7 +89,7 @@
     <div class="r-gate-card">
       <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
       <h1>사진 등록</h1>
-      <p class="r-gate-sub">2026년 4학기 · 우리 반 학생 사진을 올리는 화면이에요.</p>
+      <p class="r-gate-sub">우리 반 학생 사진을 올리는 화면이에요.</p>
       <div class="r-field">
         <label for="pin-input">접근 코드</label>
         <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
@@ -101,8 +101,7 @@
       <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
       <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
       <div class="r-gate-note">
-        접근 코드는 학기마다 바뀌어요.<br>
-        선생님은 우리 반 학생, 관리자는 전체 학생 사진을 올릴 수 있어요.<br>
+                선생님은 우리 반 학생, 관리자는 전체 학생 사진을 올릴 수 있어요.<br>
         올린 사진은 1~2분 안에 모든 선생님 화면에 보여요.
       </div>
     </div>
@@ -141,6 +140,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=2"></script>
 <script>
 /* ============================================================
  * 0. Supabase Storage 사진 헬퍼 (SDK 없이 REST)
@@ -293,28 +293,9 @@ const TEACHERS = [
   {name:'변희원', cell:null, role:'교사 (새로 오심)'},
 ];
 
-const CELL_TEACHERS = {
-  '1반':{homeroom:'이유성',sub:'고은솔'}, '2반':{homeroom:'이윤정',sub:'박해니'},
-  '3반':{homeroom:'정유빈',sub:'송진우'}, '4반':{homeroom:'박대철',sub:'김희원'},
-  '5반':{homeroom:'김광현',sub:'김주영'}, '6반':{homeroom:'석준원',sub:'오은규'},
-  '고3-1':{homeroom:'이규리',sub:''}, '고3-2':{homeroom:'전성희',sub:''},
-  '고3-3':{homeroom:'최희승',sub:''}, '고3-4':{homeroom:'양지현',sub:''},
-};
-
-const CELL_STUDENTS = {
-  '1반':[{name:'오은수',grade:1,gender:'여'},{name:'김나현',grade:2,gender:'여'},{name:'김채은',grade:2,gender:'여'},{name:'박지웅',grade:1,gender:'남'},{name:'이가영',grade:2,gender:'여'},{name:'민예원',grade:2,gender:'여'},{name:'이서현',grade:1,gender:'여'},{name:'이소현',grade:1,gender:'여'},{name:'김라일',grade:2,gender:'남'}],
-  '2반':[{name:'김정록',grade:1,gender:'남'},{name:'안민혁',grade:1,gender:'남'},{name:'박민주',grade:1,gender:'여'},{name:'전지훈',grade:2,gender:'남'},{name:'이주형',grade:1,gender:'여'},{name:'박동하',grade:1,gender:'남'},{name:'김강은',grade:1,gender:'여'},{name:'원대연',grade:2,gender:'남'},{name:'유재희',grade:2,gender:'여'}],
-  '3반':[{name:'김한결',grade:1,gender:'남'},{name:'최지은',grade:1,gender:'여'},{name:'최민호',grade:2,gender:'남'},{name:'김강희',grade:1,gender:'여'},{name:'배유나',grade:2,gender:'여'},{name:'박재영',grade:1,gender:'남'},{name:'조한나',grade:1,gender:'여'},{name:'하은유',grade:1,gender:'여'},{name:'장지현',grade:2,gender:'여'}],
-  '4반':[{name:'고예나',grade:1,gender:'여'},{name:'이빛가온',grade:1,gender:'남'},{name:'최수지',grade:1,gender:'여'},{name:'윤서희',grade:2,gender:'여'},{name:'김재원',grade:1,gender:'남'},{name:'하어림',grade:1,gender:'남'},{name:'오현우',grade:1,gender:'남'},{name:'연해준',grade:2,gender:'남'},{name:'송준원',grade:1,gender:'남'}],
-  '5반':[{name:'윤성하',grade:1,gender:'남'},{name:'김은',grade:1,gender:'여'},{name:'김유진',grade:2,gender:'여'},{name:'임태민',grade:2,gender:'남'},{name:'유나린',grade:2,gender:'여'},{name:'권하율',grade:1,gender:'남'},{name:'김주하',grade:2,gender:'여'},{name:'정태율',grade:1,gender:'남'}],
-  '6반':[{name:'나호윤',grade:1,gender:'남'},{name:'이서후',grade:1,gender:'여'},{name:'최유현',grade:1,gender:'여'},{name:'김도연',grade:2,gender:'여'},{name:'양소희',grade:2,gender:'여'},{name:'홍기진',grade:2,gender:'남'},{name:'이준호',grade:2,gender:'남'},{name:'박시우',grade:1,gender:'남'},{name:'이하준',grade:1,gender:'남'}],
-  '고3-1':[{name:'송성모',grade:3,gender:'남'},{name:'김도헌',grade:3,gender:'남'},{name:'이소민',grade:3,gender:'여'},{name:'박지호',grade:3,gender:'여'},{name:'한채은',grade:3,gender:'여'},{name:'김준수',grade:3,gender:'남'},{name:'박진서',grade:3,gender:'여'},{name:'임소명',grade:3,gender:'여'}],
-  '고3-2':[{name:'이에녹',grade:3,gender:'남'},{name:'백결',grade:3,gender:'남'},{name:'조혁준',grade:3,gender:'남'},{name:'최승아',grade:3,gender:'여'},{name:'조강인',grade:3,gender:'남'},{name:'정승빈',grade:3,gender:'여'},{name:'서이수',grade:3,gender:'여'},{name:'김민채',grade:3,gender:'여'}],
-  '고3-3':[{name:'곽지원',grade:3,gender:'남'},{name:'김다은',grade:3,gender:'여'},{name:'장세민',grade:3,gender:'남'},{name:'정원영',grade:3,gender:'남'},{name:'주성',grade:3,gender:'남'},{name:'나정인',grade:3,gender:'여'},{name:'명주원',grade:3,gender:'남'}],
-  '고3-4':[{name:'최가은',grade:3,gender:'여'},{name:'김은우',grade:3,gender:'여'},{name:'최지윤',grade:3,gender:'여'},{name:'최서윤',grade:3,gender:'여'},{name:'오희수',grade:3,gender:'여'},{name:'심희은',grade:3,gender:'여'},{name:'조인상',grade:3,gender:'여'},{name:'양인혁',grade:3,gender:'남'}],
-};
-
-const CELL_ORDER = ['1반','2반','3반','4반','5반','6반','고3-1','고3-2','고3-3','고3-4'];
+/* 이번 학기 반과 학생 (assets/runners-term.js). 로그인한 뒤 저장소에서 받는다 */
+let TERM = null;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ============================================================
  * 2. 인증 (PIN + 본인 선택) — dashboard.html 패턴
@@ -326,8 +307,7 @@ function fillSelect() {
   sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>';
   const groups = [
     {label:'관리자 (국장단·목사)', filter: t => t.admin},
-    {label:'고3 담임', filter: t => !t.admin && t.role.includes('담임')},
-    {label:'교사', filter: t => !t.admin && !t.role.includes('담임')},
+    {label:'교사', filter: t => !t.admin},
   ];
   groups.forEach(g => {
     const og = document.createElement('optgroup');
@@ -335,8 +315,7 @@ function fillSelect() {
     TEACHERS.filter(g.filter).forEach(t => {
       const opt = document.createElement('option');
       opt.value = t.name;
-      const cellLabel = t.cell ? ' (' + t.cell + ')' : '';
-      opt.textContent = t.name + cellLabel + ' · ' + t.role;
+      opt.textContent = t.name;
       og.appendChild(opt);
     });
     if (og.children.length > 0) sel.appendChild(og);
@@ -368,13 +347,7 @@ function logout() {
  * 3. 권한: 내가 관리할 수 있는 셀 목록
  * ============================================================ */
 function myCells(me) {
-  if (me.admin) return CELL_ORDER.slice();
-  const cells = [];
-  Object.entries(CELL_TEACHERS).forEach(([cell, t]) => {
-    if (t.homeroom === me.name || t.sub === me.name) cells.push(cell);
-  });
-  if (cells.length === 0 && me.cell) cells.push(me.cell);
-  return cells;
+  return me.admin ? TERM.order : TERM.mine;
 }
 
 /* ============================================================
@@ -407,14 +380,18 @@ async function showApp() {
   document.querySelectorAll('[data-ic]').forEach(el => { if (window.RunnersNav) el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 20); });
 
   const cellBadge = document.getElementById('my-cell-badge');
-  if (me.cell) { cellBadge.textContent = me.name + ' 선생님 · ' + me.cell; cellBadge.style.display = ''; }
-  else { cellBadge.textContent = me.name + ' 선생님'; cellBadge.style.display = ''; }
+  cellBadge.textContent = me.name + ' 선생님';
   document.getElementById('my-admin-badge').style.display = me.admin ? '' : 'none';
+  setStatus('<span class="spin"></span>불러오는 중이에요');
+  try { TERM = await RunnersGate.ready.then(() => RunnersTerm.load()); } catch (e) { console.warn(e); setStatus('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'); return; }
+  if (!TERM || !TERM.order) { setStatus('새 학기 반을 준비하고 있어요.'); return; }
+  setStatus('', '');
+  if (TERM.cell) cellBadge.textContent += ' · ' + TERM.cell;
 
   const cells = myCells(me);
   if (cells.length === 0) {
     document.getElementById('grid-root').innerHTML =
-      '<div class="footnote">배정된 반이 없어서 보여 줄 학생이 없어요. 관리자(석준원)에게 물어봐 주세요.</div>';
+      '<div class="footnote">맡은 반이 없어요. 사진은 담임과 관리자가 올릴 수 있어요.</div>';
     return;
   }
 
@@ -430,15 +407,14 @@ function renderGrid(cells, verMap) {
   const root = document.getElementById('grid-root');
   root.innerHTML = '';
   cells.forEach(cell => {
-    const students = CELL_STUDENTS[cell] || [];
+    const students = TERM.cells[cell];
     if (students.length === 0) return;
-    const ct = CELL_TEACHERS[cell];
-    const teacherLabel = ct ? (ct.homeroom + (ct.sub ? ' · ' + ct.sub : '')) : '';
+    const teacherLabel = TERM.teachers[cell].length ? '담임 ' + TERM.teachers[cell].map(esc).join(', ') : '';
 
     const group = document.createElement('div');
     group.className = 'cell-group';
     group.innerHTML =
-      '<h2>' + cell + '<span class="pill">' + students.length + '명</span>' +
+      '<h2>' + esc(cell) + '<span class="pill">' + students.length + '명</span>' +
       (teacherLabel ? '<span style="font-size:13px;color:var(--r-muted);font-weight:600;letter-spacing:-.015em">' + teacherLabel + '</span>' : '') + '</h2>';
 
     const grid = document.createElement('div');
@@ -460,9 +436,9 @@ function makeCard(s, verMap) {
   card.innerHTML =
     '<div class="avatar-wrap">' +
       '<img class="avatar" src="' + src + '" data-def="' + def + '" onerror="this.onerror=null;this.src=this.dataset.def;" alt="">' +
-      '<label class="cam" title="사진 올리기·바꾸기" aria-label="' + s.name + ' 사진 올리기">' + (window.RunnersNav ? RunnersNav.icon('camera', 17) : '') + '<input type="file" accept="image/*"></label>' +
+      '<label class="cam" title="사진 올리기·바꾸기" aria-label="' + esc(s.name) + ' 사진 올리기">' + (window.RunnersNav ? RunnersNav.icon('camera', 17) : '') + '<input type="file" accept="image/*"></label>' +
     '</div>' +
-    '<div class="name">' + s.name + '</div>' +
+    '<div class="name">' + esc(s.name) + '</div>' +
     '<div class="meta"><span class="' + gradeClass(s.grade) + '">' + s.grade + '학년</span> · ' + s.gender + '</div>' +
     '<div class="state"></div>';
 
