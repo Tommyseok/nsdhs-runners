@@ -751,7 +751,7 @@ function renderHero(me) {
   if (root.dataset.k !== T.kind) {   // 그림이 처음부터 다시 돌지 않도록 틀은 한 번만 그린다
     root.dataset.k = T.kind;
     root.innerHTML = `
-      <h2 class="r-tile-h">${me.cell ? '주일 출석 입력' : '주일 출석'} <small></small></h2>
+      <h2 class="r-tile-h">${me.cell ? '주일 출석 입력' : '주일 출석'} <small></small><a class="r-more" href="attendance-overview.html">전체 현황</a></h2>
       <div class="h-n"><b></b><span></span><em></em></div>
       <div class="h-lane"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/runner.png"><img src="assets/run/runner.webp" width="162" height="252" alt=""></picture><svg width="18" height="38" viewBox="0 0 18 38" aria-hidden="true"><path d="M2 37V3" stroke="#17171A" stroke-width="1.7" stroke-linecap="round"/><path d="M2 3L17 9L2 15Z" fill="#E0483E" stroke="#17171A" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
       <p class="h-left" hidden></p>

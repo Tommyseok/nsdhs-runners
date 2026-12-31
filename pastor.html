@@ -35,7 +35,7 @@
   .w-new { background: var(--r-accent-soft); color: var(--r-accent-ink); }
   .p-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--r-line); font-size: 14px; width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
   .p-cell:first-child .p-row { border-top: 0; }
-  .p-row .c { width: 50px; font-weight: 700; flex: none; }
+  .p-row .c { width: 60px; font-weight: 700; flex: none; }
   .p-row .n { width: 44px; font-variant-numeric: tabular-nums; font-weight: 700; flex: none; }
   .p-row .ab { flex: 1; color: var(--r-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .p-bar { height: 6px; border-radius: 4px; background: var(--r-sunken); overflow: hidden; width: 48px; flex: none; }
@@ -113,6 +113,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=1"></script>
 <script>
 const PRIVATE_KEY = 'runners2026@jesus';
 
@@ -156,95 +157,9 @@ const TEACHERS = [
   {name:'변희원', cell:null, role:'교사 (새로 오심)'},
 ];
 
-/* 학생 명단 — students.html STUDENTS와 같은 값 (c: 반, g: 학년). 장결은 assets/janggyeol.js */
-const STUDENTS = {
-  '고예나':{g:1,s:'여',rt:58,c:'4반'},
-  '곽지원':{g:3,s:'남',rt:60,c:'고3-3'},
-  '권하율':{g:1,s:'남',rt:88,c:'5반'},
-  '김강은':{g:1,s:'여',rt:100,c:'2반'},
-  '김강희':{g:1,s:'여',rt:0,c:'3반'},
-  '김나현':{g:2,s:'여',rt:0,c:'1반'},
-  '김다은':{g:3,s:'여',rt:80,c:'고3-3'},
-  '김도연':{g:2,s:'여',rt:100,c:'6반'},
-  '김도헌':{g:3,s:'남',rt:0,c:'고3-1'},
-  '김라일':{g:2,s:'남',rt:100,c:'1반'},
-  '김민채':{g:3,s:'여',rt:0,c:'고3-2'},
-  '김유진':{g:2,s:'여',rt:0,c:'5반'},
-  '김은':{g:1,s:'여',rt:0,c:'5반'},
-  '김은우':{g:3,s:'여',rt:38,c:'고3-4'},
-  '김재원':{g:1,s:'남',c:'4반'},
-  '김정록':{g:1,s:'남',rt:100,c:'2반'},
-  '김주하':{g:2,s:'여',rt:36,c:'5반'},
-  '김준수':{g:3,s:'남',rt:60,c:'고3-1'},
-  '김채은':{g:2,s:'여',rt:36,c:'1반'},
-  '김한결':{g:1,s:'남',rt:100,c:'3반'},
-  '나정인':{g:3,s:'여',rt:80,c:'고3-3'},
-  '나호윤':{g:1,s:'남',rt:83,c:'6반'},
-  '명주원':{g:3,s:'남',rt:100,c:'고3-3'},
-  '민예원':{g:2,s:'여',rt:50,c:'1반'},
-  '박동하':{g:1,s:'남',rt:18,c:'2반'},
-  '박민주':{g:1,s:'여',rt:0,c:'2반'},
-  '박서연':{g:1,s:'여',c:null,ov:1},
-  '박시우':{g:1,s:'남',rt:0,c:'6반'},
-  '박재영':{g:1,s:'남',rt:83,c:'3반'},
-  '박지웅':{g:1,s:'남',rt:100,c:'1반'},
-  '박지호':{g:3,s:'여',rt:95,c:'고3-1'},
-  '박진서':{g:3,s:'여',rt:12,c:'고3-1'},
-  '배유나':{g:2,s:'여',rt:0,c:'3반'},
-  '백결':{g:3,s:'남',rt:0,c:'고3-2'},
-  '서이수':{g:3,s:'여',rt:100,c:'고3-2'},
-  '송성모':{g:3,s:'남',rt:0,c:'고3-1'},
-  '송준원':{g:1,s:'남',rt:55,c:'4반'},
-  '심희은':{g:3,s:'여',rt:88,c:'고3-4'},
-  '안민혁':{g:1,s:'남',rt:80,c:'2반'},
-  '양소희':{g:2,s:'여',rt:100,c:'6반'},
-  '양인혁':{g:3,s:'남',rt:100,c:'고3-4'},
-  '연해준':{g:2,s:'남',rt:100,c:'4반'},
-  '오은수':{g:1,s:'여',rt:100,c:'1반'},
-  '오현우':{g:1,s:'남',rt:100,c:'4반'},
-  '오희수':{g:3,s:'여',rt:0,c:'고3-4'},
-  '원대연':{g:2,s:'남',rt:73,c:'2반'},
-  '유나린':{g:2,s:'여',rt:36,c:'5반'},
-  '유재희':{g:2,s:'여',rt:91,c:'2반'},
-  '윤서희':{g:2,s:'여',rt:33,c:'4반'},
-  '윤성하':{g:1,s:'남',rt:100,c:'5반'},
-  '이가영':{g:2,s:'여',rt:91,c:'1반'},
-  '이빛가온':{g:1,s:'남',rt:91,c:'4반'},
-  '이서현':{g:1,s:'여',rt:9,c:'1반'},
-  '이서후':{g:1,s:'여',rt:100,c:'6반'},
-  '이소민':{g:3,s:'여',rt:27,c:'고3-1'},
-  '이소현':{g:1,s:'여',rt:0,c:'1반'},
-  '이에녹':{g:3,s:'남',rt:100,c:'고3-2'},
-  '이주형':{g:1,s:'여',rt:100,c:'2반'},
-  '이준호':{g:2,s:'남',rt:18,c:'6반'},
-  '이하준':{g:1,s:'남',rt:0,c:'6반'},
-  '임소명':{g:3,s:'여',rt:25,c:'고3-1'},
-  '임태민':{g:2,s:'남',rt:0,c:'5반'},
-  '장세민':{g:3,s:'남',rt:0,c:'고3-3'},
-  '장지현':{g:2,s:'여',rt:88,c:'3반'},
-  '전지훈':{g:2,s:'남',rt:0,c:'2반'},
-  '정승빈':{g:3,s:'여',rt:100,c:'고3-2'},
-  '정원영':{g:3,s:'남',rt:0,c:'고3-3'},
-  '정태율':{g:1,s:'남',rt:100,c:'5반'},
-  '조강인':{g:3,s:'남',rt:33,c:'고3-2'},
-  '조인상':{g:3,s:'여',rt:100,c:'고3-4'},
-  '조한나':{g:1,s:'여',rt:67,c:'3반'},
-  '조혁준':{g:3,s:'남',rt:0,c:'고3-2'},
-  '주성':{g:3,s:'남',rt:0,c:'고3-3'},
-  '최가은':{g:3,s:'여',rt:62,c:'고3-4'},
-  '최민호':{g:2,s:'남',rt:67,c:'3반'},
-  '최서윤':{g:3,s:'여',rt:10,c:'고3-4'},
-  '최수지':{g:1,s:'여',rt:95,c:'4반'},
-  '최승아':{g:3,s:'여',rt:0,c:'고3-2'},
-  '최유현':{g:1,s:'여',rt:50,c:'6반'},
-  '최지윤':{g:3,s:'여',rt:10,c:'고3-4'},
-  '최지은':{g:1,s:'여',rt:50,c:'3반'},
-  '하어림':{g:1,s:'남',rt:0,c:'4반'},
-  '하은유':{g:1,s:'여',rt:100,c:'3반'},
-  '한채은':{g:3,s:'여',rt:100,c:'고3-1'},
-  '홍기진':{g:2,s:'남',rt:100,c:'6반'}
-};
-(window.RUNNERS_JANGGYEOL || []).forEach(n => { if (STUDENTS[n]) STUDENTS[n].la = 1; });
+/* 이번 학기 반과 학생 (assets/runners-term.js). 로그인한 뒤 저장소에서 받는다 */
+let TERM = null, STUDENTS = {};
+const started = () => BASE >= RunnersTerm.START;
 
 const NOTE_TYPES = { placement: '반배정 참고', relation: '관계', spirit: '신앙', family: '가정', school: '학교', attend: '출석', career: '진로', alert: '주의', health: '건강', etc: '기타' };
 const CT_FIELDS = [['school','학교'],['birthday','생일'],['phone','학생 연락처'],['parent','보호자'],['parentPhone','보호자 연락처'],['address','주소'],['family','가족'],['note','비고']];
@@ -318,16 +233,22 @@ function boot() {
 async function load() {
   const from = PastorCalc.addDays(BASE, -56);
   try {
-    const [att, prayers, notes] = await Promise.all([
+    const [T, att, prayers, notes] = await Promise.all([
+      RunnersGate.ready.then(() => RunnersTerm.load()),
       get(`attendance?select=cell,week,student,status&week=gte.${from}`),
       get('prayers?select=id,date,type,student,cell,teacher,text,share,urgent,active&active=eq.true&or=(type.is.null,type.neq.teacher)&order=date.desc'),
       get('student_notes?select=id,name,author,created_at,cipher,iv,active&active=eq.true&order=created_at.desc')
     ]);
-    ATT = {};
-    att.forEach(r => { if (r.status) (ATT[r.week] = ATT[r.week] || {})[r.student] = { status: r.status, cell: r.cell }; });
+    if (!T || !T.order) { document.getElementById('p-body').innerHTML = '<div class="r-empty">새 학기 반을 준비하고 있어요.</div>'; return; }
+    TERM = T; STUDENTS = {};
+    T.order.forEach(c => T.cells[c].forEach(x => { STUDENTS[x.name] = { g: x.grade, s: x.gender, c, la: x.la ? 1 : 0 }; }));
+    ATT = {}; // 지난 학기 기록도 지금 반으로 본다
+    att.forEach(r => { if (r.status) (ATT[r.week] = ATT[r.week] || {})[r.student] = { status: r.status, cell: STUDENTS[r.student] ? STUDENTS[r.student].c : '' }; });
     PRAYERS = prayers; NOTES = notes;
     CARE = PastorCalc.careList({ roster: STUDENTS, att: ATT, prayers: PRAYERS, notes: NOTES, base: BASE });
-    ROWS = PastorCalc.cellRows({ roster: STUDENTS, att: ATT, base: BASE, care: CARE });
+    const rows = PastorCalc.cellRows({ roster: STUDENTS, att: ATT, base: BASE, care: CARE });
+    ROWS = T.order.map(c => rows.find(r => r.cell === c) || { cell: c, total: 0, absent: [], careN: 0 });
+    if (!started()) ROWS.forEach(r => { r.entered = false; }); // 1/3 전 주일은 26년 반으로 입력했다
     render();
   } catch (e) {
     console.warn(e);
@@ -362,7 +283,7 @@ function render() {
   const entered = ROWS.filter(r => r.entered);
   const present = entered.reduce((a, r) => a + r.present, 0);
   const totalE = entered.reduce((a, r) => a + r.total, 0);
-  const notEntered = ROWS.length - entered.length;
+  const notEntered = ROWS.filter(r => r.total && !r.entered).length;
   const la = PastorCalc.longAbsentCount(STUDENTS);
   const careHtml = CARE.length
     ? CARE.map(c => kidBtn(c.name, careSub(c), `<span class="p-why ${WHY[c.reason][0]}">${WHY[c.reason][1]}</span>`)).join('')
@@ -370,7 +291,7 @@ function render() {
   const careByName = {}; CARE.forEach(c => { careByName[c.name] = c; });
   const rowsHtml = ROWS.map(r => {
     const names = Object.keys(STUDENTS).filter(n => STUDENTS[n].c === r.cell);
-    const ab = !r.entered ? '아직 입력 전' : (r.absent.length ? '결석 ' + r.absent.join(', ') : '모두 출석');
+    const who = TERM.teachers[r.cell].join(', '), ab = !r.total ? '아직 학생이 없어요' : !r.entered ? (started() ? '입력 전 · ' : '') + who : (r.absent.length ? '결석 ' + r.absent.join(', ') : '모두 출석');
     const kids = names.map(n => {
       const c = careByName[n];
       const tags = (STUDENTS[n].la ? '<span class="r-tag r-tag-note">장결</span>' : '') + (c ? ` <span class="p-why ${WHY[c.reason][0]}">${WHY[c.reason][1]}</span>` : '');
@@ -381,7 +302,7 @@ function render() {
     return `<div class="p-cell" data-cell="${esc(r.cell)}">
       <button type="button" class="p-row" data-row="${esc(r.cell)}" aria-expanded="false">
         <span class="c">${esc(r.cell)}</span>
-        <span class="n">${r.entered ? r.present + '/' + r.total : '–'}</span>
+        <span class="n">${r.entered ? r.present + '/' + r.total : r.total + '명'}</span>
         <span class="p-bar" title="최근 4주 출석률"><i style="width:${r.rate4 == null ? 0 : r.rate4}%"></i></span>
         <span class="ab">${esc(ab)}</span>
         ${r.careN ? `<span class="p-dot" title="챙길 아이">${r.careN}</span>` : ''}
@@ -393,7 +314,7 @@ function render() {
     <div class="p-mini">
       <div><b>${entered.length ? present + '<small>/' + totalE + '</small>' : '–'}</b><span>오늘 출석</span></div>
       <div><b>${CARE.length}</b><span>챙길 아이</span></div>
-      <div><b>${notEntered}</b><span>미입력 반</span></div>
+      <div><b>${started() ? notEntered : '–'}</b><span>미입력 반</span></div>
       <div><b>${la}</b><span>장결</span></div>
     </div>
     <section class="r-tile p-card">
@@ -401,7 +322,7 @@ function render() {
       <div>${careHtml}</div>
     </section>
     <section class="r-tile p-card">
-      <h2 class="r-tile-h">반별 상황<small>막대는 최근 4주 출석률</small></h2>
+      <h2 class="r-tile-h">반별 상황<small>${started() ? '' : '1/3 주일부터 · '}막대는 최근 4주 출석률</small></h2>
       <div>${rowsHtml}</div>
     </section>`;
 }
@@ -412,7 +333,7 @@ function openKid(name) {
   CUR = name;
   const s = STUDENTS[name] || {};
   const cell = s.c || '';
-  const homeroom = TEACHERS.filter(t => t.cell === cell).map(t => t.name).join(', ');
+  const homeroom = (TERM.teachers[cell] || []).join(', ');
   const weeks = PastorCalc.recentWeeks(BASE, 8);
   const boxes = weeks.map(w => {
     const rec = (ATT[w] || {})[name];
