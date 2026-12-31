@@ -264,7 +264,7 @@ function expectHtml(c) {
 /* 지원자는 수만 보인다. 이름은 지원 화면에서 안내한 대로 목사님·총무·국장단만 본다. cnt는 나를 뺀 수라 내 지원을 더한다 */
 function applyHtml(c) {
   const s = SERVE && (SERVE.seats || []).find(x => x.name === c.nm), m = SERVE && SERVE.mine;
-  if (!s || c.nm === '특별반') return '';
+  if (!s) return '';
   const mine = m && (s.kind === 'class' ? m.home && m.cls : m.sv) || [], n = s.cnt + (mine.includes(s.name) ? 1 : 0);
   return `<div><span>${s.kind === 'class' ? '담임' : '섬김'} 필요 ${s.need}명</span><b>지원 ${n}명</b></div>`;
 }
@@ -323,7 +323,7 @@ function renderBoard(data) {
   const ungrouped = [];
   for (const c of data.classes) { const fam = FAMILIES[c.nm]; if (fam) grouped[fam].push(c); else ungrouped.push(c); }
   let html = `<div class="famgroup-banner">
-    <div class="main">2027년 1학기 · 학년 혼합 <b>15개 반</b> + <b>특별반</b> + <b>새가족반</b> + <b>장결반</b></div>
+    <div class="main">2027년 1학기 · 학년 혼합 <b>15개 반</b> + <b>새가족반</b> + <b>장결반</b></div>
     <div class="sub">대가족 묶음은 아직 정하지 않았습니다</div>
     ${SERVE && SERVE.state === 'draft' ? '<div class="sub">담임 지원은 아직 열리지 않았습니다</div>' : ''}
     ${SERVE && SERVE.open && SERVE.can ? `<a class="r-btn r-btn-accent bd-go" href="../serving.html">${SERVE.mine ? '내 지망 고치기' : '지망하러 가기'}</a>` : ''}
