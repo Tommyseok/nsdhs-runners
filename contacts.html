@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko" data-theme="run" data-page="contacts" class="rg-on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://hycwzggbgnimuuhporwf.supabase.co; connect-src 'self' https://hycwzggbgnimuuhporwf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 학생 연락처</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<style>
+[hidden]{display:none!important}body{word-break:keep-all}#m{padding-top:14px;padding-bottom:40px;max-width:720px}
+h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:0 0 14px;font-size:15px;line-height:1.65;color:var(--r-muted)}
+.bk{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--r-accent-ink);cursor:pointer}
+.box{margin:0 0 18px;border-radius:16px;overflow:hidden;background:var(--r-card);box-shadow:inset 0 0 0 1px var(--r-line)}
+.g{display:flex;align-items:baseline;gap:8px;margin:20px 2px 8px;font-size:17px;letter-spacing:-.02em}.g small{font-size:13.5px;font-weight:600;color:var(--r-muted)}
+/* 학생 한 줄: 줄 전체가 눌린다 */
+.st{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:10px 14px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.st+.st{border-top:1px solid var(--r-line)}.st:active{background:var(--r-sunken)}
+.st:focus-visible,.bk:focus-visible,.act a:focus-visible{outline:2px solid var(--r-accent);outline-offset:-2px}
+.ph{flex:none;width:48px;height:48px;border-radius:14px;object-fit:cover;background:var(--r-sunken)}.w{flex:1;min-width:0}.w b{display:block;font-size:17px;letter-spacing:-.02em}.w span{display:block;font-size:14px;line-height:1.5;color:var(--r-muted)}
+.no{color:var(--r-warn-ink)!important;font-weight:600}.mo{flex:none;font-size:14px;font-weight:600;color:var(--r-accent-ink);white-space:nowrap}
+.fl{display:grid;gap:10px;margin:0 0 6px}.fl .r-input,.fl .r-select{min-height:48px;font-size:16px;background:var(--r-card);box-shadow:inset 0 0 0 1px var(--r-line)}.fl div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}.ck input{width:20px;height:20px;accent-color:var(--r-accent)}
+/* 자세한 화면 */
+.hd{display:flex;align-items:center;gap:14px;margin:4px 0 16px}.hd .ph{width:76px;height:76px;border-radius:20px}.hd h1{margin:0}.hd p{margin:2px 0 0;font-size:15px;color:var(--r-muted)}
+.it{padding:14px 16px}.it+.it{border-top:1px solid var(--r-line)}.it dt{font-size:13.5px;color:var(--r-muted)}.it dd{margin:3px 0 0;font-size:17px;line-height:1.5;overflow-wrap:anywhere}.it dd.e{font-size:15px;color:var(--r-muted)}.it dd small{font-size:15px;color:var(--r-muted)}
+.act{display:flex;gap:8px;margin-top:10px}.act a{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--r-accent-soft);color:var(--r-accent-ink);font-size:15.5px;font-weight:700;text-decoration:none}.act a+a{background:var(--r-sunken);color:var(--r-ink)}
+dl{margin:0}.at{margin:0 2px 16px;font-size:13.5px;color:var(--r-muted)}
+/* 고치기, 시트에서 넣기 */
+.fm{padding:18px 16px 6px}.fm .r-input,.fm .r-select,.fm textarea{font-size:16px;min-height:48px}.fm .bd{display:grid;grid-template-columns:1fr 104px;gap:8px}.pa{display:grid;grid-template-columns:104px 1fr;gap:8px;margin:0 0 14px}.pa .r-input:last-child{grid-column:1/-1}.fm fieldset{margin:0;padding:0;border:0}.fm legend{padding:0;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--r-ink2)}
+.er{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--r-warn-soft);color:var(--r-warn-ink);font-size:15px;line-height:1.6}.ok{background:var(--r-accent-soft);color:var(--r-accent-ink)}.bs{display:grid;gap:8px}
+.rs{margin:0;padding:0;list-style:none}.rs li{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;font-size:15.5px}.rs li+li{border-top:1px solid var(--r-line)}.rs span{color:var(--r-muted);text-align:right}
+@media(min-width:640px){.fl{grid-template-columns:1fr 1fr}.fl .ck{grid-column:1/-1}}
+</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=3"></script>
+<div data-r-nav></div>
+<main class="r-wrap" id="m"><p class="d">불러오는 중</p></main>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-contact.js"></script>
+<script src="assets/contacts-sheet.js?v=1"></script>
+<script>
+/* 학생 연락처. 이 파일에는 학생 이름도 연락처도 없다. 저장소(hs_student_contacts)가 로그인한 분을 확인하고 볼 수 있는 학생만 준다.
+   받은 연락처는 이 화면에만 두고 휴대폰에 저장하지 않는다. 주소창에도 이름을 넣지 않는다 */
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), C = RunnersContact, M = $('m');
+let D = null, VER = {}, F = { q: '', cls: '', grade: '', none: false }, Y = 0, dirty = false;
+const hex = n => [...new TextEncoder().encode(n)].map(b => b.toString(16).padStart(2, '0')).join('');
+const pic = s => { const v = VER[hex(s.name)]; return v ? RunnersAuth.client.storage.from('student-photos').getPublicUrl(hex(s.name) + '.jpg').data.publicUrl + '?v=' + encodeURIComponent(v) : RunFaces.by(s.name, s.sex); };
+const face = s => `<img class="ph" src="${esc(pic(s))}" data-f="${esc(RunFaces.by(s.name, s.sex))}" alt="" loading="lazy">`;
+const has = s => !!(s.phone || s.parents.some(p => p.phone)), sub = s => [s.grade, s.school].filter(Boolean).join(' · ');
+const WHY = e => e.code === '42501' ? '이 학생의 연락처를 고칠 수 없습니다. 맡은 반이 바뀌었는지 확인해 주세요.' : e.message === 'lineup_open' ? '편성표 잠금을 마친 뒤부터 저장할 수 있습니다. 총무에게 알려 주세요.' : e.code === '23514' ? '저장하지 못했습니다. 번호와 생일을 다시 확인해 주세요.' : '저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.';
+
+/* ---- 목록 ---- */
+const row = s => `<button type="button" class="st" data-i="${D.list.indexOf(s)}">${face(s)}<span class="w"><b>${esc(s.name)}</b>${sub(s) ? `<span>${esc(sub(s))}</span>` : ''}${has(s) ? '' : '<span class="no">연락처 없음</span>'}</span><span class="mo">자세히 보기 ›</span></button>`;
+const hit = s => (!F.cls || s.cls === F.cls) && (!F.grade || s.grade === F.grade) && (!F.none || !has(s)) && (!F.q || [s.name, s.school, ...s.parents.map(p => p.name)].some(x => (x || '').replace(/\s/g, '').includes(F.q.replace(/\s/g, ''))));
+function rows() {
+  const l = D.all ? D.list.filter(hit) : D.list, cs = D.cls.filter(c => l.some(s => s.cls === c));
+  $('ls').innerHTML = cs.map(c => { const x = l.filter(s => s.cls === c); return `<h2 class="g">${esc(c)} <small>${x.length}명</small></h2><div class="box">${x.map(row).join('')}</div>`; }).join('') || '<p class="d" style="padding:14px 2px">맞는 학생이 없습니다.</p>';
+  if ($('n')) $('n').textContent = l.length + '명';
+}
+function list() {
+  dirty = false;
+  const none = D.list.filter(s => !has(s)).length;
+  const head = `<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>${D.all ? '학생 연락처' : '우리 반 연락처'}</h1></div>`;
+  if (!D.list.length) { M.innerHTML = head + `<p class="d">${D.wait ? '아직 준비하고 있습니다. 준비를 마치면 맡은 반 학생의 연락처가 여기에 열립니다.' : '맡은 반이 없습니다. 반을 맡은 선생님께 그 반 학생의 연락처가 보이는 화면입니다.'}</p>`; return; }
+  M.innerHTML = head + (D.all ? `<div class="fl"><input class="r-input" id="q" type="search" placeholder="학생, 보호자, 학교 이름" aria-label="찾기" autocomplete="off" value="${esc(F.q)}"><div><select class="r-select" id="fc" aria-label="반"><option value="">모든 반</option>${D.cls.map(c => `<option${c === F.cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><select class="r-select" id="fg" aria-label="학년"><option value="">모든 학년</option>${['고1', '고2', '고3'].map(g => `<option${g === F.grade ? ' selected' : ''}>${g}</option>`).join('')}</select></div><label class="ck"><input type="checkbox" id="fn"${F.none ? ' checked' : ''}>연락처 없는 학생만 (${none}명)</label></div><p class="at" style="margin:0 2px" id="n" role="status"></p>` : '')
+    + '<div id="ls"></div>' + (D.put ? '<button type="button" class="r-btn r-btn-soft r-btn-block" id="sh">시트에서 넣기</button>' : '') + (D.all ? '' : '<p class="at" style="margin-top:14px">맡은 반 학생만 보입니다. 다른 분께 전하거나 캡처해서 올리지 말아 주세요.</p>');
+  rows();
+  if (D.all) { $('q').oninput = e => { F.q = e.target.value.trim(); rows(); }; $('fc').onchange = e => { F.cls = e.target.value; rows(); }; $('fg').onchange = e => { F.grade = e.target.value; rows(); }; $('fn').onchange = e => { F.none = e.target.checked; rows(); }; }
+  if (D.put) $('sh').onclick = () => go({ v: 'sheet' });
+}
+
+/* ---- 자세한 화면 ---- */
+const item = (t, v, more = '') => `<div class="it"><dt>${esc(t)}</dt><dd${v ? '' : ' class="e"'}>${v || '아직 없음'}</dd>${more}</div>`;
+const call = (n, who) => n ? `<div class="act"><a href="tel:${esc(n)}" aria-label="${esc(who)} 전화">전화</a><a href="sms:${esc(n)}" aria-label="${esc(who)} 문자">문자</a></div>` : '';
+function one(i) {
+  dirty = false; const s = D.list[i]; if (!s) return list();
+  const ps = s.parents.length ? s.parents.map(p => item(p.rel || '보호자', [esc(p.name), p.phone ? esc(C.phoneText(p.phone)) : '<small>번호 없음</small>'].filter(Boolean).join(' · '), call(p.phone, p.rel || '보호자'))).join('') : item('보호자', '');
+  M.innerHTML = `<button type="button" class="bk" data-back>‹ 목록</button><div class="hd">${face(s)}<div><h1>${esc(s.name)}</h1><p>${esc([s.cls, s.grade].filter(Boolean).join(' · '))}</p></div></div>
+  <dl class="box">${item('학생 번호', esc(C.phoneText(s.phone)), call(s.phone, '학생'))}${ps}</dl>
+  <dl class="box">${item('학교', esc(s.school))}${item('생일', esc(C.birthText(s.birthday, s.calendar)))}${item('주소', esc(s.address), s.address ? `<div class="act"><a href="https://map.kakao.com/link/search/${encodeURIComponent(s.address)}" target="_blank" rel="noopener noreferrer">지도 열기</a></div><p class="at" style="margin:8px 0 0">누르면 주소가 카카오맵으로 전달됩니다.</p>` : '')}</dl>
+  ${s.at ? `<p class="at">마지막 수정 ${esc(s.at)}${s.by ? ' · ' + esc(s.by) : ''}</p>` : ''}<button type="button" class="r-btn r-btn-soft r-btn-block" id="ed">고치기</button>`;
+  $('ed').onclick = () => go({ v: 'edit', i });
+}
+
+/* ---- 고치기 ---- */
+const REL = ['아버지', '어머니', '보호자'];
+const pa = p => `<div class="pa"><select class="r-select" data-k="rel" aria-label="관계">${[...new Set([...REL, p.rel || '보호자'])].map(r => `<option${r === (p.rel || '보호자') ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select><input class="r-input" data-k="name" maxlength="30" placeholder="성함" aria-label="보호자 성함" autocomplete="off" value="${esc(p.name)}"><input class="r-input" data-k="phone" type="tel" inputmode="tel" placeholder="전화번호" aria-label="보호자 전화번호" autocomplete="off" value="${esc(C.phoneText(p.phone))}"></div>`;
+function edit(i) {
+  const s = D.list[i]; if (!s) return list(); dirty = false;
+  const ps = s.parents.length ? s.parents : [{ rel: '아버지' }, { rel: '어머니' }], f = (k, t, v, x = '') => `<div class="r-field"><label for="e-${k}">${t}</label><input class="r-input" id="e-${k}" autocomplete="off" value="${esc(v)}" ${x}></div>`;
+  M.innerHTML = `<button type="button" class="bk" data-back>‹ 취소</button><h1>${esc(s.name)} 고치기</h1><form class="box fm" id="f" novalidate autocomplete="off">${f('phone', '학생 번호', C.phoneText(s.phone), 'type="tel" inputmode="tel"')}
+  <fieldset><legend>보호자</legend><div id="ps">${ps.map(pa).join('')}</div><button type="button" class="r-btn r-btn-soft" id="ad" style="margin-bottom:16px">보호자 추가</button></fieldset>
+  ${f('school', '학교', s.school, 'maxlength="40"')}<div class="r-field"><label for="e-birthday">생일</label><div class="bd"><input class="r-input" id="e-birthday" autocomplete="off" placeholder="2010-03-14 또는 3/14" value="${esc(s.birthday)}"><select class="r-select" id="e-calendar" aria-label="양력 음력"><option value="">모름</option><option value="solar"${s.calendar === 'solar' ? ' selected' : ''}>양력</option><option value="lunar"${s.calendar === 'lunar' ? ' selected' : ''}>음력</option></select></div></div>
+  <div class="r-field"><label for="e-address">주소</label><textarea class="r-textarea" id="e-address" rows="2" maxlength="200" autocomplete="off">${esc(s.address)}</textarea></div><p class="er" id="er" role="alert" hidden></p><button class="r-btn r-btn-accent r-btn-block" style="margin-bottom:12px">저장</button></form>`;
+  const add = () => { $('ad').hidden = $('ps').children.length >= 4; }; add();
+  $('ad').onclick = () => { $('ps').insertAdjacentHTML('beforeend', pa({})); add(); };
+  $('f').oninput = () => { dirty = true; };
+  $('f').onsubmit = async e => {
+    e.preventDefault(); const say = (t, el) => { $('er').hidden = !t; $('er').textContent = t; if (el) el.focus(); }, v = k => $('e-' + k).value.trim(), p = {}, tel = el => { const x = el.value.trim(); return x ? C.phone(x) || null : ''; };
+    const ph = tel($('e-phone')); if (ph === null) return say('학생 번호를 확인해 주세요.', $('e-phone'));
+    const bd = v('birthday') ? C.birth(v('birthday')) : ''; if (v('birthday') && !bd) return say('생일을 2010-03-14 또는 3/14처럼 적어 주세요.', $('e-birthday'));
+    const parents = []; for (const x of $('ps').children) { const k = n => x.querySelector(`[data-k=${n}]`), t = tel(k('phone')); if (t === null) return say('보호자 전화번호를 확인해 주세요.', k('phone')); if (k('name').value.trim() || t) parents.push({ rel: k('rel').value, name: k('name').value.trim(), phone: t }); }
+    const n = { phone: ph, school: v('school'), birthday: bd, calendar: bd ? v('calendar') : '', address: v('address').replace(/\s+/g, ' '), parents };
+    for (const k in n) if (JSON.stringify(n[k] || '') !== JSON.stringify(k === 'parents' ? s.parents.map(q => ({ rel: q.rel || '보호자', name: q.name || '', phone: q.phone || '' })) : s[k] || '')) p[k] = n[k] || null;
+    if (!Object.keys(p).length) { dirty = false; return history.back(); }
+    const b = $('f').querySelector('button:not([type])'); b.disabled = true; b.textContent = '저장하는 중'; say('');
+    try { Object.assign(s, await RunnersAuth.rpc('hs_student_contact_save', { student: s.name, patch: p })); dirty = false; history.back(); }
+    catch (x) { console.warn('save', x.code); say(WHY(x)); b.disabled = false; b.textContent = '저장'; }
+  };
+}
+
+/* ---- 시트에서 넣기 (총무만) ---- */
+function sheet() {
+  dirty = false; let R = null;
+  M.innerHTML = `<button type="button" class="bk" data-back>‹ 목록</button><h1>시트에서 넣기</h1><p class="d">교적부 시트에서 제목 줄까지 함께 선택해 복사한 뒤 아래에 붙여 넣으세요. 이미 있는 내용은 그대로 두고 빈칸만 채웁니다.</p><div class="box fm"><div class="r-field"><label for="tx">붙여 넣기</label><textarea class="r-textarea" id="tx" rows="6" autocomplete="off" spellcheck="false"></textarea></div><button type="button" class="r-btn r-btn-accent r-btn-block" id="rd" style="margin-bottom:12px">읽어 보기</button></div><div id="pv" aria-live="polite"></div>`;
+  $('tx').oninput = () => { dirty = true; $('pv').innerHTML = ''; R = null; };
+  $('rd').onclick = () => {
+    R = ContactsSheet.read($('tx').value, D.list.map(s => s.name)); if (R.error) { $('pv').innerHTML = `<p class="er" role="alert">${esc(R.error)}</p>`; return; }
+    const left = D.list.filter(s => !R.rows.some(r => r.name === s.name)).length, li = (a, b) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`, sec = (t, x) => x ? `<h2 class="g">${t}</h2><ul class="box rs">${x}</ul>` : '';
+    $('pv').innerHTML = sec(`${R.rows.length}명을 읽었습니다`, R.fields.map(([k, n]) => li(k, n + '명')).join('') + li('이 시트에 없는 27년 학생', left + '명')) + sec('읽지 못한 값', R.bad.map(b => li(b.name, b.what.join(', '))).join('')) + sec('27년 명단에 없는 이름 (넣지 않음)', R.unknown.length ? li(R.unknown.length + '명', R.unknown.join(', ')) : '') + sec('두 번 나온 이름 (첫 줄만 넣음)', R.twice.length ? li(R.twice.length + '명', R.twice.join(', ')) : '') + sec('쓰지 않은 칸', R.skipped.length ? li(R.skipped.length + '칸', R.skipped.join(', ')) : '')
+      + `<button type="button" class="r-btn r-btn-accent r-btn-block" id="pt">${R.rows.length}명 넣기</button>`;
+    $('pt').onclick = async () => {
+      const b = $('pt'); b.disabled = true; b.textContent = '넣는 중';
+      try { const r = await RunnersAuth.rpc('hs_student_contacts_put', { rows: R.rows }); $('tx').value = ''; R = null; dirty = false; await fetchAll(); $('pv').innerHTML = `<p class="er ok" role="status">${+r.saved}명을 넣었습니다.${+r.same ? ` ${+r.same}명은 이미 있어서 그대로 두었습니다.` : ''} 아직 번호가 없는 학생은 ${D.list.filter(s => !has(s)).length}명입니다.</p><button type="button" class="r-btn r-btn-soft r-btn-block" data-back>목록으로</button>`; }
+      catch (x) { console.warn('put', x.code); b.insertAdjacentHTML('beforebegin', `<p class="er" role="alert">${esc(WHY(x))}</p>`); b.disabled = false; b.textContent = '다시 넣기'; }
+    };
+  };
+}
+
+/* ---- 화면 옮기기. 휴대폰 뒤로 가기로 돌아온다 ---- */
+const SHOW = { list, one, edit, sheet };
+function show(st) { const v = st && SHOW[st.v] ? st.v : 'list'; if (v === 'sheet' && !D.put) return list(); SHOW[v](st && st.i); if (v === 'list') scrollTo(0, Y); else scrollTo(0, 0); }
+let at = null;
+function go(st) { if (!at || at.v === 'list') Y = scrollY; history.pushState(st, ''); at = st; show(st); }
+addEventListener('popstate', e => {
+  if (!D) return;
+  if (dirty && !confirm('적은 내용을 저장하지 않고 나갈까요?')) { history.pushState(at, ''); return; }
+  dirty = false; at = e.state; show(at);
+});
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+M.addEventListener('click', e => { const s = e.target.closest('.st'); if (s) return go({ v: 'one', i: +s.dataset.i }); if (e.target.closest('[data-back]')) history.back(); });
+M.addEventListener('error', e => { const i = e.target; if (i.dataset && i.dataset.f) { const f = i.dataset.f; delete i.dataset.f; i.src = f; } }, true);
+
+async function fetchAll() { const d = await RunnersAuth.rpc('hs_student_contacts'); d.list.forEach(s => { s.parents = s.parents || []; }); D = d; }
+async function load() {
+  try {
+    await Promise.all([fetchAll(), RunnersAuth.client.storage.from('student-photos').list('', { limit: 1000 }).then(r => (r.data || []).forEach(o => { VER[o.name.replace(/\.jpg$/, '')] = o.updated_at || '1'; })).catch(() => {})]);
+    history.replaceState(null, ''); at = null; list();
+  } catch (e) { console.warn('contacts', e.code); M.innerHTML = '<h1>학생 연락처</h1><p class="d" role="alert">불러오지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>'; $('re').onclick = load; }
+}
+/* 로그아웃하면 카카오 로그인도 끊고 화면을 비운다. 뒤로 가기로 옛 화면이 살아나면 새로 확인한다 */
+RunnersNav.onLogout = async () => { D = null; dirty = false; M.innerHTML = ''; try { localStorage.removeItem('mock_teacher'); } catch (e) {} try { await RunnersAuth.signOut(); } catch (e) { console.warn('logout'); } location.replace('dashboard.html'); };
+addEventListener('pageshow', e => { if (e.persisted) { M.innerHTML = ''; location.reload(); } });
+RunnersGate.ready.then(load);
+</script>
+</body>
+</html>
