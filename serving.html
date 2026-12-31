@@ -108,7 +108,7 @@ admin:()=>W?AD():'<p class="d" role="status">불러오고 있습니다.</p>'};
 function home1(){S.home=true;S.sv=S.sv.filter(n=>!SOLO(n));R()}
 function pick(n){const i=S.cls.indexOf(n);i<0?S.cls.push(n):S.cls.splice(i,1);R()}
 function tog(n){HINT="";if(LOCK(n)){HINT=n;return R()}const o=SAME(n),i=S.sv.indexOf(n);o?S.sv.splice(S.sv.indexOf(o),1,n):i<0?S.sv.push(n):S.sv.splice(i,1);R()}
-const MSG={closed:"지금은 받지 않습니다. 화면을 새로 열어 주세요.",invalid:"고른 내용을 다시 확인해 주세요.",full:"이 자리는 이미 찼습니다. 먼저 정한 분을 빼 주세요.",heavy:"담임은 담임도 가능한 섬김만 맡을 수 있습니다.",many:"더 맡을 수 없습니다. 담임은 하나, 담임이 아닌 분은 두 가지까지입니다. 담임도 간식과 촬영, 맞이와 촬영, 예배 전 기도와 예배 PPT, 말씀 요약과 다른 섬김은 함께 맡을 수 있습니다.",slot:"동시에 할 수 있는 섬김이 아닙니다. 이미 정한 섬김과 시간이 겹칩니다.",solo:"찬양팀과 장결반은 전담이라 다른 섬김과 함께 맡을 수 없습니다. 찬양팀은 음향 · 영상만 함께 맡을 수 있습니다.",due:"마감일은 오늘 이후로 골라 주세요."};
+const MSG={closed:"지금은 받지 않습니다. 화면을 새로 열어 주세요.",invalid:"고른 내용을 다시 확인해 주세요.",full:"이 자리는 이미 찼습니다. 먼저 정한 분을 빼 주세요.",heavy:"담임은 담임도 가능한 섬김만 맡을 수 있습니다.",many:"더 맡을 수 없습니다. 담임은 하나, 담임이 아닌 분은 두 가지까지입니다. 담임도 간식과 촬영, 맞이와 촬영, 예배 전 기도와 예배 PPT, 홀 정비와 음향 · 영상, 말씀 요약과 다른 섬김은 함께 맡을 수 있습니다.",slot:"동시에 할 수 있는 섬김이 아닙니다. 이미 정한 섬김과 시간이 겹칩니다.",solo:"찬양팀과 장결반은 전담이라 음향 · 영상만 함께 맡을 수 있습니다.",due:"마감일은 오늘 이후로 골라 주세요."};
 const bad=e=>{console.warn(e);return MSG[e.message]||(e.code==="42501"?"이 일을 할 수 있는 권한이 없습니다.":"저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.")};
 async function run(f){if(busy)return;busy=true;document.querySelectorAll("#m button,#m select").forEach(b=>{b.disabled=true});let msg="";try{await f()}catch(e){msg=bad(e)}busy=false;R();if(msg&&$("err"))$("err").textContent=msg}
 const save=()=>run(async()=>{await RunnersAuth.rpc("hs_serve_save",{home:S.home,any_ok:S.home?S.any:true,cls:S.home?S.cls:[],sv:S.sv,memo:S.memo});D=await RunnersAuth.rpc("hs_serve");history.replaceState(null,"","#done");scrollTo(0,0)});
@@ -127,10 +127,10 @@ const NOW=(p,k)=>{const s=SVD(p,k),e=BE[k][p.id];if(W.write&&e&&eqs(e.b,s)&&e.v.
 return!n||W.people.filter(q=>q.seats.includes(n)).length>=wseat(n).need||(k==="class"&&NOW(p,"serve").some(SOLO))?[]:[n]};
 /* 돌아가며 맡는 섬김은 한 주에 한 분이면 된다. 이런 섬김끼리는 시간이 겹쳐도 주를 나누어 함께 맡을 수 있다(저장소 serve27_seats.turn과 같게) */
 const TURN=["간식","예배 전 기도","음향 · 영상","예배 PPT","촬영"],CLASH=(a,b)=>!(TURN.includes(a)&&TURN.includes(b))&&!PAIR(a,b)&&TMS(a).some(t=>TMS(b).includes(t));
-/* 담임도 함께 맡을 수 있는 짝(저장소 serve27_pair와 같게): 간식과 촬영, 맞이와 촬영, 예배 전 기도와 예배 PPT, 말씀 요약과 다른 섬김 */
-const PAIR=(a,b)=>a!==b&&!SOLO(a)&&!SOLO(b)&&([a,b].includes("말씀 요약")||[["간식","촬영"],["예배 전 기도","예배 PPT"]].some(l=>l.includes(a)&&l.includes(b))||(a==="촬영"&&b.startsWith("맞이"))||(b==="촬영"&&a.startsWith("맞이")));
-/* 전담끼리는 함께 못 맡는다. 찬양팀 담당과 음향 · 영상만 된다(저장소 serve27_solo_ok와 같게) */
-const ALONE=(a,b)=>!!(SOLO(a)||SOLO(b))&&!(a!==b&&[a,b].every(x=>x==="찬양팀 담당"||x==="음향 · 영상"));
+/* 담임도 함께 맡을 수 있는 짝(저장소 serve27_pair와 같게): 간식과 촬영, 맞이와 촬영, 예배 전 기도와 예배 PPT, 홀 정비와 음향 · 영상, 말씀 요약과 다른 섬김 */
+const PAIR=(a,b)=>a!==b&&!SOLO(a)&&!SOLO(b)&&([a,b].includes("말씀 요약")||[["간식","촬영"],["예배 전 기도","예배 PPT"],["홀 정비 · 의자","음향 · 영상"]].some(l=>l.includes(a)&&l.includes(b))||(a==="촬영"&&b.startsWith("맞이"))||(b==="촬영"&&a.startsWith("맞이")));
+/* 전담끼리는 함께 못 맡는다. 찬양팀 담당과 장결반은 저마다 음향 · 영상만 함께 된다(저장소 serve27_solo_ok와 같게) */
+const ALONE=(a,b)=>!!(SOLO(a)||SOLO(b))&&!(a!==b&&[a,b].includes("음향 · 영상")&&[a,b].some(x=>x==="찬양팀 담당"||x==="장결반"));
 /* 1/3~5/30 주일마다 섬김표를 짤 수 있는지 본다. 못 오는 날은 남긴 말에 적힌 날짜 */
 const SUN=Array.from({length:22},(_,i)=>{const d=new Date(Date.UTC(2027,0,3+7*i));return`${d.getUTCMonth()+1}/${d.getUTCDate()}`}),AWAY=p=>[...((p.apply&&p.apply.memo)||"").matchAll(/(\d{1,2})\s*(?:\/|월\s*)\s*(\d{1,2})/g)].map(m=>`${+m[1]}/${+m[2]}`).filter((d,i,l)=>SUN.includes(d)&&l.indexOf(d)===i);
 function WEEKS(){const M=W.seats.filter(s=>s.kind==="serve").map(s=>[s.name,AT(s.name).map(p=>({id:p.id,a:AWAY(p)}))]).filter(x=>x[1].length),out=[];
