@@ -152,6 +152,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=2"></script>
 
 <script>
 /* ============================================================
@@ -243,8 +244,7 @@ function fillSelect() {
     TEACHERS.filter(g.filter).forEach(t => {
       const opt = document.createElement('option');
       opt.value = t.name;
-      const cellLabel = t.cell ? ' (' + t.cell + ')' : '';
-      opt.textContent = t.name + cellLabel + ' · ' + t.role;
+      opt.textContent = t.name;
       og.appendChild(opt);
     });
     if (og.children.length > 0) sel.appendChild(og);
@@ -311,7 +311,9 @@ async function showApp() {
 
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
-  document.getElementById('my-badge').textContent = me.name + ' 선생님' + (me.cell ? ' · ' + me.cell : '');
+  const nameTag = document.getElementById('my-badge');
+  nameTag.textContent = me.name + ' 선생님';
+  RunnersTerm.load().then(T => { if (T && T.cell) nameTag.textContent = me.name + ' 선생님 · ' + T.cell; }).catch(e => console.warn('term', e)); // 이번 학기 반
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
 
   await loadLessons();

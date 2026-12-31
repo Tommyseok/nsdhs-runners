@@ -221,6 +221,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=2"></script>
 <script>
 /* ============================================================
  * 0. Supabase 헬퍼 (SDK 없이 REST)
@@ -316,8 +317,7 @@ function fillSelect() {
   sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>';
   const groups = [
     {label:'국장단', filter: t => t.admin},
-    {label:'고3 담임', filter: t => !t.admin && t.role.includes('담임')},
-    {label:'교사', filter: t => !t.admin && !t.role.includes('담임')},
+    {label:'교사', filter: t => !t.admin},
   ];
   groups.forEach(g => {
     const og = document.createElement('optgroup');
@@ -325,8 +325,7 @@ function fillSelect() {
     TEACHERS.filter(g.filter).forEach(t => {
       const opt = document.createElement('option');
       opt.value = t.name;
-      const cellLabel = t.cell ? ' (' + t.cell + ')' : '';
-      opt.textContent = t.name + cellLabel + ' · ' + t.role;
+      opt.textContent = t.name;
       og.appendChild(opt);
     });
     if (og.children.length > 0) sel.appendChild(og);
@@ -392,7 +391,9 @@ async function showApp() {
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
-  document.getElementById('my-badge').textContent = me.name + ' 선생님' + (me.cell ? ' · ' + me.cell : '');
+  const nameTag = document.getElementById('my-badge');
+  nameTag.textContent = me.name + ' 선생님';
+  RunnersTerm.load().then(T => { if (T && T.cell) nameTag.textContent = me.name + ' 선생님 · ' + T.cell; }).catch(e => console.warn('term', e)); // 이번 학기 반
   document.getElementById('ms-store').innerHTML = storeSelectHtml('');
 
   await loadSessions();
