@@ -108,7 +108,7 @@ admin:()=>W?AD():'<p class="d" role="status">불러오고 있습니다.</p>'};
 function home1(){S.home=true;S.sv=S.sv.filter(n=>!SOLO(n));R()}
 function pick(n){const i=S.cls.indexOf(n);i<0?S.cls.push(n):S.cls.splice(i,1);R()}
 function tog(n){HINT="";if(LOCK(n)){HINT=n;return R()}const o=SAME(n),i=S.sv.indexOf(n);o?S.sv.splice(S.sv.indexOf(o),1,n):i<0?S.sv.push(n):S.sv.splice(i,1);R()}
-const MSG={closed:"지금은 받지 않습니다. 화면을 새로 열어 주세요.",invalid:"고른 내용을 다시 확인해 주세요.",full:"이 자리는 이미 찼습니다. 먼저 정한 분을 빼 주세요.",heavy:"담임은 담임도 가능한 섬김만 맡을 수 있습니다.",many:"더 맡을 수 없습니다. 담임은 하나, 담임이 아닌 분은 두 가지까지입니다. 담임도 간식과 촬영, 예배 전 기도와 예배 PPT, 말씀 요약과 다른 섬김은 함께 맡을 수 있습니다.",slot:"동시에 할 수 있는 섬김이 아닙니다. 이미 정한 섬김과 시간이 겹칩니다.",solo:"찬양팀과 장결반은 전담이라 다른 섬김과 함께 맡을 수 없습니다.",due:"마감일은 오늘 이후로 골라 주세요."};
+const MSG={closed:"지금은 받지 않습니다. 화면을 새로 열어 주세요.",invalid:"고른 내용을 다시 확인해 주세요.",full:"이 자리는 이미 찼습니다. 먼저 정한 분을 빼 주세요.",heavy:"담임은 담임도 가능한 섬김만 맡을 수 있습니다.",many:"더 맡을 수 없습니다. 담임은 하나, 담임이 아닌 분은 두 가지까지입니다. 담임도 간식과 촬영, 맞이와 촬영, 예배 전 기도와 예배 PPT, 말씀 요약과 다른 섬김은 함께 맡을 수 있습니다.",slot:"동시에 할 수 있는 섬김이 아닙니다. 이미 정한 섬김과 시간이 겹칩니다.",solo:"찬양팀과 장결반은 전담이라 다른 섬김과 함께 맡을 수 없습니다. 찬양팀은 음향 · 영상만 함께 맡을 수 있습니다.",due:"마감일은 오늘 이후로 골라 주세요."};
 const bad=e=>{console.warn(e);return MSG[e.message]||(e.code==="42501"?"이 일을 할 수 있는 권한이 없습니다.":"저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.")};
 async function run(f){if(busy)return;busy=true;document.querySelectorAll("#m button,#m select").forEach(b=>{b.disabled=true});let msg="";try{await f()}catch(e){msg=bad(e)}busy=false;R();if(msg&&$("err"))$("err").textContent=msg}
 const save=()=>run(async()=>{await RunnersAuth.rpc("hs_serve_save",{home:S.home,any_ok:S.home?S.any:true,cls:S.home?S.cls:[],sv:S.sv,memo:S.memo});D=await RunnersAuth.rpc("hs_serve");history.replaceState(null,"","#done");scrollTo(0,0)});
@@ -126,9 +126,11 @@ const SVD=(p,k)=>p.seats.filter(n=>wseat(n).kind===k),WISH=(p,k)=>!p.apply?[]:k=
 const NOW=(p,k)=>{const s=SVD(p,k),e=BE[k][p.id];if(W.write&&e&&eqs(e.b,s))return e.v;if(s.length||!W.write)return s;const n=WISH(p,k)[0];
 return!n||W.people.filter(q=>q.seats.includes(n)).length>=wseat(n).need||(k==="class"&&NOW(p,"serve").some(SOLO))?[]:[n]};
 /* 돌아가며 맡는 섬김은 한 주에 한 분이면 된다. 이런 섬김끼리는 시간이 겹쳐도 주를 나누어 함께 맡을 수 있다(저장소 serve27_seats.turn과 같게) */
-const TURN=["간식","예배 전 기도","음향 · 영상","예배 PPT","촬영"],CLASH=(a,b)=>!(TURN.includes(a)&&TURN.includes(b))&&TMS(a).some(t=>TMS(b).includes(t));
-/* 담임도 함께 맡을 수 있는 짝(저장소 serve27_pair와 같게): 간식과 촬영, 예배 전 기도와 예배 PPT, 말씀 요약과 다른 섬김 */
-const PAIR=(a,b)=>a!==b&&!SOLO(a)&&!SOLO(b)&&([a,b].includes("말씀 요약")||[["간식","촬영"],["예배 전 기도","예배 PPT"]].some(l=>l.includes(a)&&l.includes(b)));
+const TURN=["간식","예배 전 기도","음향 · 영상","예배 PPT","촬영"],CLASH=(a,b)=>!(TURN.includes(a)&&TURN.includes(b))&&!PAIR(a,b)&&TMS(a).some(t=>TMS(b).includes(t));
+/* 담임도 함께 맡을 수 있는 짝(저장소 serve27_pair와 같게): 간식과 촬영, 맞이와 촬영, 예배 전 기도와 예배 PPT, 말씀 요약과 다른 섬김 */
+const PAIR=(a,b)=>a!==b&&!SOLO(a)&&!SOLO(b)&&([a,b].includes("말씀 요약")||[["간식","촬영"],["예배 전 기도","예배 PPT"]].some(l=>l.includes(a)&&l.includes(b))||(a==="촬영"&&b.startsWith("맞이"))||(b==="촬영"&&a.startsWith("맞이")));
+/* 전담끼리는 함께 못 맡는다. 찬양팀 담당과 음향 · 영상만 된다(저장소 serve27_solo_ok와 같게) */
+const ALONE=(a,b)=>!!(SOLO(a)||SOLO(b))&&!(a!==b&&[a,b].every(x=>x==="찬양팀 담당"||x==="음향 · 영상"));
 /* 1/3~5/30 주일마다 섬김표를 짤 수 있는지 본다. 못 오는 날은 남긴 말에 적힌 날짜 */
 const SUN=Array.from({length:22},(_,i)=>{const d=new Date(Date.UTC(2027,0,3+7*i));return`${d.getUTCMonth()+1}/${d.getUTCDate()}`}),AWAY=p=>[...((p.apply&&p.apply.memo)||"").matchAll(/(\d{1,2})\s*(?:\/|월\s*)\s*(\d{1,2})/g)].map(m=>`${+m[1]}/${+m[2]}`).filter((d,i,l)=>SUN.includes(d)&&l.indexOf(d)===i);
 function WEEKS(){const M=W.seats.filter(s=>s.kind==="serve").map(s=>[s.name,AT(s.name).map(p=>({id:p.id,a:AWAY(p)}))]).filter(x=>x[1].length),out=[];
@@ -138,7 +140,7 @@ const e=[...miss,...(best||[])];if(e.length)out.push([d,e])});return out}
 const AT=n=>BQ().filter(p=>NOW(p,wseat(n).kind).includes(n)),RKN=(p,n)=>WISH(p,wseat(n).kind).indexOf(n)+1,DIFF=k=>BQ().map(p=>({p,add:NOW(p,k).filter(n=>!SVD(p,k).includes(n)),del:SVD(p,k).filter(n=>!NOW(p,k).includes(n))})).filter(x=>x.add.length||x.del.length);
 const keepB=()=>{try{localStorage.setItem(BKEY,JSON.stringify(BE))}catch(e){}},setB=(p,k,v,a)=>{BE[k][p.id]={v,b:SVD(p,k),...(a?{a:1}:{})}},snap=()=>{BU.push(JSON.stringify(BE));if(BU.length>50)BU.shift()};
 function CHK(p,n,from){const c=NOW(p,"class"),v=NOW(p,"serve");if(wseat(n).kind==="class")return v.some(SOLO)?`${p.name} 선생님은 ${v.find(SOLO)}을 맡고 계십니다. 전담이라 섬김에서 먼저 빼 주세요.`:v.length>1&&!PAIR(v[0],v[1])?`${p.name} 선생님은 섬김을 두 가지 맡고 계십니다. 섬김에서 하나를 먼저 빼 주세요.`:"";
-const o=v.filter(x=>x!==from);return o.includes(n)?"이미 맡고 계신 자리입니다.":c.length&&!wseat(n).light?MSG.heavy:o.length&&(SOLO(n)||o.some(SOLO))?MSG.solo:o.length>=(c.length&&!(o.length===1&&PAIR(o[0],n))?1:2)?MSG.many:o.some(x=>CLASH(x,n))?MSG.slot:""}
+const o=v.filter(x=>x!==from);return o.includes(n)?"이미 맡고 계신 자리입니다.":c.length&&!wseat(n).light?MSG.heavy:o.some(x=>ALONE(x,n))?MSG.solo:o.length>=(c.length&&!(o.length===1&&PAIR(o[0],n))?1:2)?MSG.many:o.some(x=>CLASH(x,n))?MSG.slot:""}
 /* 자리가 여럿일 수 있어 어디에서 옮기는지 정한다: f 떠나는 자리(""는 새로 더함), m 놓을 수 없는 이유 */
 const AUTO=(p,n)=>{const c=wseat(n).kind==="class",v=NOW(p,wseat(n).kind);if(v.includes(n))return{f:n};const m=CHK(p,n,c?v[0]||"":"");if(!m)return{f:c?v[0]||"":""};const f=c?undefined:v.find(x=>!CHK(p,n,x));return f===undefined?{m}:{f}};
 function drop(id,n,from){const p=who(id);BA=false;if(!p)return R();if(from==="*"){if(n){const a=AUTO(p,n);if(a.m){BM=[a.m,1];return R()}from=a.f}else{const v=NOW(p,BK);if(v.length>1){BM=["맡은 자리가 둘입니다. 뺄 자리에 있는 이름을 끌어 주세요.",1];return R()}from=v[0]||""}}if(n===from)return R();if(n){const m=CHK(p,n,from);if(m){BM=[m,1];return R()}}else if(!from)return R();
@@ -156,7 +158,7 @@ const w=(t,l)=>l.length?`${t} ${l.map((n,i)=>`${"①②③"[i]} ${n}`).join(" ")
 sheet(esc(p.name)+" 선생님",[HERE(p,k),p.apply?[w("담임",WISH(p,"class")),w("섬김",p.apply.sv)].filter(Boolean).join(" / "):"지원하지 않으셨습니다.",p.apply&&p.apply.home&&!p.apply.any?"지망한 반만 원합니다.":"",p.apply&&p.apply.memo?"남긴 말: "+esc(p.apply.memo):""].filter(Boolean).join("<br>"),[["지망한 자리",G[0]],["빈자리",G[1]],["다른 자리",G[2]],["지금은 놓을 수 없는 자리",G[3]],["자리에서 빼기",(from&&from!=="*"?[from]:own).map(n=>line(id,"",n,`${n}에서 빼기`,0,"자리 없이 둡니다"))]])}
 /* 빈자리 채우기: 자리마다 남은 수를 상태로 두고 모든 경우를 따진다. ① 채운 자리가 가장 많게 ② 지망한 자리로 ③ 1지망이 많게.
    확정한 분과 손으로 옮긴 분은 그대로 둔다(a = 계산이 놓은 것). 지망하지 않은 맞이(남·여 구분)와 전담, 지원하지 않은 분, 담임만 하고 싶다고 적은 분은 계산이 놓지 않는다 */
-const VAL=(l,c)=>l.length<=(c&&!(l.length===2&&PAIR(l[0],l[1]))?1:2)&&!(c&&l.some(n=>!wseat(n).light))&&!(l.length>1&&(l.some(SOLO)||CLASH(l[0],l[1])));
+const VAL=(l,c)=>l.length<=(c&&!(l.length===2&&PAIR(l[0],l[1]))?1:2)&&!(c&&l.some(n=>!wseat(n).light))&&!(l.length>1&&(ALONE(l[0],l[1])||CLASH(l[0],l[1])));
 function FILL(P,L){const m=[];let N=1;L.forEach((s,i)=>{m[i]=N;N*=s.free+1});let a=new Float64Array(N).fill(Infinity);a[0]=0;const B=[],dg=(x,i)=>Math.floor(x/m[i])%(L[i].free+1);
 P.forEach((p,q)=>{const b=new Float64Array(N).fill(Infinity),w=B[q]=new Uint8Array(N);for(let x=0;x<N;x++){const v=a[x];if(v===Infinity)continue;for(let o=0;o<p.o.length;o++){const O=p.o[o];let y=x,g=true;for(const i of O.i){if(dg(x,i)>=L[i].free){g=false;break}y+=m[i]}if(g&&v+O.c<b[y]){b[y]=v+O.c;w[y]=o}}}a=b});
 let x=0;for(let y=1;y<N;y++)if(a[y]<a[x])x=y;const R=[];for(let q=P.length-1;q>=0;q--){const O=P[q].o[B[q][x]];R[q]=O.i.map(i=>L[i].name);O.i.forEach(i=>{x-=m[i]})}return R}
