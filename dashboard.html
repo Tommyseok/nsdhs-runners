@@ -128,6 +128,14 @@
   .d-pv-kid .stu-photo { pointer-events: none; }
   .r-body img.stu-photo { border-radius: 50% !important; }
 
+  /* 맡은 자리에 따라 보이는 칸이 다르다: class 담임, serve 반 없이 섬김, lead 목사님·국장단, rest 쉬는 분, none 로그인 전 */
+  .h-one { display: flex; flex-direction: column; min-width: 0; } .k-serve .h-srv { order: -1; }
+  .h-srv, .is-new .h-one { display: none; } .k-class .h-srv, .k-serve .h-srv { display: block; }
+  .k-serve .d-cls, .k-none .d-cls { display: none; } .k-rest :is(.h-one, .h-wk, .d-cls, .d-bd, .d-lesson) { display: none; }
+  .h-srv .r-dd { white-space: nowrap; } .h-srv .r-row-s { word-break: keep-all; line-height: 1.5; } .h-srv .r-row { align-items: flex-start; }
+  .h-say { margin: 0; color: var(--r-ink2); font-size: 15px; line-height: 1.6; word-break: keep-all; }
+  .h-left { margin: 12px 0 0; color: var(--r-ink2); font-size: 14px; line-height: 1.6; word-break: keep-all; } .h-left b { font-weight: 600; }
+  .d-pv-row .c { width: 62px; }
   @media (min-width: 880px) {
     .r-foot { max-width: 1120px; margin: 0 auto; }
     .h-hero, .is-new .h-hero, .has-bn .h-hero, .has-bn.is-new .h-hero { height: 236px; } .has-bn .h-hero img { width: 268px; } .is-new .h-hero p { font-size: 17px; } .h-hero h1 { font-size: 32px; } .h-hero-in { padding-top: 34px; } .h-hero img { width: 268px; right: 60px; bottom: 14px; }
@@ -136,6 +144,8 @@
     .h-att, .d-cls, .d-pray { grid-column: 1; } .h-wk, .d-sch, .d-bd, .d-lesson { grid-column: 2; }
     .h-new { grid-column: 1; grid-row: 1 / span 4; } .is-new .d-sch { grid-row: 1; }
     .h-att, .h-wk { grid-row: 1; } .d-cls { grid-row: 2 / span 3; } .d-sch { grid-row: 2; } .d-bd { grid-row: 3; } .d-lesson { grid-row: 4; } .d-pray { grid-row: 5; }
+    .h-one { grid-column: 1; grid-row: 1; }
+    :is(.k-class, .k-serve) .h-one { grid-row: 1 / span 2; } .k-class .d-cls { grid-row: 3 / span 2; } .k-serve .d-pray { grid-row: 3 / span 3; } .k-none .d-pray { grid-row: 2 / span 4; } .k-rest .d-pray { grid-row: 1 / span 5; } .k-rest .d-sch { grid-row: 1; }
   }
 </style>
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
@@ -200,7 +210,7 @@
     <section class="r-tile h-ask" id="ask-tile" hidden></section>
 
     <div class="h-grid">
-      <section class="r-tile h-att" id="hero"></section>
+      <div class="h-one"><section class="r-tile h-att" id="hero"></section><section class="r-tile h-srv" id="serve-tile"></section></div>
       <section class="r-tile h-new" id="new-tile"></section>
 
       <section class="r-tile h-wk">
@@ -248,6 +258,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=18"></script>
+<script src="assets/runners-term.js?v=1"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
 <script src="assets/run/crew.js?v=3"></script>
@@ -420,108 +431,10 @@ const TEACHERS = [
 ];
 TEACHERS.forEach(t => { if (!t.role) t.role = (t.cell && t.cell.startsWith('고3')) ? '담임' : '교사'; });
 
-const CELL_TEACHERS = {
-  '1반':   {homeroom:'이유성', sub:'고은솔'},
-  '2반':   {homeroom:'이윤정', sub:'박해니'},
-  '3반':   {homeroom:'정유빈', sub:'송진우'},
-  '4반':   {homeroom:'박대철', sub:'김희원'},
-  '5반':   {homeroom:'김광현', sub:'김주영'},
-  '6반':   {homeroom:'석준원', sub:'오은규'},
-  '고3-1': {homeroom:'이규리', sub:''},
-  '고3-2': {homeroom:'전성희', sub:''},
-  '고3-3': {homeroom:'최희승', sub:''},
-  '고3-4': {homeroom:'양지현', sub:''},
-};
-
-/* ============================================================
- * 2. 반별 학생 데이터 (2026 4학기 · 10반 체계, assignments.html 동일)
- * 소스: Supabase lineup_drafts D1787922359039 (v4, status=final)
- * ============================================================ */
-const CELL_STUDENTS = {
-  '1반': [
-    {name:'오은수', grade:1, gender:'여'},{name:'김나현', grade:2, gender:'여'},
-    {name:'김채은', grade:2, gender:'여'},{name:'박지웅', grade:1, gender:'남'},
-    {name:'이가영', grade:2, gender:'여'},{name:'민예원', grade:2, gender:'여'},
-    {name:'이서현', grade:1, gender:'여'},{name:'이소현', grade:1, gender:'여'},
-    {name:'김라일', grade:2, gender:'남'},
-  ],
-  '2반': [
-    {name:'김정록', grade:1, gender:'남'},{name:'안민혁', grade:1, gender:'남'},
-    {name:'박민주', grade:1, gender:'여'},{name:'전지훈', grade:2, gender:'남'},
-    {name:'이주형', grade:1, gender:'여'},{name:'박동하', grade:1, gender:'남'},
-    {name:'김강은', grade:1, gender:'여'},{name:'원대연', grade:2, gender:'남'},
-    {name:'유재희', grade:2, gender:'여'},
-  ],
-  '3반': [
-    {name:'김한결', grade:1, gender:'남'},{name:'최지은', grade:1, gender:'여'},
-    {name:'최민호', grade:2, gender:'남'},{name:'김강희', grade:1, gender:'여'},
-    {name:'배유나', grade:2, gender:'여'},{name:'박재영', grade:1, gender:'남'},
-    {name:'조한나', grade:1, gender:'여'},{name:'하은유', grade:1, gender:'여'},
-    {name:'장지현', grade:2, gender:'여'},
-  ],
-  '4반': [
-    {name:'고예나', grade:1, gender:'여'},{name:'이빛가온', grade:1, gender:'남'},
-    {name:'최수지', grade:1, gender:'여'},{name:'윤서희', grade:2, gender:'여'},
-    {name:'김재원', grade:1, gender:'남'},{name:'하어림', grade:1, gender:'남'},
-    {name:'오현우', grade:1, gender:'남'},{name:'연해준', grade:2, gender:'남'},
-    {name:'송준원', grade:1, gender:'남'},
-  ],
-  '5반': [
-    {name:'윤성하', grade:1, gender:'남'},{name:'김은', grade:1, gender:'여'},
-    {name:'김유진', grade:2, gender:'여'},{name:'임태민', grade:2, gender:'남'},
-    {name:'유나린', grade:2, gender:'여'},
-    {name:'권하율', grade:1, gender:'남'},{name:'김주하', grade:2, gender:'여'},
-    {name:'정태율', grade:1, gender:'남'},
-  ],
-  '6반': [
-    {name:'나호윤', grade:1, gender:'남'},{name:'이서후', grade:1, gender:'여'},
-    {name:'최유현', grade:1, gender:'여'},{name:'김도연', grade:2, gender:'여'},
-    {name:'양소희', grade:2, gender:'여'},{name:'홍기진', grade:2, gender:'남'},
-    {name:'이준호', grade:2, gender:'남'},{name:'박시우', grade:1, gender:'남'},
-    {name:'이하준', grade:1, gender:'남'},
-  ],
-  '고3-1': [
-    {name:'송성모', grade:3, gender:'남'},{name:'김도헌', grade:3, gender:'남'},
-    {name:'이소민', grade:3, gender:'여'},{name:'박지호', grade:3, gender:'여'},
-    {name:'한채은', grade:3, gender:'여'},{name:'김준수', grade:3, gender:'남'},
-    {name:'박진서', grade:3, gender:'여'},{name:'임소명', grade:3, gender:'여'},
-  ],
-  '고3-2': [
-    {name:'이에녹', grade:3, gender:'남'},{name:'백결', grade:3, gender:'남'},
-    {name:'조혁준', grade:3, gender:'남'},{name:'최승아', grade:3, gender:'여'},
-    {name:'조강인', grade:3, gender:'남'},{name:'정승빈', grade:3, gender:'여'},
-    {name:'서이수', grade:3, gender:'여'},{name:'김민채', grade:3, gender:'여'},
-  ],
-  '고3-3': [
-    {name:'곽지원', grade:3, gender:'남'},{name:'김다은', grade:3, gender:'여'},
-    {name:'장세민', grade:3, gender:'남'},{name:'정원영', grade:3, gender:'남'},
-    {name:'주성', grade:3, gender:'남'},{name:'나정인', grade:3, gender:'여'},
-    {name:'명주원', grade:3, gender:'남'},
-  ],
-  '고3-4': [
-    {name:'최가은', grade:3, gender:'여'},{name:'김은우', grade:3, gender:'여'},
-    {name:'최지윤', grade:3, gender:'여'},{name:'최서윤', grade:3, gender:'여'},
-    {name:'오희수', grade:3, gender:'여'},{name:'심희은', grade:3, gender:'여'},
-    {name:'조인상', grade:3, gender:'여'},{name:'양인혁', grade:3, gender:'남'},
-  ],
-};
-
-// 반 → 대가족 매핑 (1+2반, 3+4반, 5+6반, 고3 전체)
-const CELL_FAMILY = {
-  '1반':1,'2반':1,
-  '3반':2,'4반':2,
-  '5반':3,'6반':3,
-  '고3-1':4,'고3-2':4,'고3-3':4,'고3-4':4,
-};
-const FAMILY_IDS = [1,2,3,4];
-function familyCells(famN) {
-  return Object.keys(CELL_FAMILY).filter(c => CELL_FAMILY[c] === famN);
-}
-
 // 장결(장기결석) 케어 대상 — Sp 특별반은 폐지했지만 라벨로 표시 (students.html STUDENTS의 la:1과 동일 명단)
 const JANGGYEOL = new Set(window.RUNNERS_JANGGYEOL || []); // assets/janggyeol.js 한 곳에서 관리
 function specialTag(name) {
-  if (!JANGGYEOL.has(name)) return '';
+  if (!(TERM && TERM.info && TERM.info[name] ? TERM.info[name].la : JANGGYEOL.has(name))) return '';
   return '<span class="r-tag r-tag-note" title="장기결석(장결) 케어 대상">장결</span>';
 }
 
@@ -543,11 +456,10 @@ const BIRTHDAYS = {
   '정승빈':'06-03','김주하':'05-28','김채은':'03-10','유재희':'08-13','김강은':'12-11',
 };
 
-const STUDENT_TO_CELL = {}, STUDENT_GENDER = {};
+/* 이번 학기 반과 섬김 (assets/runners-term.js). undefined 불러오는 중, null 카카오 로그인 전, { wait } 발표 전, { fail } 확인 못 함 */
+let TERM;
+const STUDENT_GENDER = {};
 const facePhoto = (name, size) => Photos.avatarImg(name, STUDENT_GENDER[name], size || 40);
-Object.entries(CELL_STUDENTS).forEach(([cell, list]) => {
-  list.forEach(s => { STUDENT_TO_CELL[s.name] = cell; STUDENT_GENDER[s.name] = s.gender; });
-});
 
 /* ============================================================
  * 4. 데이터 — GitHub JSON 파일에서 fetch
@@ -636,8 +548,7 @@ function fillSelect() {
     TEACHERS.filter(g.filter).forEach(t => {
       const opt = document.createElement('option');
       opt.value = t.name;
-      const cellLabel = t.cell ? ` (${t.cell})` : '';
-      opt.textContent = `${t.name}${cellLabel} · ${t.role}`;
+      opt.textContent = `${t.name} · ${t.role}`;
       og.appendChild(opt);
     });
     if (og.children.length > 0) sel.appendChild(og);
@@ -691,9 +602,9 @@ function logout() {
  * ============================================================ */
 function showApp() {
   const name = localStorage.getItem('mock_teacher');
-  const me = TEACHERS.find(t => t.name === name);
-  if (!me) { logout(); return; }
-  window.CURRENT_ME = me;
+  const base = TEACHERS.find(t => t.name === name);
+  if (!base) { logout(); return; }
+  const me = window.CURRENT_ME = Object.assign({}, base, { cell: null });
 
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
@@ -701,34 +612,51 @@ function showApp() {
   document.getElementById('schedule-edit').hidden = !me.admin;
   document.querySelectorAll('[data-run-ic]').forEach(el => { el.innerHTML = RunIcons.svg(el.getAttribute('data-run-ic'), 30); });
 
-  // 인사
-  const now = new Date();
-  const wd = ['주일','월요일','화요일','수요일','목요일','금요일','토요일'][now.getDay()];
-  document.getElementById('hello-sub').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${wd}`;
-  document.getElementById('hello-title').innerHTML = `오늘도 ${escapeHtml(me.cell || '고등부')}<br>달려 볼까요`;
-  const isNew = !!me.join && !me.cell;
-  document.getElementById('app-root').classList.toggle('is-new', isNew);
   renderAsk(me);
-  if (isNew) renderNewcomer(me);
-  const myCount = me.cell ? (CELL_STUDENTS[me.cell] || []).length : Object.values(CELL_STUDENTS).reduce((n, a) => n + a.length, 0);
-  document.getElementById('mini-stu').textContent = me.cell ? `${me.cell} ${myCount}명` : `전체 ${myCount}명`;
-
-  renderHero(me);
+  let login = false; try { login = !!localStorage.getItem('nsdhs-hs-auth'); } catch (e) {}
+  TERM = login ? undefined : null;
+  paint(base);
   renderSchedule();
-  renderBirthdays(me);
   loadBanner();
   loadApart(me);
   loadDutyPreview();
   loadLessons();
   renderPrayers();
-  renderMyClass(me);
 
   // 접속 기록 + Supabase 공유 출석 병합 후 다시 그리기
   Hub.logAccess(me.name, 'dashboard');
-  (async () => { try { REMOTE_ATT = await Hub.loadAttendance(); renderMyClass(me); renderHero(me); } catch (e) { console.warn(e); } })();
+  if (login) loadTerm(base);
+  (async () => { try { REMOTE_ATT = await Hub.loadAttendance(); renderMyClass(CURRENT_ME); renderHero(CURRENT_ME); } catch (e) { console.warn(e); } })();
 
   // 시트에서 최신 데이터 가져와 다시 렌더 (성공 시)
   refreshFromSheet();
+}
+
+/* ===== 이번 학기 반과 섬김에 따라 달라지는 곳 ===== */
+async function loadTerm(base) {
+  try { TERM = await RunnersTerm.load(); } catch (e) { console.warn('term', e); TERM = { fail: true }; }
+  paint(base);
+}
+function paint(base) {
+  const T = TERM && TERM.order ? TERM : null, was = TERM === undefined ? RunnersTerm.last(base.name) : null;
+  const kind = T ? T.kind : was ? was.kind : 'none', cell = T ? T.cell : was ? was.cell : null;
+  const me = window.CURRENT_ME = Object.assign({}, base, { cell: T ? T.cell : null }), root = document.getElementById('app-root');
+  if (T) Object.keys(T.info).forEach(n => { STUDENT_GENDER[n] = T.info[n].gender; });
+  ['class', 'serve', 'lead', 'rest', 'none'].forEach(k => root.classList.toggle('k-' + k, k === kind));
+
+  // 인사
+  const now = new Date();
+  const wd = ['주일','월요일','화요일','수요일','목요일','금요일','토요일'][now.getDay()];
+  document.getElementById('hello-sub').textContent = `${now.getMonth()+1}월 ${now.getDate()}일 ${wd}`;
+  document.getElementById('hello-title').innerHTML = `오늘도 ${escapeHtml(cell || '고등부')}<br>달려 볼까요`;
+  const isNew = !!base.join && !base.cell && TERM === null; // 새로 오신 분도 로그인하면 맡은 자리에 맞는 화면을 본다
+  root.classList.toggle('is-new', isNew);
+  if (isNew) renderNewcomer(me);
+  document.getElementById('mini-stu').textContent = cell && T ? `${cell} ${T.cells[cell].length}명` : T ? `전체 ${Object.keys(T.of).length}명` : '사진과 기록';
+  renderHero(me);
+  renderServe();
+  renderBirthdays(me);
+  renderMyClass(me);
 }
 
 /* ===== 배너: 지난번에 받은 것을 바로 보여 주고, 새로 받아 바뀌었으면 다시 그린다 ===== */
@@ -799,38 +727,64 @@ function renderNewcomer(me) {
     `<a class="run-it" href="${escapeHtml(href)}"><span>${RunIcons.svg(ic, 30)}</span><span><b>${t}</b><span class="sub">${d}</span></span></a>`).join('')).join('');
 }
 
-/* ===== 주일 출석 입력 (달리는 학생이 입력한 만큼 앞으로 간다) ===== */
+/* ===== 주일 출석 (달리는 학생이 입력한 만큼 앞으로 간다) ===== */
+const termStarted = () => getRecentWeeks(1)[0] >= RunnersTerm.START;
+const termDay = () => `${+RunnersTerm.START.slice(5, 7)}/${+RunnersTerm.START.slice(8)}`;
 function renderHero(me) {
-  const root = document.getElementById('hero');
-  const week = getRecentWeeks(1)[0];
+  const root = document.getElementById('hero'), T = TERM && TERM.order ? TERM : null;
+  if (!T) {
+    root.dataset.k = '';
+    const say = (t, btn) => { root.innerHTML = `<h2 class="r-tile-h">주일 출석</h2><p class="h-say">${t}</p>${btn || ''}`; };
+    if (TERM === undefined) say('불러오는 중이에요.');
+    else if (TERM && TERM.fail) say('우리 반을 불러오지 못했어요. 인터넷을 확인해 주세요.', '<button type="button" class="r-btn r-btn-block" onclick="location.reload()">다시 불러오기</button>');
+    else if (TERM) say('새 학기 반을 준비하고 있어요.');
+    else say('카카오로 로그인하면 우리 반과 맡은 섬김이 보여요.', '<a class="r-btn r-btn-block" href="login.html?next=dashboard.html">카카오로 로그인</a>');
+    return;
+  }
+  const week = getRecentWeeks(1)[0], started = termStarted();
   const wd = new Date(week + 'T00:00:00');
   const today = new Date(); today.setHours(0,0,0,0);
-  const isToday = wd.getTime() === today.getTime();
-  const weekLabel = isToday ? '오늘' : `${wd.getMonth()+1}/${wd.getDate()} 주일`;
-  const data = loadAttendanceFromStorage()[week] || {};
-  const names = me.cell
-    ? (CELL_STUDENTS[me.cell] || []).map(s => s.name)
-    : Object.values(CELL_STUDENTS).flat().map(s => s.name);
-  const total = names.length;
-  const entered = names.filter(n => data[n] && data[n].status).length;
-  const done = total > 0 && entered >= total;
-  const left = total - entered;
-  const msg = done ? '입력을 마쳤어요' : `${left}명 남았어요`;
-  if (!root.firstElementChild) {   // 그림이 처음부터 다시 돌지 않도록 틀은 한 번만 그린다
+  const weekLabel = !started ? `${termDay()} 주일부터` : wd.getTime() === today.getTime() ? '오늘' : `${wd.getMonth()+1}/${wd.getDate()} 주일`;
+  const rows = RunnersTerm.week(T, started ? loadAttendanceFromStorage()[week] : null).filter(r => me.cell ? r.cell === me.cell : r.total);
+  const sum = k => rows.reduce((n, r) => n + r[k], 0), total = sum('total'), entered = sum('done');
+  const wait = rows.filter(r => !r.done), done = started && total > 0 && (me.cell ? entered >= total : !wait.length);
+  if (root.dataset.k !== T.kind) {   // 그림이 처음부터 다시 돌지 않도록 틀은 한 번만 그린다
+    root.dataset.k = T.kind;
     root.innerHTML = `
-      <h2 class="r-tile-h">주일 출석 입력 <small></small>${me.cell ? '<a class="r-more" href="attendance-overview.html">전체 현황</a>' : ''}</h2>
+      <h2 class="r-tile-h">${me.cell ? '주일 출석 입력' : '주일 출석'} <small></small></h2>
       <div class="h-n"><b></b><span></span><em></em></div>
-      <div class="h-lane"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/runner.png"><img src="assets/run/runner.webp" width="162" height="252" alt=""></picture><svg width="18" height="38" viewBox="0 0 18 38" aria-hidden="true"><path d="M2 37V3" stroke="#17171A" stroke-width="1.7" stroke-linecap="round"/><path d="M2 3L17 9L2 15Z" fill="#E0483E" stroke="#17171A" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
-      <a class="r-btn r-btn-block"></a>`;
+      <div class="h-lane"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/runner.png"><img src="assets/run/runner.webp" width="162" height="252" alt=""></picture><svg width="18" height="38" viewBox="0 0 18 38" aria-hidden="true"><path d="M2 37V3" stroke="#17171A" stroke-width="1.7" stroke-linecap="round"/><path d="M2 3L17 9L2 15Z" fill="#E0483E" stroke="#17171A" stroke-width="1.7" stroke-linejoin="round"/></svg></div>
+      <p class="h-left" hidden></p>
+      <a class="r-btn r-btn-block" href="attendance.html"></a>`;
   }
   root.querySelector('small').textContent = `${me.cell || '고등부 전체'} · ${weekLabel}`;
-  root.querySelector('.h-n b').textContent = entered;
+  root.querySelector('.h-n b').textContent = me.cell ? entered : sum('came');
   root.querySelector('.h-n span').textContent = `/ ${total}명`;
-  root.querySelector('.h-n em').textContent = msg;
-  const btn = root.querySelector('.r-btn');
-  btn.href = me.cell ? 'attendance.html' : 'attendance-overview.html';
-  btn.textContent = !me.cell ? '전체 출석현황 보기' : done ? '출석 다시 보기' : '출석 입력하기';
-  requestAnimationFrame(() => root.querySelector('.h-lane').style.setProperty('--p', total ? entered / total : 0));
+  root.querySelector('.h-n em').textContent = !total ? '아직 학생이 없어요' : !started ? '새 반으로 입력해요' : me.cell ? (done ? '입력을 마쳤어요' : `${total - entered}명 남았어요`) : done ? '모든 반이 입력했어요' : `${wait.length}반 남았어요`;
+  const left = root.querySelector('.h-left'); left.hidden = T.kind !== 'serve' || !started || !wait.length;
+  left.innerHTML = `<b>아직 입력 전</b> ${wait.map(r => escapeHtml(r.cell)).join(', ')}`;
+  root.querySelector('.r-btn').textContent = !started ? '지난 주 출석 보기' : !me.cell ? '반별 출석 입력' : done ? '출석 다시 보기' : '출석 입력하기';
+  root.querySelector('.r-btn').style.display = me.cell && !total ? 'none' : '';
+  const p = !started ? 0 : me.cell ? (total ? entered / total : 0) : rows.length ? (rows.length - wait.length) / rows.length : 0;
+  requestAnimationFrame(() => root.querySelector('.h-lane').style.setProperty('--p', p));
+}
+
+/* ===== 내 섬김: 매주 하는 자리와 달마다 도는 자리의 다음 차례 ===== */
+function renderServe() {
+  const T = TERM && TERM.order ? TERM : null, now = new Date(), m = now.getMonth() + 1;
+  const list = T ? T.seats.map(s => ({ s, n: s.months ? RunnersTerm.next(s.months, now) : -1 })).sort((a, b) => (a.n || 99) - (b.n || 99)) : [];
+  document.getElementById('serve-tile').innerHTML = '<h2 class="r-tile-h">내 섬김 <small>2027 1학기</small><a class="r-more" href="serving-roster.html">섬김표</a></h2>' + (list.map(({ s, n }) => {
+    const mates = n ? s.mates(n) : [], tag = n < 0 ? '매주' : !n ? '마침' : n === m && now.getFullYear() === 2027 ? '이번 달' : n + '월';
+    const sub = [s.months ? s.months.join('·') + '월' : '', mates.length ? '함께 ' + mates.join(', ') : ''].filter(Boolean).join(' · ');
+    return `<div class="r-row"><div class="r-row-main"><div class="r-row-t">${escapeHtml(s.seat)}</div>${sub ? `<div class="r-row-s">${escapeHtml(sub)}</div>` : ''}</div><span class="r-dd ${tag === '이번 달' ? 'hot' : ''}">${tag}</span></div>`;
+  }).join('') || `<p class="h-say">${T ? '반 말고 따로 맡은 섬김이 없어요.' : '불러오는 중이에요.'}</p>`);
+}
+
+/* ===== 반별 출석 (목사님·국장단) ===== */
+function cellTable() {
+  const started = termStarted(), rows = RunnersTerm.week(TERM, started ? loadAttendanceFromStorage()[getRecentWeeks(1)[0]] : null), full = rows.filter(r => r.total), n = full.filter(r => r.done).length;
+  return `<div class="d-pv-h"><b>반별 출석</b><small>${started ? `${n}/${full.length}반 입력 · 온 학생 ${full.reduce((a, r) => a + r.came, 0)}명` : termDay() + ' 주일부터'}</small></div>` + rows.map(r => `
+      <div class="d-pv-row"><span class="c">${escapeHtml(r.cell)}</span><span class="n">${r.done ? r.came + '/' + r.total : r.total + '명'}</span><span class="ab">${escapeHtml(r.done ? (r.absent.length ? '결석 ' + r.absent.join(', ') : r.done < r.total ? `${r.total - r.done}명 입력 전` : '모두 출석') : (started && r.total ? '입력 전 · ' : '') + r.teachers.join(', '))}</span></div>`).join('');
 }
 
 async function refreshFromSheet() {
@@ -955,8 +909,8 @@ function renderBirthdays(me) {
     let bdThis = new Date(yyyy, m-1, d);
     if (bdThis < today) bdThis = new Date(yyyy+1, m-1, d);
     const diff = Math.round((bdThis - today) / 86400000);
-    if (diff > 60) return;
-    upcoming.push({name, mmdd, m, d, diff, cell: STUDENT_TO_CELL[name]});
+    if (diff > 60 || (TERM && TERM.of && !TERM.of[name])) return; // 졸업한 학생은 뺀다
+    upcoming.push({name, mmdd, m, d, diff, cell: TERM && TERM.of ? TERM.of[name] : ''});
   });
   upcoming.sort((a, b) => a.diff - b.diff);
 
@@ -978,10 +932,8 @@ function renderBirthdays(me) {
 
   const itemsHtml = visible.map(b => {
     const isToday = b.diff === 0;
-    const mine = b.cell === myCell;
-    const t = CELL_TEACHERS[b.cell];
-    const isG3 = (b.cell || '').startsWith('고3');
-    const teacherText = t ? (isG3 ? `담임 ${t.homeroom}` : `${t.homeroom}${t.sub ? '·' + t.sub : ''}`) : '';
+    const mine = !!b.cell && b.cell === myCell;
+    const teacherText = b.cell ? TERM.teachers[b.cell].join('·') : '';
     return `
       <div class="r-row">
         ${facePhoto(b.name)}
@@ -1004,7 +956,7 @@ function renderBirthdays(me) {
 /* ===== 예배위원 (다음 주 미리보기 — 전체 일정/인원 선택은 worship-duty.html) ===== */
 async function loadDutyPreview() {
   const week = RunnersDuty.coming(), el = document.getElementById('mini-duty'), me = window.CURRENT_ME || {};
-  RunnersDuty.setOld(c => { const t = CELL_TEACHERS[c] || {}; return { students: [], teachers: [t.homeroom, t.sub].filter(Boolean) }; });
+  RunnersDuty.setOld(() => ({ students: [], teachers: [] })); // Home은 다가오는 주만 보므로 26년 반은 쓰지 않는다
   const map = {}, get = async path => { const r = await fetch(Hub.REST + '/' + path, { headers: Hub.H }); if (!r.ok) throw new Error('duty ' + r.status); return r.json(); };
   try {
     const [rows, line] = await Promise.all([get('worship_duty?select=*&active=eq.true'), get('lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1')]);
@@ -1124,15 +1076,12 @@ function renderPrayers() {
     : (PRAYER_EXPANDED && items.length > 3 ? `<button class="r-more-btn" onclick="PRAYER_EXPANDED=false;renderPrayers();">접기</button>` : ''));
 }
 
-/* ===== 내 반 + 대가족 셀 토글 ===== */
-let SELECTED_CELL = null;
-
 /* ===== 목사님 Home 요약 — 계산은 assets/pastor-calc.js, 자세한 내용은 pastor.html =====
    이 경로에서만 전체 공유 여부와 관계없이 기도 글을 조회한다 (다른 계정의 기존 쿼리는 그대로) */
 let PASTOR_EXTRA = null;
 function pastorRoster() {
   const r = {};
-  Object.keys(CELL_STUDENTS).forEach(c => (CELL_STUDENTS[c] || []).forEach(s => { r[s.name] = { c, la: JANGGYEOL.has(s.name) ? 1 : 0 }; }));
+  TERM.order.forEach(c => TERM.cells[c].forEach(s => { r[s.name] = { c, la: s.la ? 1 : 0 }; }));
   return r;
 }
 function renderPastorSummary(me) {
@@ -1155,72 +1104,45 @@ function renderPastorSummary(me) {
     return;
   }
   if (PASTOR_EXTRA === 'loading') return;
+  const roster = pastorRoster();
   const base = PastorCalc.baseSunday(new Date());
   const att = {};
-  PASTOR_EXTRA.att.forEach(r => { if (r.status) (att[r.week] = att[r.week] || {})[r.student] = { status: r.status, cell: r.cell }; });
-  const roster = pastorRoster();
+  PASTOR_EXTRA.att.forEach(r => { if (r.status) (att[r.week] = att[r.week] || {})[r.student] = { status: r.status, cell: roster[r.student] ? roster[r.student].c : r.cell }; }); // 지난 학기 기록도 지금 반으로 본다
   const care = PastorCalc.careList({ roster, att, prayers: PASTOR_EXTRA.prayers, notes: PASTOR_EXTRA.notes, base });
-  const rows = PastorCalc.cellRows({ roster, att, base, care });
-  const entered = rows.filter(r => r.entered);
-  const present = entered.reduce((a, r) => a + r.present, 0);
-  const totalE = entered.reduce((a, r) => a + r.total, 0);
   const why = { urgent: ['r-tag-note', '긴급'], absent: ['r-tag-warn', '결석'], new: ['r-tag-ok', '새 소식'] };
   const sub = c => c.reason === 'absent' ? c.cell + ' · ' + c.weeks + '주째 결석' : c.reason === 'urgent' ? c.cell + ' · ' + (c.text || '긴급 기도') : c.cell + ' · 최근 2주 새 메모';
   const careHtml = care.length ? care.slice(0, 3).map(c => `
       <a class="d-pv-kid" href="pastor.html">${facePhoto(c.name)}<span class="t"><b>${escapeHtml(c.name)}</b><span>${escapeHtml(sub(c))}</span></span><span class="r-tag ${why[c.reason][0]}">${why[c.reason][1]}</span></a>`).join('')
     : '<div class="r-empty" style="text-align:left;padding:4px 0 8px">오늘 따로 챙길 아이가 없어요</div>';
-  const rowsHtml = rows.map(r => `
-      <div class="d-pv-row"><span class="c">${escapeHtml(r.cell)}</span><span class="n">${r.entered ? r.present + '/' + r.total : '–'}</span><span class="ab">${escapeHtml(!r.entered ? '아직 입력 전' : (r.absent.length ? '결석 ' + r.absent.join(', ') : '모두 출석'))}</span><span class="r-tag ${r.entered ? 'r-tag-ok' : ''}">${r.entered ? '입력' : '미입력'}</span></div>`).join('');
   bodyEl.innerHTML = `
     <div class="d-pv-h"><b>오늘 챙길 아이</b><small>${care.length}명</small></div>
     ${careHtml}
     ${care.length > 3 ? `<a class="d-pv-more" href="pastor.html">${care.length - 3}명 더 보기</a>` : ''}
-    <div class="d-pv-h" style="margin-top:16px"><b>반별 출석</b><small>${entered.length}/${rows.length}반 입력${entered.length ? ' · ' + present + '/' + totalE + '명' : ''}</small></div>
-    ${rowsHtml}
+    <div style="margin-top:16px">${cellTable()}</div>
     <a class="r-btn r-btn-soft r-btn-block" style="margin-top:14px" href="pastor.html">목회자 화면에서 자세히 보기</a>`;
 }
 
 function renderMyClass(me) {
   const titleEl = document.getElementById('my-class-title');
   const bodyEl = document.getElementById('my-class-body');
+  const tileH = titleEl.closest('.r-tile-h'), T = TERM && TERM.order ? TERM : null;
+  if (!T) { titleEl.textContent = '우리 반'; bodyEl.innerHTML = '<div class="r-empty">불러오는 중이에요</div>'; return; }
+  if (T.kind === 'serve' || T.kind === 'rest') return; // 이 칸이 없다
   // 목사님: 반 카드 자리에 고등부 전체 요약 (목회자 화면으로 연결)
   if (me.position === '목사' && window.PastorCalc) { renderPastorSummary(me); return; }
-  // 담임 반이 없는 교사
-  if (!me.cell) {
-    titleEl.textContent = '반 보기';
-    bodyEl.innerHTML = `
-      <div class="r-empty" style="text-align:left;padding:4px 0 8px">
-        ${escapeHtml(me.position || me.role)} 역할은 맡은 반이 따로 없어요.
-      </div>
-      <div class="d-actions">
-        <a class="r-btn r-btn-soft" href="teachers.html?key=${encodeURIComponent(localStorage.getItem('access_pin') || '')}">전체 셀편성 보기</a>
-        <a class="r-btn r-btn-soft" href="attendance-overview.html">전체 출석현황</a>
-      </div>
-    `;
+  if (T.kind === 'lead') {
+    titleEl.textContent = '고등부 전체';
+    tileH.querySelector('small').textContent = `${Object.keys(T.of).length}명`;
+    bodyEl.innerHTML = cellTable();
     return;
   }
 
-  if (!SELECTED_CELL) SELECTED_CELL = me.cell;
-  const navFamN = CELL_FAMILY[SELECTED_CELL];
-  const famCells = familyCells(navFamN);
-  const sortedFamCells = (CELL_FAMILY[me.cell] === navFamN)
-    ? [me.cell, ...famCells.filter(c => c !== me.cell)]
-    : famCells;
-  const tabsHtml = sortedFamCells.map(c => {
-    const label = c === me.cell ? `${c} 우리 반` : c;
-    return `<button class="r-chip${c === SELECTED_CELL ? ' on' : ''}" onclick="SELECTED_CELL='${c}';renderMyClass(window.CURRENT_ME);">${escapeHtml(label)}</button>`;
-  }).join('');
-
-  const cell = SELECTED_CELL;
-  const isG3 = (cell || '').startsWith('고3');
-  const teachers = CELL_TEACHERS[cell] || {homeroom:'', sub:''};
-  const students = (CELL_STUDENTS[cell] || []).slice().sort((a,b) => {
+  const cell = me.cell;
+  const students = T.cells[cell].slice().sort((a,b) => {
     if (a.grade !== b.grade) return b.grade - a.grade;
     return a.name.localeCompare(b.name, 'ko');
   });
-
-  titleEl.textContent = cell === me.cell ? '우리 반' : `${cell} (대가족 ${navFamN})`;
-
+  titleEl.textContent = '우리 반';
   // 출석: f=출석 p=부분 a=결석 null=기록 없음
   const attendanceFromStorage = loadAttendanceFromStorage();
   const recentWeeks = getRecentWeeks(6);
@@ -1247,18 +1169,15 @@ function renderMyClass(me) {
     att.forEach(c => { if (!c) return; total++; if (c === 'f') sum++; else if (c === 'p') sum += .5; });
     let streak = 0;
     for (let i = att.length - 1; i >= 0; i--) { if (att[i] === 'a') streak++; else if (att[i]) break; }
-    if (streak >= 2) alerts.push(`${s.name} 학생이 ${streak}주째 안 나왔어요`);
+    if (streak >= 2 && !s.la) alerts.push(`${s.name} 학생이 ${streak}주째 안 나왔어요`);
     return { s, att };
   });
   const rate = total > 0 ? Math.round(sum / total * 100) : null;
 
   const summaryHtml = `
-    <div class="r-seg">${tabsHtml}</div>
     <div class="d-sum">
       <span><b>${students.length}</b>명</span>
       <span>최근 6주 출석 <b>${rate !== null ? rate + '%' : '—'}</b></span>
-      ${teachers.homeroom ? `<span>${isG3 ? '담임' : '교사1'} <b>${escapeHtml(teachers.homeroom)}</b></span>` : ''}
-      ${!isG3 && teachers.sub ? `<span>교사2 <b>${escapeHtml(teachers.sub)}</b></span>` : ''}
     </div>
     ${alerts.length ? `<div class="d-alert">${alerts.map(escapeHtml).join('<br>')}</div>` : ''}
   `;
@@ -1271,7 +1190,7 @@ function renderMyClass(me) {
         ${Photos.avatarImg(s.name, s.gender, 40)}
         <div class="r-row-main">
           <div><span class="nm">${escapeHtml(s.name)}</span> ${specialTag(s.name, cell)}</div>
-          <div class="r-row-s">${s.grade}학년 · ${escapeHtml(s.gender || '')}</div>
+          <div class="r-row-s">${s.grade ? s.grade + '학년 · ' : ''}${escapeHtml(s.gender || '')}</div>
         </div>
         <div class="d-bars" title="최근 6주">${att.map(c => `<i class="${c || ''}"></i>`).join('')}</div>
         ${pct}
@@ -1280,7 +1199,7 @@ function renderMyClass(me) {
   }).join('');
 
   bodyEl.innerHTML = summaryHtml + `
-    <div style="margin-top:6px">${rows || '<div class="r-empty">학생 명단이 없어요.</div>'}</div>
+    <div style="margin-top:6px">${rows || '<div class="r-empty">아직 학생이 없어요.</div>'}</div>
     <div class="d-legend"><span><i style="background:var(--r-accent)"></i>출석</span><span><i style="background:var(--r-warn);opacity:.75"></i>결석</span><span><i style="background:var(--r-line)"></i>기록 없음</span><span>오른쪽 숫자는 누적 출석률</span></div>
     <div class="d-actions">
       <a class="r-btn r-btn-accent" href="attendance.html">출석 입력</a>

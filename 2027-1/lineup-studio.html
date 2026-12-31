@@ -282,9 +282,13 @@
   .teacher .ga button { display: block; }
 </style>
 <link rel="stylesheet" href="lineup-run.css?v=4">
+<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 카카오 로그인을 확인한 뒤 showApp이 푼다 */
+(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher'))d.classList.add('r-in')}catch(e){}})(document.documentElement)</script>
+<style>html.r-in #gate-root { display: none !important; } #gate-wait { display: none; } html.r-in #gate-wait { display: block; padding: 38vh 20px 0; text-align: center; color: var(--r-muted); font-size: 15px; opacity: 0; animation: gw 0s .8s forwards; } @keyframes gw { to { opacity: 1; } }</style>
 </head>
 <body class="r-body">
 
+<p id="gate-wait" role="status">확인하고 있습니다</p>
 <div id="gate-root">
   <div class="r-gate">
     <div class="r-gate-card">
@@ -2122,7 +2126,9 @@ async function staffLogin() {
 async function showApp() {
   MY = localStorage.getItem('mock_teacher');
   if (!MY || !ADMINS.includes(MY)) { document.getElementById('gate-root').style.display = ''; document.getElementById('app-root').style.display = 'none'; return; }
-  const need = await staffLogin();
+  document.documentElement.classList.add('r-in');
+  const need = await Promise.race([staffLogin(), new Promise(ok => setTimeout(ok, 12000, '로그인을 확인하지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.'))]);
+  document.documentElement.classList.remove('r-in');
   if (need) { document.getElementById('gate-err').textContent = need; return; }
   document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
@@ -2145,7 +2151,10 @@ fillSelect();
 const savedPin = localStorage.getItem('access_pin');
 const savedName = localStorage.getItem('mock_teacher');
 if (savedPin === PRIVATE_KEY && savedName && ADMINS.includes(savedName)) showApp();
-else if (savedName && !ADMINS.includes(savedName)) document.getElementById('gate-root').classList.add('teacher');
+else {
+  document.documentElement.classList.remove('r-in');
+  if (savedName && !ADMINS.includes(savedName)) document.getElementById('gate-root').classList.add('teacher');
+}
 document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
 </script>
 </body>

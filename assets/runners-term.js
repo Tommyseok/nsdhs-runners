@@ -1,0 +1,56 @@
+/* 2027 1학기 반과 섬김. 카카오로 로그인한 선생님에게만 저장소가 준다. 이 파일에는 이름을 적지 않는다 (dashboard.html, attendance.html) */
+window.RunnersTerm = (function () {
+  var START = '2027-01-03', KEY = 'nsdhs-hs-term';
+
+  /* 저장소가 준 것을 화면에서 쓰기 좋게 바꾼다
+     kind: class 담임, serve 반 없이 섬김, lead 목사님·국장단, rest 쉬는 분 */
+  function shape(me, r) {
+    var T = { name: me.name, pastor: !!me.pastor, order: [], cells: {}, teachers: {}, of: {}, info: {}, seats: [] };
+    r.rooms.forEach(function (c) {
+      T.order.push(c.nm); T.teachers[c.nm] = c.t || [];
+      T.cells[c.nm] = (c.s || []).map(function (s) {
+        var x = { name: s[0], grade: +String(s[1] || '').replace(/\D/g, '') || 0, gender: s[2] || '', la: !!s[3] };
+        T.of[x.name] = c.nm; T.info[x.name] = x; return x;
+      });
+    });
+    T.mine = T.order.filter(function (c) { return T.teachers[c].indexOf(me.name) >= 0; });
+    T.cell = T.mine[0] || null;
+    var people = r.people || [], p = people.filter(function (x) { return x.n === me.name; })[0], full = [];
+    (r.parts || []).forEach(function (g) { (g[1] || []).forEach(function (x) { full.push(x.n); }); });
+    function label(s) { return full.filter(function (n) { return n === s || n.indexOf(s + ' ') === 0; })[0] || s; }
+    function others(f) { return people.filter(function (x) { return x.n !== me.name && f(x); }).map(function (x) { return x.n; }); }
+    if (p) {
+      (p.every || []).forEach(function (s) { T.seats.push({ seat: label(s), months: null, mates: function () { return others(function (x) { return (x.every || []).indexOf(s) >= 0; }); } }); });
+      (p.rota || []).forEach(function (q) { T.seats.push({ seat: label(q[0]), months: q[1].slice(), mates: function (m) { return others(function (x) { return (x.rota || []).some(function (y) { return y[0] === q[0] && y[1].indexOf(m) >= 0; }); }); } }); });
+    }
+    T.kind = T.cell ? 'class' : p ? 'serve' : me.admin || me.pastor ? 'lead' : 'rest';
+    return T;
+  }
+
+  /* 로그인하지 않았거나 승인 전이면 null, 반이 아직 발표되지 않았으면 { wait: true }. 확인하지 못하면 오류를 낸다 */
+  async function load() {
+    var A = window.RunnersAuth || await RunnersNav.auth(), got = await A.client.auth.getSession();
+    if (got.error && got.error.name === 'AuthRetryableFetchError') throw got.error;
+    if (!got.data.session) { keep(null); return null; }
+    var roster = A.rpc('hs_serve_roster').catch(function (e) { return { fail: e }; }), me = await A.me();
+    if (!me.linked) { keep(null); return null; }
+    var r = await roster; if (r && r.fail) throw r.fail;
+    if (!r || r.wait || !r.rooms) return { wait: true };
+    var T = shape(me, r); keep(T); return T;
+  }
+  function keep(T) { try { if (T) localStorage.setItem(KEY, JSON.stringify({ name: T.name, kind: T.kind, cell: T.cell })); else localStorage.removeItem(KEY); } catch (e) {} }
+  /* 지난번에 본 내 자리. 다 불러오기 전에 제목과 틀을 바로 보여 주는 데만 쓴다 (학생 이름은 두지 않는다) */
+  function last(name) { try { var x = JSON.parse(localStorage.getItem(KEY)); return x && x.name === name ? x : null; } catch (e) { return null; } }
+
+  /* 그 주의 반별 출석. day는 { 학생: { status } } */
+  function week(T, day) {
+    return T.order.map(function (c) {
+      var names = T.cells[c].map(function (s) { return s.name; }), st = function (n) { return (day && day[n] && day[n].status) || ''; };
+      return { cell: c, teachers: T.teachers[c], total: names.length, done: names.filter(st).length, came: names.filter(function (n) { return st(n) === 'full' || st(n) === 'partial'; }).length, absent: names.filter(function (n) { return st(n) === 'absent'; }) };
+    });
+  }
+  /* 달마다 도는 자리의 다음 차례. 학기가 끝났으면 0 */
+  function next(months, day) { var m = day.getFullYear() < 2027 ? 1 : day.getFullYear() > 2027 ? 13 : day.getMonth() + 1; return months.filter(function (x) { return x >= m; })[0] || 0; }
+
+  return { START: START, load: load, shape: shape, last: last, week: week, next: next };
+})();

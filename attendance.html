@@ -23,6 +23,7 @@
   .cell-tabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px; border-bottom: 1px solid var(--r-line); }
   .cell-tabs::-webkit-scrollbar { display: none; }
   .cell-tab { flex: none; height: 48px; padding: 0; border: 0; background: none; color: var(--r-muted); font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; box-shadow: none; }
+  .cell-pick { flex: none; align-self: center; margin-left: auto; height: 36px; padding: 0 10px; border: 1px solid var(--r-line); border-radius: 10px; background: #fff; color: var(--r-ink2); font: inherit; font-size: 14px; } .cell-pick.on { border-color: var(--r-accent); color: var(--r-accent); font-weight: 600; }
   .cell-tab.active { color: var(--r-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--r-accent); }
 
   .week-bar { display: flex; align-items: center; margin: 10px -12px 0; }
@@ -146,6 +147,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=1"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -161,7 +163,7 @@ const Photos = (function () {
   function slug(name) { const b = new TextEncoder().encode(name); let h = ''; for (let i = 0; i < b.length; i++) h += b[i].toString(16).padStart(2, '0'); return h; }
   function publicUrl(name, ver) { let u = REST + '/object/public/' + BUCKET + '/' + slug(name) + '.jpg'; if (ver) u += '?v=' + encodeURIComponent(ver); return u; }
   // 사진이 없으면 우리 그림 얼굴 (assets/run/faces.js)
-  function defaultAvatar(name) { return RunFaces.by(name, (STUDENT_INFO[name] || {}).s); }
+  function defaultAvatar(name) { return RunFaces.by(name, infoOf(name).s); }
   function avatarImg(name, gender, size) {
     size = size || 28; const def = defaultAvatar(name); const ver = _vers.get(slug(name));
     const src = ver ? publicUrl(name, ver) : def; const nm = String(name).replace(/"/g, '&quot;');
@@ -305,6 +307,16 @@ const STUDENT_TO_CELL = {};
 Object.entries(CELL_STUDENTS).forEach(([c, arr]) => arr.forEach(n => { STUDENT_TO_CELL[n] = c; }));
 // 이번 세션에서 내가 수정한 (주차|학생) — 저장 시 이것만 Supabase upsert (남의 입력 보호)
 const DIRTY = new Set();
+/* 2027 1학기(1/3 주일)부터는 저장소가 준 새 반을 쓰고, 그 앞 주는 아래 26년 반을 쓴다. 반 이름이 겹치므로 주를 꼭 함께 본다
+   TERM: undefined 불러오는 중, { wait } 발표 전, { fail } 확인 못 함 (assets/runners-term.js) */
+let TERM, SHOWN_TERM = null;
+const isTerm = week => (week || CURRENT_WEEK || '') >= RunnersTerm.START;
+const myCell = () => isTerm() ? (TERM && TERM.cell) || null : MY && CELL_STUDENTS[MY.cell] ? MY.cell : null;
+function infoOf(name) {
+  const n = TERM && TERM.info && TERM.info[name], o = STUDENT_INFO[name];
+  return isTerm() ? (n ? { g: n.grade, s: n.gender, la: n.la } : { g: '', s: '' }) : o || { g: '?', s: '?' };
+}
+const cellOf = (student, week) => isTerm(week) ? (TERM && TERM.of && TERM.of[student]) || '' : STUDENT_TO_CELL[student] || (MY && MY.cell) || '';
 
 const STUDENT_INFO = {
   '오은수':{g:1,s:'여'},'김나현':{g:2,s:'여'},'김채은':{g:2,s:'여'},'박지웅':{g:1,s:'남'},'이가영':{g:2,s:'여'},'민예원':{g:2,s:'여'},'이서현':{g:1,s:'여'},'이소현':{g:1,s:'여'},'김라일':{g:2,s:'남'},
@@ -377,12 +389,12 @@ const CELL_FAMILY_MAP = {
 
 // 반 로스터 (Sp 특별반 폐지 — 장결 학생도 일반 반에 포함됨)
 function cellRoster(cell) {
-  return (CELL_STUDENTS[cell] || []).slice();
+  return isTerm() ? ((TERM && TERM.cells && TERM.cells[cell]) || []).map(s => s.name) : (CELL_STUDENTS[cell] || []).slice();
 }
 // 장결(장기결석) 케어 대상 — Sp 특별반은 폐지했지만 라벨로 표시 (students.html STUDENTS의 la:1과 동일 명단)
 const JANGGYEOL = new Set(window.RUNNERS_JANGGYEOL || []); // assets/janggyeol.js 한 곳에서 관리
 function specialTag(name) {
-  if (!JANGGYEOL.has(name)) return '';
+  if (!(isTerm() ? infoOf(name).la : JANGGYEOL.has(name))) return '';
   return '<span class="r-tag" title="장기결석(장결) 케어 대상">장결</span>';
 }
 
@@ -395,7 +407,7 @@ function fillSelect() {
   TEACHERS.forEach(t => {
     const opt = document.createElement('option');
     opt.value = t.name;
-    opt.textContent = `${t.name} · ${t.cell} ${t.role}`;
+    opt.textContent = `${t.name} · ${t.role}`;
     sel.appendChild(opt);
   });
   // 자동 복원
@@ -486,11 +498,13 @@ function renderWeek() {
   const sub = document.getElementById('week-sub');
   const isHistorical = HISTORICAL_WEEKS.includes(CURRENT_WEEK);
   const TERM4_START = '2026-09-06'; // 4학기(새 반편성) 시작 주
-  const term = isHistorical ? '1학기' : CURRENT_WEEK >= TERM4_START ? '4학기' : '3학기';
+  const term = isTerm() ? '2027 1학기' : isHistorical ? '1학기' : CURRENT_WEEK >= TERM4_START ? '4학기' : '3학기';
   const diff = Math.round((d - getSundayOf(new Date())) / 86400000 / 7);
   label.textContent = `${d.getMonth()+1}월 ${d.getDate()}일 주일`;
   sub.textContent = (diff === 0 ? '이번 주' : diff < 0 ? `${-diff}주 전` : `${diff}주 후`) + ' · ' + term;
   document.getElementById('week-next').disabled = diff >= 0;
+  if (SHOWN_TERM !== isTerm()) { SHOWN_TERM = isTerm(); SELECTED_CELL = myCell(); } // 학기가 바뀌는 주에서는 그 학기의 우리 반으로
+  renderCellTabs();
   renderStudents();
 }
 
@@ -528,24 +542,35 @@ function shownRec(name) {
   return { status: '', note: (rec && rec.note) || '', old: false };
 }
 function studentSub(name, rec) {
-  const info = STUDENT_INFO[name] || {g:'?', s:'?'}, cum = cumulativeRate(name);
-  return `${info.g}학년<span class="sx"> · ${info.s}</span>` + (cum ? ` · <span class="${cum.rate < 50 ? 'low' : ''}" title="누적 출석률 (전체 ${cum.total}주)">${cum.rate}%</span>` : '');
+  const info = infoOf(name), cum = cumulativeRate(name);
+  return `${info.g || '?'}학년<span class="sx"> · ${info.s}</span>` + (cum ? ` · <span class="${cum.rate < 50 ? 'low' : ''}" title="누적 출석률 (전체 ${cum.total}주)">${cum.rate}%</span>` : '');
 }
 const showNote = rec => !!rec.note || (!rec.old && (rec.status === 'absent' || rec.status === 'partial'));
 
 function renderStudents() {
-  if (!MY || !MY.cell) return;
-  if (!SELECTED_CELL) SELECTED_CELL = MY.cell;
+  if (!MY) return;
+  if (!SELECTED_CELL) SELECTED_CELL = myCell();
+  const ready = !!SELECTED_CELL && (!isTerm() || !!(TERM && TERM.cells));
+  document.getElementById('summary').style.display = document.querySelector('.save-bar').style.display = ready && cellRoster(SELECTED_CELL).length ? '' : 'none';
+  if (!ready) {
+    const T = isTerm() ? TERM : null, say = (b, t, x) => { document.getElementById('student-list').innerHTML = `<div class="no-class"><b>${b}</b>${t}${x || ''}</div>`; };
+    document.getElementById('att-title').textContent = '출석'; document.getElementById('att-sub').textContent = '';
+    if (isTerm() && T === undefined) say('불러오는 중이에요', '');
+    else if (T && T.fail) say('반을 불러오지 못했어요', '인터넷을 확인하고 다시 눌러 주세요.', '<br><button type="button" class="r-btn" onclick="location.reload()">다시 불러오기</button>');
+    else if (T && T.wait) say('새 학기 반을 준비하고 있어요', '정해지면 여기서 출석을 입력해요.');
+    else say(isTerm() ? '이번 학기에 맡은 반이 없어요' : '이 주에는 맡은 반이 없었어요', isTerm() && T && T.kind !== 'rest' ? '위에서 반을 고르면 대신 입력할 수 있어요.' : '');
+    return;
+  }
   const students = cellRoster(SELECTED_CELL);
   const sorted = students.slice().sort((a, b) => {
-    const ga = (STUDENT_INFO[a]||{}).g||9, gb = (STUDENT_INFO[b]||{}).g||9;
+    const ga = infoOf(a).g||9, gb = infoOf(b).g||9;
     if (ga !== gb) return gb - ga;
     return a.localeCompare(b, 'ko');
   });
   document.getElementById('att-title').textContent = SELECTED_CELL + ' 출석';
   document.getElementById('att-sub').innerHTML = `${students.length}명<br>%는 누적 출석률`;
   document.getElementById('student-list').innerHTML = sorted.map(name => {
-    const rec = shownRec(name), info = STUDENT_INFO[name] || {g:'?', s:'?'};
+    const rec = shownRec(name), info = infoOf(name);
     const btn = (st, t) => `<button type="button" class="status-btn run-tap ${st}${rec.status === st ? ' active' : ''}" aria-pressed="${rec.status === st}" onclick="setStatus('${name}','${st}')">${t}</button>`;
     return `
       <div class="student${showNote(rec) ? ' show-note' : ''}" data-name="${name}">
@@ -574,22 +599,20 @@ function paintStudent(name) {
 }
 
 function renderCellTabs() {
-  const tabs = document.getElementById('cell-tabs');
-  if (!MY || !MY.cell) { tabs.style.display = 'none'; return; }
-  const myFamN = CELL_FAMILY_MAP[MY.cell];
-  const famCells = Object.keys(CELL_FAMILY_MAP).filter(c => CELL_FAMILY_MAP[c] === myFamN);
-  // 내 셀이 먼저, 그 다음 같은 대가족 다른 셀들
-  const sortedCells = [MY.cell, ...famCells.filter(c => c !== MY.cell)];
-  tabs.innerHTML = sortedCells.map(c => {
-    const isActive = c === SELECTED_CELL;
-    const isMy = c === MY.cell;
-    const label = `${c}${isMy ? ' 우리 반' : ''}`;
-    const cls = ['cell-tab', 'run-tap'];
-    if (isActive) cls.push('active');
-    if (isMy) cls.push('my-cell');
-    return `<button class="${cls.join(' ')}" onclick="SELECTED_CELL='${c}';renderCellTabs();renderStudents();">${label}</button>`;
-  }).join('');
+  const tabs = document.getElementById('cell-tabs'), mine = myCell(), e = escapeHtml;
+  const tab = c => `<button class="cell-tab run-tap${c === SELECTED_CELL ? ' active' : ''}${c === mine ? ' my-cell' : ''}" onclick="pickCell('${e(c)}')">${e(c)}${c === mine ? ' 우리 반' : ''}</button>`;
+  let html = '';
+  if (isTerm()) {
+    if (TERM && TERM.order && TERM.kind !== 'rest') {
+      const rest = TERM.order.filter(c => !TERM.mine.includes(c)), on = rest.includes(SELECTED_CELL);
+      html = TERM.mine.map(tab).join('') + `<select class="cell-pick${on ? ' on' : ''}" aria-label="다른 반 고르기" onchange="pickCell(this.value)"><option value="">${mine ? '다른 반' : '반 고르기'}</option>${rest.map(c => `<option value="${e(c)}"${c === SELECTED_CELL ? ' selected' : ''}>${e(c)} · ${e(TERM.teachers[c].join(', '))}</option>`).join('')}</select>`;
+    }
+  } else if (mine) { // 26년: 내 반이 먼저, 그 다음 같은 대가족 다른 반
+    html = [mine, ...Object.keys(CELL_FAMILY_MAP).filter(c => c !== mine && CELL_FAMILY_MAP[c] === CELL_FAMILY_MAP[mine])].map(tab).join('');
+  }
+  tabs.innerHTML = html; tabs.style.display = html ? '' : 'none';
 }
+function pickCell(c) { SELECTED_CELL = c || myCell(); renderCellTabs(); renderStudents(); }
 
 function renderSummary() {
   const students = cellRoster(SELECTED_CELL), n = { full: 0, partial: 0, absent: 0, '': 0 };
@@ -611,7 +634,7 @@ async function saveAttendance() {
   DIRTY.forEach(key => {
     const i = key.indexOf('|'); const week = key.slice(0, i); const student = key.slice(i + 1);
     const rec = (ATTENDANCE[week] || {})[student]; if (!rec) return;
-    records.push({ cell: STUDENT_TO_CELL[student] || (MY && MY.cell) || '', week: week, student: student, status: rec.status || '', note: rec.note || '', teacher: MY ? MY.name : '' });
+    records.push({ cell: cellOf(student, week), week: week, student: student, status: rec.status || '', note: rec.note || '', teacher: MY ? MY.name : '' });
   });
   if (!records.length) { showToast('저장했어요'); return; }
   showToast('저장 중…');
@@ -653,24 +676,10 @@ async function showApp() {
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
   Hub.logAccess(MY.name, 'attendance');
-  if (!MY.cell || !CELL_STUDENTS[MY.cell]) {
-    document.querySelector('.week-bar').style.display = 'none';
-    document.getElementById('summary').style.display = 'none';
-    document.querySelector('.save-bar').style.display = 'none';
-    document.getElementById('student-list').innerHTML = `
-      <div class="no-class">
-        <b>담당 반이 없어요</b>
-        맡은 반이 정해지면 여기서 출석을 입력해요.<br>
-        <a class="r-btn" href="attendance-overview.html">전체 출석현황 보기</a>
-      </div>
-    `;
-    return;
-  }
   loadAttendance();
-  SELECTED_CELL = MY.cell;
   CURRENT_WEEK = thisSunday();
-  renderCellTabs();
   renderWeek();
+  RunnersGate.ready.then(() => RunnersTerm.load()).then(T => { TERM = T || { wait: true }; }, e => { console.warn('term', e); TERM = { fail: true }; }).then(() => { if (isTerm()) { SHOWN_TERM = null; renderWeek(); } });
   // Supabase 공유 출석 병합 (다른 선생님이 입력한 것도 반영) 후 재렌더
   try {
     const remote = await Hub.loadAttendance();
