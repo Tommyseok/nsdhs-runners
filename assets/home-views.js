@@ -164,7 +164,7 @@ window.Views = (function () {
     if (DAY) [['b', 'bd'], ['e', 'sch'], ['s', 'serve']].forEach(([k, m]) => { const n = CAL[k].filter(d => d === DAY).length, x = document.querySelector(`[data-more="${m}"][aria-expanded="false"]`); if (x && n > x.closest('.r-tile').querySelectorAll(`[data-d="${DAY}"]`).length) x.click(); }); draw(); };
   /* 일정이 화면보다 길 때만: 아래에 무엇이 더 있는지 이름으로 알린다 */
   function below() {
-    const b = $('below'), tabs = document.querySelector('.r-tabs'), y = view() === 'calendar' && innerWidth < 880 && tabs ? tabs.getBoundingClientRect().top : 0, l = y ? [['bd-tile', '다가오는 생일'], ['sch-tile', '다가오는 일정'], ['serve-tile', '내 섬김'], ['cal-add', '캘린더 추가'], ['links-cal', '예배위원과 겨울수련회']].filter(([id]) => !$(id).hidden && $(id).getBoundingClientRect().top > y - 30) : [];
+    const b = $('below'), tabs = document.querySelector('.r-tabs'), y = view() === 'calendar' && innerWidth < 880 && tabs ? tabs.getBoundingClientRect().top : 0, l = y ? [['bd-tile', '다가오는 생일'], ['sch-tile', '다가오는 일정'], ['serve-tile', '내 섬김'], ['cal-add', '캘린더 추가'], ['links-cal', '예배위원과 겨울수련회']].filter(([id]) => !$(id).hidden && $(id).getBoundingClientRect().top > y - 30) : []; if (l.length === 1 && l[0][0] === 'links-cal' && !$('cal-add').hidden) l.length = 0; // 캘린더 배너가 걸쳐 보이면 그것으로 알 수 있다. 배너를 가리지 않는다
     b.hidden = !l.length; if (l.length && b.dataset.to !== l[0][0]) { b.dataset.to = l[0][0]; b.innerHTML = `아래에 ${l[0][1]}${/원$|김$|정$|일$/.test(l[0][1]) ? '이' : '가'} 더 있어요` + line('M6 9L12 15L18 9', 2.2); }
   }
   addEventListener('scroll', below, { passive: true }); addEventListener('resize', below); $('below').onclick = () => $($('below').dataset.to).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

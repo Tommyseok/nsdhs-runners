@@ -118,7 +118,7 @@
       '<span style="flex:1;min-width:0"><b style="display:block;font-size:17px;letter-spacing:-.03em">' + CAMP.title + '</b><span style="display:block;margin-top:2px;font-size:13px;line-height:1.45;opacity:.9">' + sub + '</span></span>' +
       (now ? '<b style="flex:none;font-size:15px">' + (d > 0 ? 'D-' + d : '진행 중') + '</b>' : '') + '</a>';
   }
-  var ADMIN = ['admin.html', '관리자', 'key'];
+  var ADMIN = ['admin.html', '관리자', 'key'], LOOK = ['dashboard.html?as=pastor', '목사님 화면 보기', 'users'];
 
   /* ---- 새 테마(<html data-theme="run">)일 때만 쓰는 모양 ---- */
   var RUN = document.documentElement.getAttribute('data-theme') === 'run' && !!window.RunIcons;
@@ -128,7 +128,7 @@
     users: 'M9 11A3.5 3.5 0 1 0 9 4A3.5 3.5 0 1 0 9 11M3 20Q3 14 9 14Q15 14 15 20M16 4.5Q19.5 5 19.5 8Q19.5 11 16 11M21 20Q21 15.5 17.5 14.5',
     pray: 'M12 20Q4 15 4.5 9.5Q5 5 9 5Q11 5 12 7.5Q13 5 15 5Q19.5 5 19.5 9.5Q20 15 12 20Z', grid: 'M4 7H20M4 12H20M4 17H20'
   };
-  var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'members.html': 'cup', 'teacher-list.html': 'bib', 'pastor-letters.html': 'podium', 'lessons.html': 'book', 'worship-duty.html': 'flag',
+  var RUN_ICON = { 'pastor.html': 'podium', 'dashboard.html?as=pastor': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'members.html': 'cup', 'teacher-list.html': 'bib', 'pastor-letters.html': 'podium', 'lessons.html': 'book', 'worship-duty.html': 'flag',
     'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'my-info.html': 'shoe', 'serving-roster.html': 'table', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
     'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'dashboard.html#students/past': 'watch', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
@@ -164,6 +164,8 @@
   /* 국장단, 목사님, 총무: 첫 화면이 저장소에서 확인해 적어 둔 값(runners-term.js). 단추만 가리는 것이고 국장단 자료는 저장소가 막는다 */
   function isClass() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_class') || ''; } catch (e) {} return !!u && v === u.name + '|1'; } // 반을 맡은 분
   function isStaff() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_admin') || ''; } catch (e) {} return !!u && v === u.name + '|1'; }
+  function isBoss() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_boss') || ''; } catch (e) {} return !!u && v === u.name + '|1'; } // 총무. 목사님 화면 미리보기
+  try { if (!window.PastorLook) sessionStorage.removeItem('pastor_look'); } catch (e) {} // 미리보기가 안 되는 화면으로 나가면 미리보기도 끝난다
   function href(it) { return BASE + it[0] + (it[3] ? it[3]() : ''); }
   function on(file) { return CUR === file; }
   function inGroups(file) { return GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === file; }); }) || file === ADMIN[0]; }
@@ -293,9 +295,8 @@
           return '<a href="' + href(it) + '"' + (on(it[0]) ? ' class="on"' : '') + '>' + menuIc(it) + it[1] + '</a>';
         }).join('') + '</div>';
     }).join('');
-    if (u && u.admin && !off(ADMIN)) {
-      groups += '<div class="r-sheet-g">관리</div><div class="r-sheet-grid"><a href="' + href(ADMIN) + '"' + (on(ADMIN[0]) ? ' class="on"' : '') + '>' + menuIc(ADMIN) + ADMIN[1] + '</a></div>';
-    }
+    var mg = [LOOK, ADMIN].filter(function (it) { return it === LOOK ? isBoss() : u && u.admin && !off(ADMIN); });
+    if (mg.length) groups += '<div class="r-sheet-g">관리</div><div class="r-sheet-grid">' + mg.map(function (it) { return '<a href="' + href(it) + '"' + (on(it[0]) ? ' class="on"' : '') + '>' + menuIc(it) + it[1] + '</a>'; }).join('') + '</div>';
     var sheet = '<div class="r-sheet-bg" data-r-close></div>' +
       '<div class="r-sheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">' +
         '<div class="r-sheet-grip"></div>' +
