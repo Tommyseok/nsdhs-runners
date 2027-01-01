@@ -121,7 +121,7 @@ window.KidNotes = (function () {
   function stash() { if (cur.reply) return; var t = box.querySelector('textarea').value; keep(cur.key, t.trim() && (t !== cur.was || cur.fam !== cur.wasFam) ? { body: t, fam: cur.fam } : null); }
   function paint() {
     var f = famOf(cur.cls); box.querySelectorAll('[data-fam]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.fam === '1') === cur.fam)); });
-    var w = box.querySelector('.kn-w'); if (w) w.innerHTML = cur.fam && f ? '<b>목사님과 ' + esc(who(f)) + '</b>이 함께 봐요. 다른 선생님들께는 보이지 않아요.' : '<b>목사님만</b> 보실 수 있어요.' + (!f ? '' : cur.kid ? ' 대가족 선생님들께는 보이지 않아요.' : ' 대가족 선생님들께는 안부도 보이지 않아요.'); // 안부와 글은 한 줄에 저장되어 함께 가려진다
+    var w = box.querySelector('.kn-w'); if (w) w.innerHTML = cur.fam && f ? '<b>목사님과 ' + esc(who(f)) + '</b>이 함께 봐요.' + (cur.kid ? ' 반이 바뀌면 새 담임 선생님도 봐요.' : ' 다른 선생님들께는 보이지 않아요.') : '<b>목사님만</b> 보실 수 있어요.' + (!f ? '' : cur.kid ? ' 대가족 선생님들께는 보이지 않아요.' : ' 대가족 선생님들께는 안부도 보이지 않아요.'); // 안부와 글은 한 줄에 저장되어 함께 가려진다
   }
   /* 누가 볼지: 둘을 나란히 두고 고른다 */
   function seg(f, fam) { var b = function (v, t) { return '<button type="button" data-fam="' + v + '" aria-pressed="' + ((v === '1') === !!fam) + '">' + t + '</button>'; }; return '<span class="kn-sg" role="group" aria-label="누가 볼까요">' + (f ? b('1', '대가족까지') : '') + b('0', '목사님께만') + '</span>'; }

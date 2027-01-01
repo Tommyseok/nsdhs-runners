@@ -275,7 +275,7 @@
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=7"></script>
-<script src="assets/kid-notes.js?v=14"></script>
+<script src="assets/kid-notes.js?v=15"></script>
 <script src="assets/covers.js?v=1"></script>
 <script>
 /* ============================================================
@@ -929,13 +929,14 @@ const Hist = (() => {
   const box = document.createElement('div'); box.className = 'kn-ed kh'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '지난 출석과 기도제목'); document.body.append(box);
   let who = '', bad = false, from; const NAME = { full: '출석', partial: '부분', absent: '결석' };
   const st = (all, w, n) => { const r = (all[w] || {})[n] || historicalRec(n, w); return r && r.status || ''; };
-  function weeks(kids, all) { // 이번 주를 뺀 지난 주일. 이 반 학생의 출석이나 내가 쓴 글이 있는 주만, 27년은 비어 있어도 보인다
-    const now = getRecentWeeks(1)[0], notes = (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.mine), n = Math.max(12, Math.round((new Date(now) - new Date(RunnersTerm.START)) / 6048e5) + 9);
+  const kept = kids => (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.mine || (n.fam && n.student && kids.includes(n.student))); // 내가 쓴 글과, 지금 우리 반 아이에 대해 전 담임이나 함께하는 담임이 나눈 글
+  function weeks(kids, all) { // 이번 주를 뺀 지난 주일. 이 반 학생의 출석이나 글이 있는 주만, 27년은 비어 있어도 보인다
+    const now = getRecentWeeks(1)[0], notes = kept(kids), n = Math.max(12, Math.round((new Date(now) - new Date(RunnersTerm.START)) / 6048e5) + 9);
     return getRecentWeeks(n).reverse().filter(w => (w < now || w < RunnersTerm.START) && (w >= RunnersTerm.START || kids.some(k => st(all, w, k)) || notes.some(x => x.week === w)));
   }
-  const note = (n, name) => `<div class="k-note">${name ? `<b class="kh-n">${escapeHtml(name)}</b>` : ''}<span class="t">${escapeHtml(n.body)}</span><span class="g">${KidNotes.tag(n)}</span>${KidNotes.answer(n)}</div>`;
+  const note = (n, name) => `<div class="k-note">${name ? `<b class="kh-n">${escapeHtml(name)}</b>` : ''}<span class="t">${escapeHtml(n.body)}</span><span class="g">${n.mine ? KidNotes.tag(n) : escapeHtml(n.by) + ' 선생님'}</span>${KidNotes.answer(n)}</div>`;
   function week(w, kids, all) {
-    const mine = (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.mine && n.week === w), title = KidNotes.day(w) + ' 주일';
+    const mine = kept(kids).filter(n => n.week === w), title = KidNotes.day(w) + ' 주일';
     if (who) { const s = st(all, w, who), l = mine.filter(n => n.student === who); return `<section><h3>${title}<span class="kh-s ${s}">${NAME[s] || '입력 없음'}</span></h3>${l.map(n => note(n)).join('')}</section>`; }
     const by = v => kids.filter(k => st(all, w, k) === v), n = by('').length, came = by('full').length + by('partial').length;
     return `<section><h3>${title}<small>${n === kids.length ? '출석 입력 없음' : `${kids.length}명 중 ${came}명 출석`}</small>${w >= RunnersTerm.START ? `<a href="attendance.html#${w}">출석 고치기</a>` : ''}</h3>
