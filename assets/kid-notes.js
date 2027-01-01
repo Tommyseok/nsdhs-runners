@@ -35,10 +35,13 @@ window.KidNotes = (function () {
   }
   /* 기도한 선생님 이름. 저장소가 이름을 주지 않으면 수만 */
   function names(n, others) { var l = (n.prays || []).filter(function (x) { return !x.p; }).map(function (x) { return esc(x.n); }); return !l.length ? '선생님 ' + others + '명' : l.slice(0, 4).join(', ') + ' 선생님' + (l.length > 4 ? ' 외 ' + (l.length - 4) + '명' : ''); }
+  /* 버튼 하나로 남기는 선생님의 안부와 그 그림 */
+  var MOOD = { '잘 지냈어요': 'well', '조금 지쳤어요': 'tired', '기도가 필요해요': 'pray' };
+  function mood(t) { return MOOD[t] ? '<img class="kn-mood" src="assets/run/mood/' + MOOD[t] + '.webp" width="264" height="264" alt="">' : ''; }
   function tag(n) { return n.fam ? '대가족까지' : '목사님께만'; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
-    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : '') + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span></div>' +
+    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span></div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
       (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도했어요' : '기도했어요') + '</button>' + (slim ? '' : '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>') + '</div>') + '</div>';
   }
@@ -127,5 +130,5 @@ window.KidNotes = (function () {
     if (b.dataset.knDone) { b.disabled = true; return done(b.dataset.knDone, b.dataset.yes !== '0'); } if (b.dataset.knAgain) { b.disabled = true; return again(b.dataset.knAgain, b.dataset.week); }
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();
