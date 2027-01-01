@@ -254,7 +254,7 @@
 <script src="assets/runners-term.js?v=1"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
-<script src="assets/kid-notes.js?v=1"></script>
+<script src="assets/kid-notes.js?v=2"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -739,7 +739,7 @@ function kidNote(kid, sub, week) {
   return `<button type="button" class="k-go" ${a}>${d ? '저장하지 않은 글이 있어요' : sub}<em>${d ? '이어 쓰기' : '적기 ›'}</em></button>` + (old ? `<div class="k-note old"><span class="t"><b>${KidNotes.day(old.week)}</b> ${escapeHtml(old.body)}</span>${KidNotes.answer(old, SLIM)}</div>` : '');
 }
 function renderKids(me) {
-  const box = document.getElementById('kids'), T = TERM && TERM.order ? TERM : null; box.hidden = !(T && T.kind === 'class'); if (box.hidden) return;
+  const box = document.getElementById('kids'), T = TERM && TERM.order ? TERM : null; box.hidden = !(T && T.kind === 'class'); if (T && T.kind === 'serve') return renderSelf(box); if (box.hidden) return;
   const week = getRecentWeeks(1)[0], on = termStarted(), day = loadAttendanceFromStorage()[week] || {}, kids = T.cells[me.cell], left = kids.filter(s => !(day[s.name] || {}).status).length;
   const today = new Date(), wd = new Date(week + 'T00:00:00'), when = wd.toDateString() === today.toDateString() ? '오늘' : KidNotes.day(week) + ' 주일';
   box.innerHTML = `<h2 class="r-tile-h">${escapeHtml(me.cell)} <small>${!on ? termDay() + ' 주일부터 출석을 입력해요' : `${when} · ${!kids.length ? '아직 학생이 없어요' : left ? `출석 ${left}명 남았어요` : '출석을 모두 넣었어요'}`}</small></h2><div class="k-links"><button type="button" data-hist>지난 출석·기도제목</button><a href="contacts.html">연락처</a></div>` +
@@ -749,6 +749,12 @@ function renderKids(me) {
       ${on ? `<div class="k-st" role="group" aria-label="${escapeHtml(s.name)} 출석">${[['full', '출석'], ['partial', '부분'], ['absent', '결석']].map(([v, t]) => `<button type="button" data-st="${v}" data-att="${escapeHtml(s.name)}" aria-pressed="${st === v}">${t}</button>`).join('')}</div>` : ''}</div>
       ${on ? kidNote(s.name, st === 'absent' ? '못 온 까닭, 상황, 기도제목' : '상황과 기도제목', week) : ''}</div>`; }).join('')}
     ${on ? `<div class="k-row"><div class="k-top"><span class="k-n"><b>내 기도제목</b><small>선생님의 기도제목도 나눌 수 있어요</small></span></div>${kidNote('', '함께 기도하고 싶은 것', week)}</div>` : ''}</div>`;
+}
+/* 반 없이 섬김만 맡은 선생님: 내 기도제목만. 대가족은 저장소가 정한다 */
+function renderSelf(box) {
+  const D = KidNotes.data(), week = getRecentWeeks(1)[0]; box.hidden = !!D && !D.self; if (box.hidden) return;
+  box.innerHTML = `<h2 class="r-tile-h">내 기도제목 <small>${KidNotes.day(week)} 주일</small>${KidNotes.mine('').some(n => n.week < week) ? '<a class="r-more" href="prayer.html#mine">지난 글</a>' : ''}</h2>` +
+    (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : `<section>${kidNote('', '함께 기도하고 싶은 것', week)}</section>`);
 }
 /* 대가족(목사님은 전체)의 새 글. 아직 기도 표시를 하지 않은 것만 */
 function renderFam() {
@@ -773,7 +779,8 @@ document.getElementById('kids').addEventListener('click', e => {
   if (e.target.closest('[data-hist]')) return Hist.open();
   const a = e.target.closest('[data-att]'), k = e.target.closest('[data-kid]'), me = CURRENT_ME;
   if (a) { const n = a.dataset.att, v = a.dataset.st; setAtt(n, v); const b = [...document.querySelectorAll('#kids [data-att]')].find(x => x.dataset.att === n && x.dataset.st === v); if (b) b.focus({ preventScroll: true }); return; }
-  if (!k) return; const n = k.dataset.kid, week = getRecentWeeks(1)[0], s = TERM.cells[me.cell].find(x => x.name === n), st = ((loadAttendanceFromStorage()[week] || {})[n] || {}).status;
+  if (!k) return; if (!me.cell) { const D = KidNotes.data(), f = D && KidNotes.famOf(D.self); return KidNotes.open({ kid: null, cls: D && D.self, week: getRecentWeeks(1)[0], face: '', sub: f ? f.name : '' }); }
+  const n = k.dataset.kid, week = getRecentWeeks(1)[0], s = TERM.cells[me.cell].find(x => x.name === n), st = ((loadAttendanceFromStorage()[week] || {})[n] || {}).status;
   KidNotes.open({ kid: n || null, cls: me.cell, week, face: n ? kidFace(n) : '', sub: n ? [s && s.grade ? '고' + s.grade : '', { full: '출석', partial: '부분 출석', absent: '결석' }[st]].filter(Boolean).join(' · ') : me.cell });
 });
 

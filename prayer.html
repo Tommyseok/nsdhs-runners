@@ -75,7 +75,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-term.js?v=2"></script>
-<script src="assets/kid-notes.js?v=1"></script>
+<script src="assets/kid-notes.js?v=2"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -202,6 +202,7 @@ function weeks(list, html) { // 주마다 묶는다
 function rooms(f) { // 이번 주 반별 출석
   if (!DAY || sunday() < RunnersTerm.START) return '';
   const rows = RunnersTerm.week(TERM, DAY).filter(r => f.cells.includes(r.cell) && r.total);
+  if (!rows.length) return ''; // 반 없이 섬김만 맡은 대가족
   return `<section class="r-tile"><h2 class="r-tile-h">이번 주 출석 <small>${esc(f.name)}${f.lead ? ' · 대가족장 ' + esc(f.lead) : ''}</small></h2><div>${rows.map(r => `<div class="fr"><b>${esc(r.cell)}</b><span>${r.done ? `${r.total}명 중 ${r.came}명 왔어요${r.done < r.total ? ` · ${r.total - r.done}명 입력 전` : ''}` : '아직 입력 전이에요'}</span>${!r.done && f.mine && r.cell !== TERM.cell && realSunday() >= RunnersTerm.START ? `<button type="button" data-nudge="${esc(r.cell)}">알림 보내기</button>` : ''}</div>`).join('')}</div></section>`;
 }
 function render() {
@@ -211,11 +212,11 @@ function render() {
   document.querySelectorAll('#tabs [data-tab]').forEach(b => { b.classList.toggle('active', b.dataset.tab === TAB); b.setAttribute('aria-selected', String(b.dataset.tab === TAB)); });
   if (TAB === 'mine') {
     const old = OLD.filter(p => p.teacher === MY.name);
-    box.innerHTML = (D.cls.length ? '<p class="run-desc">Home의 우리 반에서 적은 글이에요. 이번 주 글은 Home에서 고칠 수 있어요.</p>' : '') + (weeks(mine, n => `<div class="kn-card"><div class="kn-h">${n.student ? face(n.student) : ''}<span><b>${esc(n.student || '내 기도제목')}</b><small>${KidNotes.tag(n)}</small></span></div><p class="kn-t">${esc(n.body)}</p>${KidNotes.answer(n)}</div>`) || (old.length ? '' : `<div class="empty">아직 적은 글이 없어요.${D.cls.length ? ' Home의 우리 반에서 적어 보세요.' : ''}</div>`)) + older() + olds(old);
+    box.innerHTML = (D.cls.length || D.self ? `<p class="run-desc">Home의 ${D.cls.length ? '우리 반' : '내 기도제목'}에서 적은 글이에요. 이번 주 글은 Home에서 고칠 수 있어요.</p>` : '') + (weeks(mine, n => `<div class="kn-card"><div class="kn-h">${n.student ? face(n.student) : ''}<span><b>${esc(n.student || '내 기도제목')}</b><small>${KidNotes.tag(n)}</small></span></div><p class="kn-t">${esc(n.body)}</p>${KidNotes.answer(n)}</div>`) || (old.length ? '' : `<div class="empty">아직 적은 글이 없어요.${D.cls.length ? ' Home의 우리 반에서 적어 보세요.' : D.self ? ' Home의 내 기도제목에서 적어 보세요.' : ''}</div>`)) + older() + olds(old);
     return;
   }
   const f = D.pastor ? D.fams.find(x => x.name === ROOM) : D.fams[0], list = !D.pastor || !ROOM ? all : all.filter(n => f ? f.cells.includes(n.cls) : !D.fams.some(x => x.cells.includes(n.cls)));
-  box.innerHTML = (D.pastor ? `<div class="chips">${['', ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : `<p class="run-desc">${esc(KidNotes.range(f))} 담임 선생님과 목사님이 함께 봐요.</p>`) +
+  box.innerHTML = (D.pastor ? `<div class="chips">${['', ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : `<p class="run-desc">${f.members ? `${f.members.map(n => esc(n) + (n === f.lead ? '(대가족장)' : '')).join(', ')} 선생님` : esc(KidNotes.who(f))}과 목사님이 함께 봐요.</p>`) +
     (weeks(list, n => KidNotes.card(n, face)) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
 }
 const olds = l => l.length ? `<section class="r-tile"><h2 class="r-tile-h">26년에 적은 글 <small>적은 분과 목사님만 봐요</small></h2><div>${l.map(p => `<div class="kn-card"><div class="kn-h"><span><b>${esc(p.student || p.teacher)}</b><small>${esc(p.teacher)} 선생님 · ${esc(KidNotes.day(p.date || '0000-00-00'))}</small></span></div><p class="kn-t">${esc(p.text)}</p></div>`).join('')}</div></section>` : '';

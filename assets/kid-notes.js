@@ -19,6 +19,9 @@ window.KidNotes = (function () {
   function famOf(cls) { return D && D.fams.filter(function (f) { return f.cells.indexOf(cls) >= 0; })[0]; }
   function range(f) { var a = f.cells.filter(function (c) { return /^\d+반$/.test(c); }), b = f.cells.filter(function (c) { return !/^\d+반$/.test(c); }); return (a.length > 1 ? a[0].replace('반', '') + '~' + a[a.length - 1] : a.join('')) + (b.length ? ', ' + b.join(', ') : ''); }
 
+  /* 글을 함께 보는 분들. 반 없이 섬김만 맡은 대가족은 members가 온다 */
+  function who(f) { return f.members ? f.name + ' 선생님들' : range(f) + ' 담임 선생님'; }
+
   /* 목사님 기도와 답, 대가족의 기도. 열지 않아도 글 바로 아래에 보인다 */
   /* slim: 첫 화면. 목사님 답은 그대로 보이고, 선생님들 답은 몇 개인지만 보이고 함께 기도 화면에서 읽는다 */
   function answer(n, slim) {
@@ -59,7 +62,7 @@ window.KidNotes = (function () {
   function stash() { if (cur.reply) return; var t = box.querySelector('textarea').value; keep(cur.key, t.trim() && (t !== cur.was || cur.fam !== cur.wasFam) ? { body: t, fam: cur.fam } : null); }
   function paint() {
     var f = famOf(cur.cls); box.querySelectorAll('[data-fam]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.fam === '1') === cur.fam)); });
-    var w = box.querySelector('.kn-w'); if (w) w.innerHTML = cur.fam && f ? '<b>목사님과 ' + esc(range(f)) + ' 담임 선생님</b>이 함께 봐요' : '<b>목사님만</b> 보실 수 있어요';
+    var w = box.querySelector('.kn-w'); if (w) w.innerHTML = cur.fam && f ? '<b>목사님과 ' + esc(who(f)) + '</b>이 함께 봐요' : '<b>목사님만</b> 보실 수 있어요';
   }
   /* o: { kid, cls, sub, face, week } 또는 { reply: 글번호 } */
   function open(o) {
@@ -111,5 +114,5 @@ window.KidNotes = (function () {
     var b = e.target.closest && e.target.closest('[data-kn-pray],[data-kn-reply],[data-kn-del]'); if (!b) return;
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();

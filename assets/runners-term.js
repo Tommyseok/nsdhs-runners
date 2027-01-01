@@ -65,11 +65,11 @@ window.RunnersTerm = (function () {
   /* 달마다 도는 자리의 다음 차례. 학기가 끝났으면 0 */
   function next(months, day) { var m = day.getFullYear() < 2027 ? 1 : day.getFullYear() > 2027 ? 13 : day.getMonth() + 1; return months.filter(function (x) { return x >= m; })[0] || 0; }
 
-  /* 대가족: [이름, 대가족장이 맡은 반, 묶은 반]. 어디에도 없는 반(장결반)은 따로 둔다 */
+  /* 대가족: [이름, 대가족장이 맡은 반, 묶은 반]. 어디에도 없는 반은 따로 둔다 */
   var FAMILY = [
     ['대가족 1', '5반', ['1반', '2반', '3반', '4반', '5반']],
     ['대가족 2', '8반', ['6반', '7반', '8반', '9반', '10반']],
-    ['대가족 3', '새가족반', ['11반', '12반', '13반', '14반', '15반', '새가족반']]
+    ['대가족 3', '새가족반', ['11반', '12반', '13반', '14반', '15반', '새가족반', '장결반']]
   ];
   function families(order, teachers) {
     var used = {}, out = FAMILY.map(function (f) {
