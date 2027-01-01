@@ -1,7 +1,7 @@
 /* 예배위원 차례와 진행 단계. worship-duty.html과 Home이 함께 쓴다.
    매주 한 반씩 돌아간다. 담당이 바꾸거나 함께할 반을 더한 주는 저장된 반(worship_duty.class, 쉼표로 나눔)을 따른다.
    단계: 부탁(asked_at, 2주 전까지) → 봉사자 정함(confirmed, 1주 전까지) → 최종 확인(final_at, 1주 전부터) → 알림(told_at)
-   2027년 반·학생·담임은 라인업 확정 편성에서 읽는다. 자동 알림(함수 push의 duty)도 같은 규칙을 쓰므로 고치면 함께 고친다 */
+   2027년 반·학생은 라인업 확정 편성에서, 담임은 배치판에서 읽는다(hs_serve_roster, 로그인한 선생님만). 자동 알림(함수 push의 duty)도 같은 규칙을 쓰므로 고치면 함께 고친다 */
 window.RunnersDuty = (function () {
   var OLD = { start: '2026-09-06', list: ['1반', '2반', '3반', '4반', '5반', '6반', '고3-1', '고3-2', '고3-3', '고3-4'] };
   var NEW = { start: '2027-01-03', list: Array.from({ length: 15 }, function (_, i) { return (i + 1) + '반'; }) };
@@ -22,11 +22,14 @@ window.RunnersDuty = (function () {
     var a = []; classes(week, row).forEach(function (c) { infoOf(c, week).teachers.forEach(function (n) { if (!a.some(function (x) { return x.n === n; })) a.push({ n: n, c: c }); }); }); return a;
   }
   function lacking(row) { return ROLES.reduce(function (s, r) { return s + Math.max(0, r.need - ((row && row[r.field]) || []).length); }, 0); }
-  function use(rows) {
+  function use(rows, rooms) { // rooms: 배치판의 반별 담임 [{ nm, t }]. 편성표의 담임 칸은 비어 있다
     var d = ((rows || [])[0] || {}).data || {}, a = (d.classes || []).filter(function (c) { return /^\d+반$/.test(c.nm); });
     if (!a.length) throw new Error('lineup empty');
     NEW.list = a.map(function (c) { return c.nm; }); info = {};
-    a.forEach(function (c) { info[c.nm] = { students: c.students || [], teachers: c.teachers || [] }; });
+    a.forEach(function (c) { var r = (rooms || []).filter(function (x) { return x.nm === c.nm; })[0]; info[c.nm] = { students: c.students || [], teachers: r && r.t || [] }; });
+  }
+  async function rooms() { // 로그인하지 않았거나 못 읽으면 담임 없이 보여 준다
+    try { var A = await RunnersNav.auth(), got = await A.client.auth.getSession(); return got.data.session ? (await A.rpc('hs_serve_roster')).rooms || null : null; } catch (e) { console.warn(e); return null; }
   }
   function sundays(ym) { var a = [], w = ym + '-01', d = local(w); w = add(w, (7 - d.getDay()) % 7); while (w.slice(0, 7) === ym) { a.push(w); w = add(w, 7); } return a; }
   /* 지금 할 일. map: 주일 → 저장된 행, name: 내 이름, lead: 예배국장인지 */
@@ -49,7 +52,7 @@ window.RunnersDuty = (function () {
     return out;
   }
   return {
-    start27: NEW.start, ROLES: ROLES, rule: rule, classes: classes, teachers: teachers, lacking: lacking, tasks: tasks, sundays: sundays, coming: coming, add: add, days: days, md: md, use: use,
+    start27: NEW.start, ROLES: ROLES, rule: rule, classes: classes, teachers: teachers, lacking: lacking, tasks: tasks, sundays: sundays, coming: coming, add: add, days: days, md: md, use: use, rooms: rooms,
     list: function (week) { return term(week).list; },
     // 함께할 반 추천: 지난 차례와 다음 차례에서 가장 먼 반
     helper: function (week) { var l = term(week).list; return l[(turn(week) + Math.ceil(l.length / 2)) % l.length]; },
@@ -58,9 +61,9 @@ window.RunnersDuty = (function () {
     isLead: function (me) { return !!me && me.name === '송진우'; }, // 예배국장. 부탁하기와 할 일은 예배국장과 그 주 담임에게만 보인다
     status: function (row) { row = row || {}; return row.final_at ? ['최종 확인', 'ok'] : row.confirmed ? ['봉사자 정함', 'ok'] : lacking(row) < 3 ? [lacking(row) + '명 모자람', 'warn'] : row.asked_at ? ['정하는 중', 'note'] : ['아직 안 정함', '']; },
     load: async function (rest, headers) {
-      var r = await fetch(rest + '/lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1', { headers: headers });
+      var t = rooms(), r = await fetch(rest + '/lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1', { headers: headers });
       if (!r.ok) throw new Error('lineup ' + r.status);
-      use(await r.json());
+      use(await r.json(), await t);
     }
   };
 })();

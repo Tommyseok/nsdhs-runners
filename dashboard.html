@@ -273,7 +273,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=30"></script>
 <script src="assets/runners-term.js?v=6"></script>
-<script src="assets/runners-duty.js?v=2"></script>
+<script src="assets/runners-duty.js?v=3"></script>
 <script src="assets/runners-banner.js?v=7"></script>
 <script src="assets/kid-notes.js?v=15"></script>
 <script src="assets/covers.js?v=1"></script>
@@ -1107,8 +1107,8 @@ async function loadDutyPreview() {
   RunnersDuty.setOld(() => ({ students: [], teachers: [] })); // Home은 다가오는 주만 보므로 26년 반은 쓰지 않는다
   const map = {}, get = async path => { const r = await fetch(Hub.REST + '/' + path, { headers: Hub.H }); if (!r.ok) throw new Error('duty ' + r.status); return r.json(); };
   try {
-    const [rows, line] = await Promise.all([get('worship_duty?select=*&active=eq.true'), get('lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1')]);
-    (rows || []).forEach(r => { map[r.week] = r; }); RunnersDuty.use(line); DUTY = map;
+    const [rows, line, rooms] = await Promise.all([get('worship_duty?select=*&active=eq.true'), get('lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1'), RunnersDuty.rooms()]);
+    (rows || []).forEach(r => { map[r.week] = r; }); RunnersDuty.use(line, rooms); DUTY = map;
   } catch (e) { console.warn(e); el.textContent = `${RunnersDuty.md(week)} ${RunnersDuty.rule(week)}`; return; } // 못 읽으면 할 일을 띄우지 않는다
   el.textContent = `${RunnersDuty.md(week)} ${RunnersDuty.classes(week, map[week]).join(', ')}`;
   // 우리 반 차례와 담당의 할 일은 맨 위에 따로
