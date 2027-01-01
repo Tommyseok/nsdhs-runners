@@ -282,7 +282,8 @@ Object.entries(CELL_STUDENTS).forEach(([c, arr]) => arr.forEach(n => { STUDENT_T
    TERM: undefined 불러오는 중, { wait } 발표 전, { fail } 확인 못 함 (assets/runners-term.js) */
 let TERM, SHOWN_TERM = null;
 const isTerm = week => (week || CURRENT_WEEK || '') >= RunnersTerm.START;
-const myCell = () => isTerm() ? (TERM && (TERM.cell || Covers.cells(CURRENT_WEEK)[0])) || null : MY && CELL_STUDENTS[MY.cell] ? MY.cell : null;
+const hasKids = () => !!(TERM && TERM.cell && (TERM.cells[TERM.cell] || []).length); // 새가족반처럼 아직 학생이 없는 반의 담임은 대신 맡은 반이 먼저 열린다
+const myCell = () => isTerm() ? (TERM && (hasKids() ? TERM.cell : Covers.cells(CURRENT_WEEK)[0] || TERM.cell)) || null : MY && CELL_STUDENTS[MY.cell] ? MY.cell : null;
 function infoOf(name) {
   const n = TERM && TERM.info && TERM.info[name], o = STUDENT_INFO[name];
   return isTerm() ? (n ? { g: n.grade, s: n.gender, la: n.la } : { g: '', s: '' }) : o || { g: '?', s: '?' };
@@ -521,7 +522,7 @@ function renderWeek() {
   const d = new Date(CURRENT_WEEK + 'T00:00:00'); OPEN = ''; ED = null;
   document.getElementById('week-label').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 주일`;
   document.getElementById('week-next').disabled = CURRENT_WEEK >= thisSunday();
-  if (SHOWN_TERM !== isTerm() || (isTerm() && TERM && !TERM.cell)) { SHOWN_TERM = isTerm(); SELECTED_CELL = myCell(); } // 학기가 바뀌는 주에서는 그 학기의 우리 반으로
+  if (SHOWN_TERM !== isTerm() || (isTerm() && TERM && !hasKids())) { SHOWN_TERM = isTerm(); SELECTED_CELL = myCell(); } // 학기가 바뀌는 주에서는 그 학기의 우리 반으로
   renderCellTabs();
   renderStudents();
 }
@@ -597,7 +598,7 @@ document.getElementById('student-list').addEventListener('input', e => { if (ED 
 /* 반 고르기: 우리 반만 보는 분께는 맨 아래에 작게, 맡은 반이 없거나 다른 반을 볼 때는 위에 */
 function renderCellTabs() {
   const tabs = document.getElementById('cell-tabs'), more = document.getElementById('cell-more'), mine = isTerm() ? TERM && TERM.cell : myCell(), e = escapeHtml;
-  const tab = c => `<button type="button" class="cell-tab${c === SELECTED_CELL ? ' active' : ''}" aria-pressed="${c === SELECTED_CELL}" onclick="pickCell('${e(c)}')">${e(c)}${c === mine ? ' 우리 반' : isTerm() && Covers.cells(CURRENT_WEEK).includes(c) ? (mine ? ' 함께' : ' 대신') : ''}</button>`;
+  const tab = c => `<button type="button" class="cell-tab${c === SELECTED_CELL ? ' active' : ''}" aria-pressed="${c === SELECTED_CELL}" onclick="pickCell('${e(c)}')">${e(c)}${c === mine ? ' 우리 반' : isTerm() && Covers.cells(CURRENT_WEEK).includes(c) ? (Covers.data().list.some(x => x.week === CURRENT_WEEK && x.cls === c && x.me === 'host') ? ' 함께' : ' 대신') : ''}</button>`;
   let top = '', low = '';
   if (isTerm()) {
     if (TERM && TERM.order && TERM.kind !== 'rest') {
