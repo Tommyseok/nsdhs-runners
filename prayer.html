@@ -21,6 +21,7 @@
   .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px 6px; padding: 2px 20px; scrollbar-width: none; } .chips .r-chip { flex: none; min-height: 44px; }
   .fr { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--r-line); font-size: 15px; } .fr:first-child { border-top: 0; } .fr b { width: 68px; flex: none; } .fr span { flex: 1; color: var(--r-ink2); }
   .fr button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--r-accent-soft); color: var(--r-accent-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .fr button:disabled { opacity: .55; }
+  .gh { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 4px; padding: 11px 15px; border-radius: 14px; font-size: 17px; font-weight: 800; letter-spacing: -.04em; } .gh:first-child { margin-top: 4px; } .gh span { font-size: 15px; font-weight: 600; } .gh.t { background: #DFECF3; color: #15587D; } .gh.s { background: #F8EBDD; color: #7A4A17; } .gh.m { background: #F0F4F6; color: #33383D; } .gh + .kn-card { border-top: 0; padding-top: 10px; }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
@@ -195,9 +196,14 @@ const get = async p => { const r = await fetch(REST + p, { headers: H }); if (!r
 const realSunday = () => { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function sunday() { const w = realSunday(); return w < RunnersTerm.START ? RunnersTerm.START : w; } // 새 학기 첫 주일 전에는 첫 주일을 이번 주로 연다
 
-function weeks(list, html) { // 주마다 묶는다
+/* 선생님의 기도제목과 학생의 기도제목은 나누어 보인다. 안부 단추만 누른 것은 맨 아래 */
+function parts(l, html) {
+  const mood = n => !n.student && KidNotes.moods.includes(n.body) && n.body !== '기도가 필요해요', g = (k, t, a) => a.length ? `<h3 class="gh ${k}">${t}<span>${a.length}개</span></h3>${a.map(html).join('')}` : '';
+  return g('t', '선생님 기도제목', l.filter(n => !n.student && !mood(n))) + g('s', '학생 기도제목', l.filter(n => n.student)) + g('m', '선생님 안부', l.filter(mood));
+}
+function weeks(list, html, split) { // 주마다 묶는다
   const by = []; list.forEach(n => { const g = by[by.length - 1]; if (g && g.w === n.week) g.l.push(n); else by.push({ w: n.week, l: [n] }); });
-  return by.map(g => `<section class="r-tile"><h2 class="r-tile-h">${g.w === sunday() ? '이번 주' : KidNotes.day(g.w) + ' 주일'} <small>${g.l.length}개</small></h2><div>${g.l.map(html).join('')}</div></section>`).join('');
+  return by.map(g => `<section class="r-tile"><h2 class="r-tile-h">${g.w === sunday() ? '이번 주' : KidNotes.day(g.w) + ' 주일'} <small>${g.l.length}개</small></h2><div>${split ? parts(g.l, html) : g.l.map(html).join('')}</div></section>`).join('');
 }
 function rooms(f) { // 이번 주 반별 출석
   if (!DAY || sunday() < RunnersTerm.START) return '';
@@ -222,7 +228,7 @@ function render() {
   }
   const f = D.pastor ? D.fams.find(x => x.name === ROOM) : D.fams[0], list = !D.pastor || !ROOM ? all : all.filter(n => f ? f.cells.includes(n.cls) : !D.fams.some(x => x.cells.includes(n.cls)));
   box.innerHTML = (D.pastor ? `<div class="chips">${['', ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : `<p class="run-desc">${f.members ? `${f.members.map(n => esc(n) + (n === f.lead ? '(대가족장)' : '')).join(', ')} 선생님` : esc(KidNotes.who(f))}과 목사님이 함께 봐요.</p>`) +
-    care(f) + (weeks(list, n => KidNotes.card(n, face)) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
+    care(f) + (weeks(list, n => KidNotes.card(n, face), true) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
 }
 const olds = l => l.length ? `<section class="r-tile"><h2 class="r-tile-h">26년에 적은 글 <small>적은 분과 목사님만 봐요</small></h2><div>${l.map(p => `<div class="kn-card"><div class="kn-h"><span><b>${esc(p.student || p.teacher)}</b><small>${esc(p.teacher)} 선생님 · ${esc(KidNotes.day(p.date || '0000-00-00'))}</small></span></div><p class="kn-t">${esc(p.text)}</p></div>`).join('')}</div></section>` : '';
 

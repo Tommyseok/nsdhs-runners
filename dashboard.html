@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
 <link rel="stylesheet" href="assets/home-views.css?v=8">
+<link rel="stylesheet" href="assets/pastor-view.css?v=1">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -212,6 +213,7 @@
       <img src="assets/run/pair.webp" width="694" height="504" alt="">
     </div></div>
     <section class="h-self" id="self" data-v="home" aria-label="이번 주 안부" hidden></section>
+    <section class="pv" id="pv-home" data-v="home" aria-label="이번 주 고등부" hidden></section>
     <nav class="v-rows" id="go" data-v="home" aria-label="이번 주" hidden></nav>
     <a class="h-duty" id="duty-todo" data-v="home" href="worship-duty.html" hidden><span data-run-ic="flag"></span><span><b>예배위원</b><span id="duty-todo-text"></span></span></a>
     <a class="h-duty" id="serve-todo" data-v="home" href="serving.html" hidden><span data-run-ic="flag"></span><span><b>담임 · 섬김</b><span id="serve-todo-text"></span></span></a>
@@ -219,6 +221,9 @@
     <section class="r-tile h-att" id="hero" data-v="students"></section>
     <section class="r-tile h-new" id="new-tile" data-v="home"></section>
     <section class="bn" id="banner" data-v="home" aria-label="주요 행사와 소식" hidden></section>
+
+    <section class="pv" id="pv-teachers" data-v="teachers" aria-label="선생님들의 이번 주" hidden></section>
+    <section class="pv" id="pv-students" data-v="students" aria-label="학생들의 이번 주" hidden></section>
 
     <!-- 선생님: 나를 가운데 두고 대가족과 목사님 -->
     <section class="v-sec" id="ring" data-v="teachers" aria-label="나를 위해 기도하는 선생님" hidden></section>
@@ -331,7 +336,7 @@ const Photos = (function () {
     if (window.__photoLbOn) return; window.__photoLbOn = true;
     document.addEventListener('click', e => {
       const img = e.target.closest && e.target.closest('img.stu-photo');
-      if (!img || img.closest('.photo-edit, [data-open], [data-fk]')) return;  // 업로드(photos.html) 컨텍스트 제외
+      if (!img || img.closest('.photo-edit, [data-open], [data-fk], [data-pk]')) return;  // 업로드(photos.html) 컨텍스트 제외
       openLightbox(img.src, img.getAttribute('data-name'));
     });
   }
@@ -1149,7 +1154,7 @@ function renderPastorSummary(me) {
       Hub.select('prayers?select=student,type,urgent,active,date,text&active=eq.true&urgent=eq.true'),
       Hub.select('student_notes?select=name,created_at,active&active=eq.true'),
       Hub.select('attendance?select=cell,week,student,status&week=gte.' + from)
-    ]).then(([prayers, notes, att]) => { PASTOR_EXTRA = { prayers: prayers || [], notes: notes || [], att: att || [] }; renderPastorSummary(me); })
+    ]).then(([prayers, notes, att]) => { PASTOR_EXTRA = { prayers: prayers || [], notes: notes || [], att: att || [] }; renderPastorSummary(me); if (window.Views) Views.draw(); })
       .catch(() => { PASTOR_EXTRA = { prayers: [], notes: [], att: [] }; renderPastorSummary(me); });
     return;
   }
@@ -1346,7 +1351,8 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
 </script>
-<script src="assets/home-views.js?v=8"></script>
+<script src="assets/home-views.js?v=9"></script>
+<script src="assets/pastor-view.js?v=1"></script>
 
 
 </body>
