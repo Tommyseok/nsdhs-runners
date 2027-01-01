@@ -784,7 +784,7 @@ const Hist = (() => {
   const st = (all, w, n) => { const r = (all[w] || {})[n] || historicalRec(n, w); return r && r.status || ''; };
   function weeks(kids, all) { // 이번 주를 뺀 지난 주일. 이 반 학생의 출석이나 내가 쓴 글이 있는 주만, 27년은 비어 있어도 보인다
     const now = getRecentWeeks(1)[0], notes = (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.mine), n = Math.max(12, Math.round((new Date(now) - new Date(RunnersTerm.START)) / 6048e5) + 9);
-    return getRecentWeeks(n).reverse().filter(w => w < now && (w >= RunnersTerm.START || kids.some(k => st(all, w, k)) || notes.some(x => x.week === w)));
+    return getRecentWeeks(n).reverse().filter(w => (w < now || w < RunnersTerm.START) && (w >= RunnersTerm.START || kids.some(k => st(all, w, k)) || notes.some(x => x.week === w)));
   }
   const note = (n, name) => `<div class="k-note">${name ? `<b class="kh-n">${escapeHtml(name)}</b>` : ''}<span class="t">${escapeHtml(n.body)}</span><span class="g">${KidNotes.tag(n)}</span>${KidNotes.answer(n)}</div>`;
   function week(w, kids, all) {
