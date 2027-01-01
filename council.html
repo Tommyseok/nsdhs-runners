@@ -440,7 +440,8 @@ let NOTICES = [];
 let POLLS = [];
 let SECRET = {};    // 익명 투표: { 안건 id: { joined, counts(마감 뒤에만) } }. 불러오지 못하면 null. 누가 무엇을 골랐는지는 저장소에도 없다
 const anonRpc = async (fn, a) => (await RunnersNav.auth()).rpc(fn, a);
-let VOTES = [];   // council_votes 전체 { poll_id, teacher, choice, voted_at }
+let AT = 0;        // 투표를 불러온 때(저장소 시계). 마감했는지는 이때로 본다. 마감 전에는 저장소가 내 표만 내려 주므로, 그사이 마감된 것을 내 표만으로 집계하지 않게 한다
+let VOTES = [];   // 마감 전에는 내 표만, 마감 뒤에는 모두 { poll_id, teacher, choice, voted_at }
 
 // onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
 function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
@@ -838,12 +839,12 @@ async function loadPolls() {
   try {
     const [polls, votes, anon] = await Promise.all([PollDB.list(), VoteDB.listAll(), anonRpc('hs_poll_anon').catch(e => { console.warn('anon polls', e && e.code); return null; })]);
     POLLS = polls.filter(p => p.active !== false);
-    VOTES = votes; SECRET = anon;
+    VOTES = votes; SECRET = anon; AT = anon && anon.now ? Date.parse(anon.now) : Date.now();
   } catch (e) { console.error(e); list.innerHTML = '<div class="empty">불러오지 못했어요. 새로고침 해주세요.</div>'; return; }
   renderPolls();
 }
 
-function pollClosed(p) { return p.deadline && new Date(p.deadline).getTime() <= Date.now(); }
+function pollClosed(p) { return p.deadline && new Date(p.deadline).getTime() <= AT; }
 function votesFor(pollId) { return VOTES.filter(v => v.poll_id === pollId); }
 function myVote(pollId) { return VOTES.find(v => v.poll_id === pollId && v.teacher === MY.name); }
 
@@ -857,7 +858,6 @@ async function castAnon(pollId, btn) {
 }
 
 async function castVote(pollId, choice) {
-  const wrap = document.getElementById('poll-vote-state-' + pollId);
   try {
     await VoteDB.cast(pollId, MY.name, choice);
     VOTES = VOTES.filter(v => !(v.poll_id === pollId && v.teacher === MY.name));
@@ -865,14 +865,14 @@ async function castVote(pollId, choice) {
     renderPolls();
   } catch (e) {
     console.error(e);
-    if (wrap) wrap.className = 'save-state err'; wrap.textContent = '투표하지 못했어요. 다시 시도해 주세요';
+    await loadPolls(); const s = document.getElementById('poll-vote-state-' + pollId); if (s) { s.className = 'save-state err'; s.textContent = '투표하지 못했어요. 다시 시도해 주세요'; }
   }
 }
 
 async function closePollNow(id) {
   if (!MY.admin) return;
   if (!confirm('지금 즉시 이 투표를 마감하시겠습니까?')) return;
-  try { await PollDB.update(id, { deadline: new Date().toISOString() }); const p = POLLS.find(x => x.id === id); if (p) p.deadline = new Date().toISOString(); if (p && p.anonymous) await loadPolls(); else renderPolls(); }
+  try { await PollDB.update(id, { deadline: 'now' }); await loadPolls(); } // 'now'는 저장소의 지금 시각
   catch (e) { console.error(e); alert('마감하지 못했어요'); }
 }
 
