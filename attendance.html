@@ -38,7 +38,7 @@
   .at-r { padding: 10px 0; scroll-margin-top: 70px; } .at-r.open { padding-bottom: 20px; }
   .at-l { display: flex; align-items: center; gap: 11px; } .at-l img.stu-photo { flex: none; width: 50px !important; height: 50px !important; border-radius: 50% !important; }
   .at-n { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; } button.at-n { cursor: pointer; }
-  .at-n b { font-size: 17.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; } .at-n small { font-size: 14px; line-height: 1.35; color: var(--r-accent-ink); letter-spacing: -.03em; } .at-n small.q { color: var(--r-muted); }
+  .at-n b { font-size: 17.5px; font-weight: 700; line-height: 1.35; white-space: nowrap; } .at-n small { font-size: 14px; line-height: 1.35; color: var(--r-accent-ink); letter-spacing: -.03em; } .at-n small.q { color: var(--r-muted); } .at-n small.by { display: block; font-size: 13px; color: #55616A; white-space: nowrap; }
   .at-s { flex: none; display: flex; padding: 3px; border-radius: 14px; background: var(--r-sunken); }
   .at-s button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: none; color: var(--r-muted); font: inherit; font-size: 15.5px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s; }
   .at-s [aria-pressed=true] { background: var(--r-accent); color: #fff; font-weight: 700; } .at-s [data-st=absent][aria-pressed=true] { background: #46535D; }
@@ -472,7 +472,7 @@ function setStatus(name, v) {
   const q = ATT_Q[key] = ATT_Q[key] || { p: Promise.resolve(), n: 0, ok: was }, no = ++q.n;
   q.p = q.p.then(async () => {
     if (no !== q.n) return;
-    try { await Hub.saveAttendance([{ cell, week, student: name, status: next, note: was.note || '', teacher: MY ? MY.name : '' }]); q.ok = { status: next, note: was.note || '' }; if (!SAID) { SAID = true; showToast('저장했어요'); } }
+    try { await Hub.saveAttendance([{ cell, week, student: name, status: next, note: was.note || '', teacher: MY ? MY.name : '' }]); q.ok = { status: next, note: was.note || '', teacher: MY ? MY.name : '' }; if (!SAID) { SAID = true; showToast('저장했어요'); } }
     catch (e) { console.warn(e); if (no === q.n) { put(q.ok); if (week === CURRENT_WEEK) paintRow(name); showToast('출석을 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); } }
   });
 }
@@ -530,7 +530,7 @@ function renderWeek() {
 // 화면에 보일 기록: 입력한 것 우선, 없으면 1학기 기록
 function shownRec(name) {
   const rec = (ATTENDANCE[CURRENT_WEEK] || {})[name];
-  if (rec && rec.status) return { status: rec.status, note: rec.note || '', old: false };
+  if (rec && rec.status) return { status: rec.status, note: rec.note || '', teacher: rec.teacher || '', old: false };
   const h = historicalRec(name, CURRENT_WEEK);
   if (h) return { status: h.status, note: h.note, old: true };
   return { status: '', note: (rec && rec.note) || '', old: false };
@@ -559,13 +559,16 @@ function renderStudents() {
   document.getElementById('att-title').innerHTML = `${escapeHtml(SELECTED_CELL)} 아이들은<br>${CURRENT_WEEK > ymd(new Date()) ? '주일에 만나요' : when + ' 어땠나요?'}`;
   document.getElementById('student-list').innerHTML = sorted.map(row).join('') || '<div class="no-class"><b>아직 학생이 없어요</b></div>';
 }
+/* 선생님이 두 분인 반에서만: 누가 적었는지, 함께 맡은 분이 나눈 글 */
+const pair = () => isTerm() && !!TERM && ((TERM.teachers || {})[SELECTED_CELL] || []).length > 1;
 function row(name) {
   const rec = shownRec(name), E = escapeHtml, tell = canTell(), open = tell && OPEN === name && rec.status, came = rec.status === 'full' || rec.status === 'partial', n = tell ? noteOf(name, CURRENT_WEEK) : null;
-  const look = tell && !open ? KidNotes.lookText(name, CURRENT_WEEK, rec.status) : '', sub = look || (rec.status === 'partial' ? '부분 출석' : ''), who = `<b>${E(name)}</b>${sub ? `<small>${sub}</small>` : isLong(name) && !open ? '<small class="q">장결</small>' : ''}`;
+  const two = pair(), by = two && rec.status && rec.teacher ? `<small class="by">${E(rec.teacher)} 적음</small>` : '', mate = two && tell && KidNotes.data() ? KidNotes.data().list.filter(x => !x.mine && x.fam && x.student === name && x.cls === SELECTED_CELL && x.week === CURRENT_WEEK && TERM.teachers[SELECTED_CELL].includes(x.by)) : [];
+  const look = tell && !open ? KidNotes.lookText(name, CURRENT_WEEK, rec.status) || (two ? KidNotes.famLook(name, SELECTED_CELL, CURRENT_WEEK, rec.status) : '') : '', sub = look || (rec.status === 'partial' ? '부분 출석' : ''), who = `<b>${E(name)}</b>${sub ? `<small>${sub}</small>` : isLong(name) && !open ? '<small class="q">장결</small>' : ''}${by}`;
   const btn = (v, on, t) => `<button type="button" data-st="${v}" aria-pressed="${on}">${t}</button>`, draft = tell && KidNotes.draft(name, CURRENT_WEEK);
   return `<div class="at-r${open ? ' open' : ''}" data-name="${E(name)}"><div class="at-l">${Photos.avatarImg(name, infoOf(name).s, 50)}${tell && rec.status ? `<button type="button" class="at-n" data-fold aria-expanded="${!!open}">${who}</button>` : `<div class="at-n">${who}</div>`}
     <div class="at-s" role="group" aria-label="${E(name)} 출석">${btn('full', came, '만났어요')}${btn('absent', rec.status === 'absent', '못 만났어요')}</div></div>` +
-    (rec.note ? `<p class="at-t"><span>${E(rec.note)}</span></p>` : '') +
+    (rec.note ? `<p class="at-t"><span>${E(rec.note)}</span></p>` : '') + mate.map(x => `<p class="at-t"><span>${E(x.by)} 선생님: ${E(x.body)}</span></p>`).join('') +
     (open ? panel(name, rec.status, n, draft) : n ? `<button type="button" class="at-t" data-write>${KidNotes.pen}<span>${E(n.body)}</span></button>` : '') + '</div>';
 }
 function panel(name, st, n, draft) {

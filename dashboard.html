@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=15">
+<link rel="stylesheet" href="assets/home-views.css?v=16">
 <link rel="stylesheet" href="assets/pastor-view.css?v=1">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
@@ -258,6 +258,7 @@
       <a class="v-l" href="worship-duty.html"><span data-run-ic="flag"></span><b>예배위원</b><small id="mini-duty"></small></a>
       <a class="v-l" href="winter27.html"><span data-run-ic="tent"></span><b>겨울수련회</b></a>
     </nav>
+    <div class="v-cw" data-v="calendar"><a class="v-ca" id="cal-add" href="my-calendar.html" hidden><span data-run-ic="cal"></span><b>내 일정을 구글이나 아이폰<br>캘린더에 추가하기</b><i aria-hidden="true">›</i></a></div>
     <button type="button" class="v-below" id="below" hidden></button>
 
     <footer class="r-foot">내수동교회 고등부 교사용</footer>
@@ -811,6 +812,9 @@ function renderSelf() {
   past.innerHTML = `<div class="s-old"><h3>지난번에 내가 적은 기도제목 <small>${KidNotes.day(old.week)}</small></h3><p>${escapeHtml(old.body)}</p><p class="q">이 기도제목은 지금 어떠세요?</p><div class="s-b">${now ? '' : `<button type="button" data-kn-again="${old.id}" data-week="${week}">이번 주에도 기도 부탁하기</button>`}<button type="button" data-kn-done="${old.id}">좋아졌어요</button></div></div>`;
 }
 /* 얼굴로 만나기: 얼굴을 누르면 만났는지부터 묻는다. 적은 결과(출석, 상태, 이야기)는 이름 아래에 바로 나온다 */
+/* 선생님이 두 분인 반(장결반, 보조교사가 있는 반)에서만: 누가 적었는지, 함께 맡은 분이 나눈 글 */
+const pair = () => { const T = TERM && TERM.order ? TERM : null; return !!T && ((T.teachers || {})[CURRENT_ME.cell] || []).length > 1; };
+const mate = (kid, week) => pair() && KidNotes.data() ? KidNotes.data().list.filter(n => !n.mine && n.fam && n.student === kid && n.cls === CURRENT_ME.cell && TERM.teachers[CURRENT_ME.cell].includes(n.by) && (n.week === week || !n.done)).slice(0, 3) : [];
 const KID_ST = { full: '만났어요', partial: '부분 출석', absent: '못 만났어요' };
 function renderKids(me) {
   const box = document.getElementById('kids'), T = TERM && TERM.order ? TERM : null; box.hidden = !(T && T.kind === 'class'); if (box.hidden) return;
@@ -822,8 +826,8 @@ function renderKids(me) {
     (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 출석은 그대로 입력할 수 있어요.</div>' : '') +
     (kids.length ? `<p class="v-tip">${!open ? '학생을 누르면 이야기를 적을 수 있어요' : left ? '학생을 눌러 만났는지 적어 주세요' : '고치려면 학생을 눌러 주세요'}</p>${KEY4()}` : '') +
     `<div class="v-k${kids.length > 4 ? ' many' : ''}">${kids.map(s => { const st = open ? (day[s.name] || {}).status || '' : '', k = s.la ? 0 : kidStreak(s.name), pray = KidNotes.mine(s.name).some(n => !n.done);
-      const look = st ? KidNotes.lookText(s.name, week, st) : '', note = KidNotes.mine(s.name).some(n => n.week === week);
-      return `<div class="${met(st) ? 'met' : st}"><button type="button" class="f" data-open="${E(s.name)}"><span>${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 122)}${pray ? `<u>${window.Views ? Views.hands : ''}<span class="v-sr">기도제목이 있어요</span></u>` : ''}</span><b>${E(s.name)}</b>${dots4(s.name)}${!open ? '' : st ? `<em>${KID_ST[st]}</em>` : '<em class="no">아직 안 적음</em>'}${look ? `<small>${look}</small>` : ''}${note ? `<small class="w">${KidNotes.pen}이야기 적음</small>` : ''}${st ? '' : k > 1 ? `<small class="k">${k}주째 못 만났어요</small>` : s.la ? '<small>장결</small>' : ''}</button></div>`; }).join('')}</div>` +
+      const look = st ? KidNotes.lookText(s.name, week, st) || (pair() ? KidNotes.famLook(s.name, me.cell, week, st) : '') : '', note = KidNotes.mine(s.name).some(n => n.week === week), by = st && pair() ? (day[s.name] || {}).teacher : '';
+      return `<div class="${met(st) ? 'met' : st}"><button type="button" class="f" data-open="${E(s.name)}"><span>${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 122)}${pray ? `<u>${window.Views ? Views.hands : ''}<span class="v-sr">기도제목이 있어요</span></u>` : ''}</span><b>${E(s.name)}</b>${dots4(s.name)}${!open ? '' : st ? `<em>${KID_ST[st]}</em>` : '<em class="no">아직 안 적음</em>'}${by ? `<i class="by">${E(by)} 적음</i>` : ''}${look ? `<small>${look}</small>` : ''}${note ? `<small class="w">${KidNotes.pen}이야기 적음</small>` : ''}${st ? '' : k > 1 ? `<small class="k">${k}주째 못 만났어요</small>` : s.la ? '<small>장결</small>' : ''}</button></div>`; }).join('')}</div>` +
     (open && left && left < kids.length ? `<button type="button" class="m-all" data-rest>남은 ${left}명은 못 만났어요</button>` : '') +
     (ask.length ? `<div class="m-ask"><h3>이번 주에 안부를 물어봐 주세요</h3>${ask.slice(0, 3).map(({ s, k, old }) => `<button type="button" class="m-r" data-open="${E(s.name)}">${kidFace(s.name)}<span><b>${E(s.name)}</b>${k > 1 ? `<small>${k}주째 못 만났어요</small>` : ''}${old ? `<small>${+old.week.slice(5, 7)}월 ${+old.week.slice(8)}일에 적은 이야기가 있어요</small>` : ''}</span><i aria-hidden="true">›</i></button>`).join('')}</div>` : '');
 }
@@ -863,7 +867,7 @@ function setAtt(name, v) {
   const q = ATT_Q[name] = ATT_Q[name] || { p: Promise.resolve(), n: 0, ok: was }, no = ++q.n;
   q.p = q.p.then(async () => {
     if (no !== q.n) return;
-    try { await Hub.saveAttendance([{ cell: me.cell, week, student: name, status: next, note: was.note || '', teacher: me.name }]); q.ok = { status: next, note: was.note || '' }; }
+    try { await Hub.saveAttendance([{ cell: me.cell, week, student: name, status: next, note: was.note || '', teacher: me.name }]); q.ok = { status: next, note: was.note || '', teacher: me.name }; }
     catch (e) { console.warn(e); if (no === q.n) { put(q.ok); KidNotes.toast('출석을 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); } }
   });
 }
@@ -901,7 +905,7 @@ const KidStory = (() => {
     const today = new Date(week + 'T00:00:00').toDateString() === new Date().toDateString(), past = getRecentWeeks(Math.max(12, Math.round((new Date(week) - new Date(RunnersTerm.START)) / 6048e5) + 9)).reverse().filter(w => w < week && (st(all, w) || mine.some(n => n.week === w)));
     box.setAttribute('aria-label', who + '의 이야기');
     box.innerHTML = `<div class="ks-h">${Photos.avatarImg(who, STUDENT_GENDER[who], 72)}<span><b>${E(who)}</b><small>${[s.grade ? '고' + s.grade : '', b ? `생일 ${+b.slice(0, 2)}월 ${+b.slice(3)}일` : ''].filter(Boolean).join(', ')}</small></span><div class="ks-r"><button type="button" class="kn-x">닫기</button>${KidNotes.call(PHONE[who], who) || `<a class="ks-n" href="contacts.html" data-contact="${E(who)}">연락처</a>`}</div></div>
-      <div class="ks-b"><h3>${(today ? '오늘' : KidNotes.day(week) + ' 주일') + (cur ? '' : today ? ' 만났나요?' : '에 만났나요?')}</h3><div class="ks-st two${cur ? '' : ' ask'}" role="group" aria-label="출석">${['full', 'absent'].map(v => `<button type="button" data-st="${v}" aria-pressed="${cur === v || (v === 'full' && cur === 'partial')}">${v === 'full' && cur === 'partial' ? KID_ST.partial : KID_ST[v]}</button>`).join('')}</div>${cur && KidNotes.hasLooks() ? `<p class="ks-q">${cur === 'absent' ? '왜 못 왔는지 아시면 눌러 주세요' : '어때 보였나요?'}</p>` : ''}${KidNotes.looks(who, week, cur)}
+      <div class="ks-b"><h3>${(today ? '오늘' : KidNotes.day(week) + ' 주일') + (cur ? '' : today ? ' 만났나요?' : '에 만났나요?')}</h3><div class="ks-st two${cur ? '' : ' ask'}" role="group" aria-label="출석">${['full', 'absent'].map(v => `<button type="button" data-st="${v}" aria-pressed="${cur === v || (v === 'full' && cur === 'partial')}">${v === 'full' && cur === 'partial' ? KID_ST.partial : KID_ST[v]}</button>`).join('')}</div>${cur && KidNotes.hasLooks() ? `<p class="ks-q">${cur === 'absent' ? '왜 못 왔는지 아시면 눌러 주세요' : '어때 보였나요?'}</p>` : ''}${KidNotes.looks(who, week, cur)}${cur && pair() && ((all[week] || {})[who] || {}).teacher ? `<p class="ks-by">${E(all[week][who].teacher)} 선생님이 출석을 적었어요</p>` : ''}${mate(who, week).map(n => `<div class="ks-mt"><small>${E(n.by)} 선생님, ${KidNotes.day(n.week)}</small><p>${E(n.body)}</p></div>`).join('')}
         <div class="ks-now">${now ? told(now) : cur || d ? KidNotes.writeBtn(cur, d ? '쓰던 글 이어 쓰기' : '') : '<button type="button" class="ks-only" data-write>이야기만 먼저 적기</button>'}<div class="s-b">${now ? `<button type="button" class="ks-w" data-write>${d ? '이어 쓰기' : '고치기'}</button>` : ''}${now && !now.done ? `<button type="button" data-kn-done="${now.id}">응답받았어요</button>` : ''}</div></div>
         ${bad ? '<div class="d-alert">지난 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : ''}
         ${past.length ? `<h3 class="ks-p">지난 이야기</h3><ol class="ks-t">${past.map(w => { const v = st(all, w), n = mine.find(x => x.week === w); return `<li class="${v === 'full' || v === 'partial' ? 'met' : ''}"><b class="w">${+w.slice(5, 7)}월 ${+w.slice(8)}일</b><span>${[KID_ST[v], KidNotes.lookText(who, w, v)].filter(Boolean).join(', ')}</span>${n ? told(n) + (n.done ? '' : `<div class="s-b"><button type="button" data-kn-done="${n.id}">응답받았어요</button></div>`) : ''}</li>`; }).join('')}</ol>` : ''}<div class="ks-l"><a href="contacts.html" data-contact="${E(who)}">학생 연락처와 주소 보기<i aria-hidden="true">›</i></a><a href="contacts.html" data-contact="${E(who)}" data-part="parents">부모님 연락처 보기<i aria-hidden="true">›</i></a></div></div>${cur ? `<div class="ks-f">${next() ? `<button type="button" class="b" data-list>우리 반 보기</button><button type="button" data-next>다음 ${E(next())}</button>` : '<button type="button" data-list>다 적었어요</button>'}</div>` : ''}`;
@@ -1336,7 +1340,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
 });
 </script>
 <script src="assets/teacher-faces.js?v=2"></script>
-<script src="assets/home-views.js?v=19"></script>
+<script src="assets/home-views.js?v=20"></script>
 <script src="assets/pastor-view.js?v=2"></script>
 
 

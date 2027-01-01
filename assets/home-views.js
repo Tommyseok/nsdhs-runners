@@ -168,7 +168,13 @@ window.Views = (function () {
     b.hidden = !l.length; if (l.length && b.dataset.to !== l[0][0]) { b.dataset.to = l[0][0]; b.innerHTML = `아래에 ${l[0][1]}${/원$|김$|정$|일$/.test(l[0][1]) ? '이' : '가'} 더 있어요` + line('M6 9L12 15L18 9', 2.2); }
   }
   addEventListener('scroll', below, { passive: true }); addEventListener('resize', below); $('below').onclick = () => $($('below').dataset.to).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  function draw() { if (view() === 'calendar') { planRead(); evSave(); } go(); ring(); journey(); links(); three(); letter1(); if (window.PastorView) PastorView.draw(); if (!sh.hidden) paint(); strip(); below(); }
+  /* 내 캘린더에 추가. 총무가 먼저 확인하는 동안은 총무에게만 보인다. 모두에게 열 때 CAL_OPEN을 true로, 저장소의 hs_private.cal_open()도 함께 바꾼다 */
+  const CAL_OPEN = false; let calAsk = null;
+  function calAdd() {
+    if (!term() || !window.RunnersAuth) return; if (CAL_OPEN) { $('cal-add').hidden = false; return; }
+    calAsk = calAsk || RunnersAuth.me().then(m => { $('cal-add').hidden = !m.invite; below(); }).catch(() => { calAsk = null; });
+  }
+  function draw() { if (view() === 'calendar') { planRead(); evSave(); calAdd(); } go(); ring(); journey(); links(); three(); letter1(); if (window.PastorView) PastorView.draw(); if (!sh.hidden) paint(); strip(); below(); }
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
     if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); $('view-title').textContent = NAMES[v]; draw(); scrollTo(0, 0); }
   addEventListener('hashchange', show); KidNotes.on(draw); show();
