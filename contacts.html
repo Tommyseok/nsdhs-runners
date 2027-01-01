@@ -57,7 +57,7 @@ dl{margin:0}.at{margin:0 2px 16px;font-size:13.5px;color:var(--r-muted)}
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=21"></script>
 <script src="assets/runners-contact.js"></script>
-<script src="assets/contacts-sheet.js?v=1"></script>
+<script src="assets/contacts-sheet.js?v=2"></script>
 <script src="assets/contacts-old.js?v=1"></script>
 <script>
 /* 학생 연락처. 이 파일에는 학생 이름도 연락처도 없다. 저장소(hs_student_contacts)가 로그인한 분을 확인하고 볼 수 있는 학생만 준다.
@@ -102,7 +102,7 @@ function one(i) {
   dirty = false; const s = D.list[i]; if (!s) return list();
   const ps = s.parents.length ? s.parents.map(p => item(p.rel || '보호자', [esc(p.name), p.phone ? esc(C.phoneText(p.phone)) : '<small>번호 없음</small>'].filter(Boolean).join(' · '), call(p.phone, p.rel || '보호자'))).join('') : item('보호자', '', '', 'parents');
   M.innerHTML = `<button type="button" class="bk" data-back>‹ 목록</button><div class="hd"><label class="up">${face(s)}<span>${CAM}${VER[hex(s.name)] ? '바꾸기' : '넣기'}</span><input type="file" accept="image/*" aria-label="${esc(s.name)} 사진 고르기"></label><div><div class="nm"><h1>${esc(s.name)}</h1><button type="button" id="ed" aria-label="${esc(s.name)} 정보 수정하기">${PEN}정보 수정하기</button></div><p>${esc([s.cls, s.grade].filter(Boolean).join(' · '))}</p></div></div><p class="at" id="ps-say" role="status"></p>
-  <dl class="box">${item('학생 번호', esc(C.phoneText(s.phone)), call(s.phone, '학생'), 'phone')}</dl>
+  <dl class="box">${item('학생 전화번호', esc(C.phoneText(s.phone)), call(s.phone, '학생'), 'phone')}</dl>
   <dl class="box" id="pa">${ps}</dl>
   <dl class="box">${item('학교', esc(s.school), '', 'school')}${item('생일', esc(C.birthText(s.birthday, s.calendar)), '', 'birthday')}${item('주소', esc(s.address), s.address ? `<div class="act"><a href="https://map.kakao.com/link/search/${encodeURIComponent(s.address)}" target="_blank" rel="noopener noreferrer">지도 열기</a></div><p class="at" style="margin:8px 0 0">누르면 주소가 카카오맵으로 전달됩니다.</p>` : '', 'address')}</dl>
   ${s.at ? `<p class="at">마지막 수정 ${esc(s.at)}${s.by ? ' · ' + esc(s.by) : ''}</p>` : ''}`;
@@ -127,7 +127,7 @@ const pa = p => `<div class="pa"><select class="r-select" data-k="rel" aria-labe
 function edit(i) {
   const s = D.list[i]; if (!s) return list(); dirty = false;
   const ps = s.parents.length ? s.parents : [{ rel: '아버지' }, { rel: '어머니' }], f = (k, t, v, x = '') => `<div class="r-field"><label for="e-${k}">${t}</label><input class="r-input" id="e-${k}" autocomplete="off" value="${esc(v)}" ${x}></div>`;
-  M.innerHTML = `<button type="button" class="bk" data-back>‹ 취소</button><h1>${esc(s.name)} 정보 수정</h1><form class="box fm" id="f" novalidate autocomplete="off">${f('phone', '학생 번호', C.phoneText(s.phone), 'type="tel" inputmode="tel"')}
+  M.innerHTML = `<button type="button" class="bk" data-back>‹ 취소</button><h1>${esc(s.name)} 정보 수정</h1><form class="box fm" id="f" novalidate autocomplete="off">${f('phone', '학생 전화번호', C.phoneText(s.phone), 'type="tel" inputmode="tel"')}
   <fieldset><legend>보호자</legend><div id="ps">${ps.map(pa).join('')}</div><button type="button" class="r-btn r-btn-soft" id="ad" style="margin-bottom:16px">보호자 추가</button></fieldset>
   ${f('school', '학교', s.school, 'maxlength="40"')}<div class="r-field"><label for="e-birthday">생일</label><div class="bd"><input class="r-input" id="e-birthday" autocomplete="off" placeholder="2010-03-14 또는 3/14" value="${esc(s.birthday)}"><select class="r-select" id="e-calendar" aria-label="양력 음력"><option value="">모름</option><option value="solar"${s.calendar === 'solar' ? ' selected' : ''}>양력</option><option value="lunar"${s.calendar === 'lunar' ? ' selected' : ''}>음력</option></select></div></div>
   <div class="r-field"><label for="e-address">주소</label><textarea class="r-textarea" id="e-address" rows="2" maxlength="200" autocomplete="off">${esc(s.address)}</textarea></div><p class="er" id="er" role="alert" hidden></p><button class="r-btn r-btn-accent r-btn-block" style="margin-bottom:12px">저장</button></form>`;
@@ -136,7 +136,7 @@ function edit(i) {
   $('f').oninput = () => { dirty = true; };
   $('f').onsubmit = async e => {
     e.preventDefault(); const say = (t, el) => { $('er').hidden = !t; $('er').textContent = t; if (el) el.focus(); }, v = k => $('e-' + k).value.trim(), p = {}, tel = el => { const x = el.value.trim(); return x ? C.phone(x) || null : ''; };
-    const ph = tel($('e-phone')); if (ph === null) return say('학생 번호를 확인해 주세요.', $('e-phone'));
+    const ph = tel($('e-phone')); if (ph === null) return say('학생 전화번호를 확인해 주세요.', $('e-phone'));
     const bd = v('birthday') ? C.birth(v('birthday')) : ''; if (v('birthday') && !bd) return say('생일을 2010-03-14 또는 3/14처럼 적어 주세요.', $('e-birthday'));
     const parents = []; for (const x of $('ps').children) { const k = n => x.querySelector(`[data-k=${n}]`), t = tel(k('phone')); if (t === null) return say('보호자 전화번호를 확인해 주세요.', k('phone')); if (k('name').value.trim() || t) parents.push({ rel: k('rel').value, name: k('name').value.trim(), phone: t }); }
     const n = { phone: ph, school: v('school'), birthday: bd, calendar: bd ? v('calendar') : '', address: v('address').replace(/\s+/g, ' '), parents };

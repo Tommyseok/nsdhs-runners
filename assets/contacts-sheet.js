@@ -27,7 +27,7 @@
     if (/학교/.test(s)) return 'school';
     return tel ? 'phone' : '';
   }
-  var LABEL = { school: '학교', birthday: '생일', calendar: '양력·음력', phone: '학생 번호', parents: '보호자', address: '주소' };
+  var LABEL = { school: '학교', birthday: '생일', calendar: '양력·음력', phone: '학생 전화번호', parents: '보호자', address: '주소' };
   var one = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }, none = function (s) { return /^(-|x|없음|무|미상|모름)?$/i.test(s); };
   var parts = function (s) { return String(s == null ? '' : s).split(/[\n\/,;]|\s{2,}/).map(one).filter(function (x) { return !none(x); }); };
   var rel = function (s) { return /^(부|아버지|아빠|부친)$/.test(s) ? '아버지' : /^(모|어머니|엄마|모친)$/.test(s) ? '어머니' : ''; };
@@ -63,7 +63,7 @@
       if (!known[nm]) { R.unknown.push(nm); return; }
       if (seen[nm]) { R.twice.push(nm); return; } seen[nm] = 1;
       ['school', 'address'].forEach(function (k) { v = one(get(k)); if (!none(v)) { if (v.length > (k === 'address' ? 200 : 40)) bad.push(LABEL[k]); else o[k] = v; } });
-      v = one(get('phone')); if (!none(v)) { if (C.phone(v)) o.phone = C.phone(v); else bad.push('학생 번호'); }
+      v = one(get('phone')); if (!none(v)) { if (C.phone(v)) o.phone = C.phone(v); else bad.push('학생 전화번호'); }
       v = one(get('birthday')); if (!none(v)) { if (C.birth(v)) { o.birthday = C.birth(v); var c = one(get('calendar')) + ' ' + (/\(([^)]*)\)/.exec(v) || ['', ''])[1]; if (/음/.test(c)) o.calendar = 'lunar'; else if (/양/.test(c)) o.calendar = 'solar'; } else bad.push('생일'); }
       v = parents(get, bad); if (v.length) o.parents = v;
       if (bad.length) R.bad.push({ name: nm, what: bad.filter(function (x, i) { return bad.indexOf(x) === i; }) });
