@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=12">
+<link rel="stylesheet" href="assets/home-views.css?v=14">
 <link rel="stylesheet" href="assets/pastor-view.css?v=1">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
@@ -232,7 +232,7 @@
     <section class="v-sec h-self" id="past" data-v="teachers" aria-label="지난 기도" hidden></section>
     <section class="r-tile k-tile" id="fam-tile" data-v="teachers" hidden></section>
     <nav class="v-links" id="links-teachers" data-v="teachers" aria-label="선생님 더 보기"></nav>
-    <section class="v-sec v-jb" id="journey" data-v="journey" aria-label="지난 주 돌아보기"></section>
+    <section class="v-sec v-jb" id="journey" data-v="journey" aria-label="달려온 길 돌아보기"></section>
 
     <!-- 학생: 출석과 아이들 -->
     <section class="r-tile k-tile" id="kids" data-v="students" hidden></section>
@@ -761,6 +761,10 @@ function kidStreak(name) {
   const all = loadAttendanceFromStorage(), st = getRecentWeeks(6).map(w => { const r = (all[w] || {})[name] || historicalRec(name, w); return r && r.status || ''; });
   let n = 0; for (let i = st.length - 1; i >= 0; i--) { if (st[i] === 'absent') n++; else if (st[i]) break; } return n;
 }
+/* 이름 아래 최근 4주 출석. 기록이 있는 가장 가까운 네 주일이고 오른쪽이 가장 가까운 주일이다(전체 구성원과 같은 규칙) */
+function last4() { const all = loadAttendanceFromStorage(), end = getRecentWeeks(1)[0]; return Object.keys(all).filter(w => w <= end && Object.values(all[w]).some(r => r && r.status)).sort().slice(-4); }
+function dots4(name) { const all = loadAttendanceFromStorage(), W = last4(), x = W.map(w => { const r = (all[w] || {})[name] || historicalRec(name, w); return r && r.status || ''; }); return !W.length ? '' : `<span class="wk4">${x.map(s => `<i class="${s === 'full' || s === 'partial' ? 'c' : s ? 'a' : ''}"></i>`).join('')}<span class="v-sr">최근 ${W.length}주 ${x.map((s, i) => `${+W[i].slice(5, 7)}월 ${+W[i].slice(8)}일 ${s === 'full' || s === 'partial' ? '만남' : s ? '못 만남' : '기록 없음'}`).join(', ')}</span></span>`; }
+const KEY4 = () => { const n = last4().length; return n ? `<p class="wk4-k" aria-hidden="true">최근 ${n}주 <span><span class="wk4"><i class="c"></i></span>만남</span><span><span class="wk4"><i class="a"></i></span>못 만남</span></p>` : ''; };
 /* 선생님이 먼저: 안부를 묻고 선생님의 기도제목을 부탁한다. 누가 기도하는지와 목사님 답도 여기서 본다 */
 const MOOD = KidNotes.moods; // 버튼 하나로 남기는 안부. 글로 저장된다
 const MORE = { '잘 지냈어요': ['감사한 일이 있으면 나눠 주세요.', '감사한 일 적기'], '조금 지쳤어요': ['어떤 일이 힘드셨어요?', '힘든 일 적기'], '기도가 필요해요': ['무엇을 두고 기도하면 좋을까요?', '기도제목 적기'] };
@@ -820,10 +824,10 @@ function renderKids(me) {
   const open = termStarted(), met = st => st === 'full' || st === 'partial';
   box.innerHTML = `<h2 class="r-tile-h">${E(me.cell)} <small>${!kids.length ? '아직 학생이 없어요' : open ? when + ' 출석, ' + (!left ? '모두 적었어요' : left < kids.length ? `${kids.length}명 중 ${kids.length - left}명 적음` : kids.length + '명') : termDay() + ' 주일부터 출석을 적어요'}</small></h2>` +
     (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 출석은 그대로 입력할 수 있어요.</div>' : '') +
-    (kids.length ? `<p class="v-tip">${!open ? '학생을 누르면 이야기를 적을 수 있어요' : left ? '학생을 눌러 만났는지 적어 주세요' : '고치려면 학생을 눌러 주세요'}</p>` : '') +
+    (kids.length ? `<p class="v-tip">${!open ? '학생을 누르면 이야기를 적을 수 있어요' : left ? '학생을 눌러 만났는지 적어 주세요' : '고치려면 학생을 눌러 주세요'}</p>${KEY4()}` : '') +
     `<div class="v-k${kids.length > 4 ? ' many' : ''}">${kids.map(s => { const st = open ? (day[s.name] || {}).status || '' : '', k = s.la ? 0 : kidStreak(s.name), pray = KidNotes.mine(s.name).some(n => !n.done);
       const look = st ? KidNotes.lookText(s.name, week, st) : '', note = KidNotes.mine(s.name).some(n => n.week === week);
-      return `<div class="${met(st) ? 'met' : st}"><button type="button" class="f" data-open="${E(s.name)}"><span>${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 122)}${pray ? `<u>${window.Views ? Views.hands : ''}<span class="v-sr">기도제목이 있어요</span></u>` : ''}</span><b>${E(s.name)}</b>${!open ? '' : st ? `<em>${KID_ST[st]}</em>` : '<em class="no">아직 안 적음</em>'}${look ? `<small>${look}</small>` : ''}${note ? `<small class="w">${KidNotes.pen}이야기 적음</small>` : ''}${st ? '' : k > 1 ? `<small class="k">${k}주째 못 만났어요</small>` : s.la ? '<small>장결</small>' : ''}</button></div>`; }).join('')}</div>` +
+      return `<div class="${met(st) ? 'met' : st}"><button type="button" class="f" data-open="${E(s.name)}"><span>${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 122)}${pray ? `<u>${window.Views ? Views.hands : ''}<span class="v-sr">기도제목이 있어요</span></u>` : ''}</span><b>${E(s.name)}</b>${dots4(s.name)}${!open ? '' : st ? `<em>${KID_ST[st]}</em>` : '<em class="no">아직 안 적음</em>'}${look ? `<small>${look}</small>` : ''}${note ? `<small class="w">${KidNotes.pen}이야기 적음</small>` : ''}${st ? '' : k > 1 ? `<small class="k">${k}주째 못 만났어요</small>` : s.la ? '<small>장결</small>' : ''}</button></div>`; }).join('')}</div>` +
     (open && left && left < kids.length ? `<button type="button" class="m-all" data-rest>남은 ${left}명은 못 만났어요</button>` : '') +
     (ask.length ? `<div class="m-ask"><h3>이번 주에 안부를 물어봐 주세요</h3>${ask.slice(0, 3).map(({ s, k, old }) => `<button type="button" class="m-r" data-open="${E(s.name)}">${kidFace(s.name)}<span><b>${E(s.name)}</b>${k > 1 ? `<small>${k}주째 못 만났어요</small>` : ''}${old ? `<small>${+old.week.slice(5, 7)}월 ${+old.week.slice(8)}일에 적은 이야기가 있어요</small>` : ''}</span><i aria-hidden="true">›</i></button>`).join('')}</div>` : '');
 }
@@ -836,7 +840,7 @@ function famRow(row, f, fresh) {
   const week = getRecentWeeks(1)[0], day = termStarted() ? loadAttendanceFromStorage()[week] || {} : {}, hot = c => fresh.some(n => n.cls === c);
   if (!rest.includes(FAM.cls)) FAM.cls = rest.find(hot) || rest[0];
   const kid = (s, c) => { const st = (day[s.name] || {}).status || '', k = s.la ? 0 : kidStreak(s.name), look = st ? KidNotes.famLook(s.name, c, week, st) : '', note = KidNotes.data().list.some(n => !n.mine && n.fam && !n.done && n.student === s.name && n.cls === c);
-    return `<div class="${st === 'full' || st === 'partial' ? 'met' : st}"><button type="button" class="f" data-fk="${E(s.name)}" data-fc="${E(c)}"><span>${Photos.avatarImg(s.name, s.gender || STUDENT_GENDER[s.name], 122)}${note ? `<u>${hands}<span class="v-sr">기도제목이 있어요</span></u>` : ''}</span><b>${E(s.name)}</b>${st ? `<em>${KID_ST[st]}</em>` : termStarted() ? '<em class="no">아직 안 적음</em>' : ''}${look ? `<small>${look}</small>` : ''}${st ? '' : k > 1 ? `<small class="k">${k}주째 못 만났어요</small>` : s.la ? '<small>장결</small>' : ''}</button></div>`; };
+    return `<div class="${st === 'full' || st === 'partial' ? 'met' : st}"><button type="button" class="f" data-fk="${E(s.name)}" data-fc="${E(c)}"><span>${Photos.avatarImg(s.name, s.gender || STUDENT_GENDER[s.name], 122)}${note ? `<u>${hands}<span class="v-sr">기도제목이 있어요</span></u>` : ''}</span><b>${E(s.name)}</b>${dots4(s.name)}${st ? `<em>${KID_ST[st]}</em>` : termStarted() ? '<em class="no">아직 안 적음</em>' : ''}${look ? `<small>${look}</small>` : ''}${st ? '' : k > 1 ? `<small class="k">${k}주째 못 만났어요</small>` : s.la ? '<small>장결</small>' : ''}</button></div>`; };
   const room = c => { const l = T.cells[c], n = l.filter(s => (day[s.name] || {}).status).length; return `<section><h3>${E(c)} <small>${(T.teachers[c] || []).map(t => E(t) + ' 선생님').join(', ')}</small><span>${!n ? '아직 적기 전' : n < l.length ? `${l.length}명 중 ${n}명 적음` : '모두 적음'}</span></h3><div class="v-k many">${l.map(s => kid(s, c)).join('')}</div></section>`; };
   const was = row.contains(document.activeElement) ? document.activeElement : null, key = was && (was.dataset.fk ? `[data-fk="${CSS.escape(was.dataset.fk)}"]` : was.dataset.fr ? `[data-fr="${CSS.escape(was.dataset.fr)}"]` : was.hasAttribute('data-fam-open') ? '[data-fam-open]' : ''), left = (row.querySelector('.v-fc') || {}).scrollLeft || 0;
   row.innerHTML = `<button type="button" class="v-go" data-fam-open aria-expanded="${FAM.open}" aria-controls="fam-in"><span class="v-st one">${hands}</span><b>우리 대가족 아이들도 어떻게 지내고 있는지 한번 볼까요?<small>${E(f.name)}, ${E(range)}</small>${nu ? `<small class="nu">${nu}</small>` : ''}</b><i aria-hidden="true">›</i></button>` +
@@ -1355,7 +1359,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
 });
 </script>
 <script src="assets/teacher-faces.js?v=2"></script>
-<script src="assets/home-views.js?v=14"></script>
+<script src="assets/home-views.js?v=15"></script>
 <script src="assets/pastor-view.js?v=2"></script>
 
 
