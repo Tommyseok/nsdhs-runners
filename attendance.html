@@ -677,7 +677,7 @@ async function showApp() {
   if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
   Hub.logAccess(MY.name, 'attendance');
   loadAttendance();
-  CURRENT_WEEK = thisSunday();
+  CURRENT_WEEK = thisSunday(); { const w = location.hash.slice(1); if (/^\d{4}-\d\d-\d\d$/.test(w) && w < CURRENT_WEEK && new Date(w + 'T00:00:00').getDay() === 0) CURRENT_WEEK = w; } // 지난 기록에서 온 주
   renderWeek();
   RunnersGate.ready.then(() => RunnersTerm.load()).then(T => { TERM = T || { wait: true }; }, e => { console.warn('term', e); TERM = { fail: true }; }).then(() => { if (isTerm()) { SHOWN_TERM = null; renderWeek(); } });
   // Supabase 공유 출석 병합 (다른 선생님이 입력한 것도 반영) 후 재렌더

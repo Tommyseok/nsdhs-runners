@@ -263,7 +263,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
-<script src="assets/runners-term.js?v=2"></script>
+<script src="assets/runners-term.js?v=3"></script>
 <script src="assets/runners-contact.js"></script>
 <script>
 /* ============================================================
@@ -938,7 +938,7 @@ function familyHtml(family) {
   const specialCount = family.special ? family.special.students.length : 0;
   const total = regularCount + specialCount;
   const sameCellNames = namesInGroup(family);
-  const metaParts = [`${family.cells.length}개 반`];
+  const metaParts = [...(family.lead ? [`대가족장 ${family.lead}`] : []), `${family.cells.length}개 반`];
   if (family.special) metaParts.push('보고 싶은 친구들 1모임');
   metaParts.push(`총 ${total}명`);
   return `
@@ -1072,7 +1072,7 @@ function contactFamilyHtml(family) {
   const regularCount = family.cells.reduce((sum, c) => sum + c.students.length, 0);
   const specialCount = family.special ? family.special.students.length : 0;
   const total = regularCount + specialCount;
-  const metaParts = [`${family.cells.length}개 반`];
+  const metaParts = [...(family.lead ? [`대가족장 ${family.lead}`] : []), `${family.cells.length}개 반`];
   if (family.special) metaParts.push('보고 싶은 친구들 1모임');
   metaParts.push(`총 ${total}명`);
   return `
@@ -1179,7 +1179,7 @@ function shareFamilyHtml(family) {
   const total = regularCount + specialCount;
   return `
     <section class="share-family-section">
-      <div class="share-family-title"><span class="family-icon">${RunnersNav.icon('users', 20)}</span>${escapeHtml(family.name)} <span class="share-total">총 ${total}명</span></div>
+      <div class="share-family-title"><span class="family-icon">${RunnersNav.icon('users', 20)}</span>${escapeHtml(family.name)} <span class="share-total">${family.lead ? '대가족장 ' + escapeHtml(family.lead) + ' · ' : ''}총 ${total}명</span></div>
       <div class="share-cell-grid">
         ${family.cells.map(c => shareCellHtml(c, familyId)).join('')}
         ${shareSpecialHtml(family.special, familyId)}
@@ -1188,7 +1188,7 @@ function shareFamilyHtml(family) {
   `;
 }
 
-const shareGroups = () => FAMILY_GROUPS.map(f => ({ ...f, cells: f.cells.filter(c => c.students.length && c.name !== '장결반') }));
+const shareGroups = () => FAMILY_GROUPS.map(f => ({ ...f, cells: f.cells.filter(c => c.students.length && c.name !== '장결반') })).filter(f => f.cells.length);
 function shareBannerHtml() {
   return `
     <div class="share-banner">
@@ -1222,7 +1222,7 @@ function copyAllShare() {
     const total = family.cells.reduce((sum, c) => sum + c.students.length, 0)
                 + (family.special ? family.special.students.length : 0);
     lines.push('');
-    lines.push(`===== ${family.name} (총 ${total}명) =====`);
+    lines.push(`===== ${family.name} (${family.lead ? `대가족장 ${family.lead} · ` : ''}총 ${total}명) =====`);
     family.cells.forEach(cell => {
       const homeroom = homeroomOf(cell);
       const sorted = cell.students.slice().sort((a,b) => a.grade !== b.grade ? b.grade - a.grade : a.name.localeCompare(b.name, 'ko'));
@@ -1294,7 +1294,7 @@ async function loadTerm() {
     if (!got[0] || !got[0].order) return say('새 학기 반을 준비하고 있어요.');
     TERM = got[0]; ATT = got[1];
   } catch (e) { console.warn(e); return say('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'); }
-  FAMILY_GROUPS = [{ name: '2027년 1학기', cells: TERM.order.map(name => ({ name, students: TERM.cells[name] })) }];
+  FAMILY_GROUPS = RunnersTerm.families(TERM.order, TERM.teachers).map(f => ({ ...f, cells: f.cells.map(name => ({ name, students: TERM.cells[name] })) }));
   document.getElementById('t-meta').textContent = `${TERM.order.length}개 반 · 총 ${Object.keys(TERM.of).length}명 · 학생별 케어 정보 포함`;
   render();
   if (CURRENT_TAB === 'contact') { renderContact(); CONTACT_RENDERED = true; }

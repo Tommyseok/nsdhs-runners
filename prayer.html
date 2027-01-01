@@ -11,151 +11,16 @@
 <meta name="apple-mobile-web-app-title" content="경주자">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Runners · 학생상황·기도</title>
+<title>Runners · 함께 기도</title>
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=8">
+<link rel="stylesheet" href="assets/kid-notes.css?v=1">
 <style>
-  /* 학생상황·기도 전용 */
-  .p-head { padding: 8px 0 14px; }
-  .p-head h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1.3; }
-  .p-sub { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--r-muted); font-weight: 600; }
-  .p-sub .r-tag:empty { display: none; }
-
-  /* 탭 */
-  .tab-bar { display: flex; gap: 4px; background: var(--r-card); padding: 4px; border-radius: 16px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
-  .tab-bar::-webkit-scrollbar { display: none; }
-  .tab-btn { flex: 1 0 auto; border: 0; background: none; padding: 10px 12px; border-radius: 12px; font-weight: 700; font-size: 14px; color: var(--r-muted); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
-  .tab-btn:hover { color: var(--r-ink); }
-  .tab-btn.active { background: var(--r-accent); color: #fff; }
-
-  /* 배치: 모바일 1단, PC 2단(입력 왼쪽 · 목록 오른쪽) */
-  .p-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
-  .p-main { min-width: 0; }
-
-  /* 입력 카드 */
-  .new-prayer .r-tile-h { margin-bottom: 14px; }
-  .type-row { display: flex; gap: 4px; background: var(--r-sunken); padding: 4px; border-radius: 14px; }
-  .type-btn { flex: 1; border: 0; background: none; padding: 9px 8px; border-radius: 10px; font-weight: 700; font-size: 13.5px; color: var(--r-muted); cursor: pointer; transition: background .2s, color .2s; }
-  .type-btn.active { background: var(--r-card); color: var(--r-ink); box-shadow: 0 1px 3px rgba(23,23,26, .14); }
-  .r-textarea { min-height: 96px; resize: vertical; line-height: 1.55; }
-
-  .toggle-row { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--r-sunken); cursor: pointer; transition: background .2s; }
-  .toggle-row input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--r-accent); }
-  .toggle-row .toggle-text { font-size: 14px; font-weight: 700; color: var(--r-ink); }
-  .toggle-row .toggle-hint { display: block; font-size: 12.5px; font-weight: 500; color: var(--r-muted); margin-top: 2px; }
-  .share-row .toggle-row.checked { background: var(--r-accent-soft); }
-  .urgent-row .toggle-row input[type=checkbox] { accent-color: var(--r-warn); }
-  .urgent-row .toggle-row.checked { background: var(--r-warn-soft); }
-  .form-actions { display: flex; gap: 8px; justify-content: flex-end; }
-
-  /* 이번 주 체크리스트 */
-  .week-checklist { margin-top: 16px; }
-  .wc-header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-  .wc-title { font-size: 14px; font-weight: 700; color: var(--r-ink); }
-  .wc-progress { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--r-accent-ink); background: var(--r-accent-soft); padding: 3px 10px; border-radius: 99px; font-variant-numeric: tabular-nums; }
-  .wc-hint { font-size: 12.5px; color: var(--r-muted); margin-bottom: 10px; }
-  .wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
-  .wc-tile { background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 16px; padding: 10px; min-width: 0; transition: border-color .2s, background .2s; }
-  .wc-tile.done { background: var(--r-accent-soft); }
-  .wc-tile.expanded { grid-column: 1 / -1; background: var(--r-card); border-color: var(--r-accent); }
-  .wc-tile-head { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
-  .wc-name { font-size: 14px; font-weight: 700; color: var(--r-ink); flex: 1; min-width: 0; line-height: 1.3; }
-  .wc-check { width: 20px; height: 20px; border-radius: 99px; flex: none; box-shadow: inset 0 0 0 2px var(--r-line); background: var(--r-card); position: relative; }
-  .wc-tile.done .wc-check { background: var(--r-accent); box-shadow: none; }
-  .wc-tile.done .wc-check::after { content: ""; position: absolute; left: 7px; top: 4px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-  .wc-preview { margin-top: 6px; font-size: 12.5px; color: var(--r-ink2); white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
-  .wc-form { margin-top: 10px; }
-  .wc-toggles { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .wc-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--r-muted); background: var(--r-sunken); border-radius: 99px; padding: 7px 12px; cursor: pointer; transition: background .2s, color .2s; }
-  .wc-chip input { margin: 0; width: 15px; height: 15px; accent-color: var(--r-accent); }
-  .wc-chip.urgent input { accent-color: var(--r-warn); }
-  .wc-chip.on, .wc-chip:has(input:checked) { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .wc-chip.urgent.on, .wc-chip.urgent:has(input:checked) { background: var(--r-warn-soft); color: var(--r-warn-ink); }
-  .wc-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .wc-actions button { border: 0; padding: 9px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .wc-actions .wc-save { background: var(--r-accent); color: #fff; }
-  .wc-actions .wc-del { background: var(--r-warn-soft); color: var(--r-warn-ink); }
-  .wc-actions .wc-cancel { background: var(--r-sunken); color: var(--r-ink2); margin-left: auto; }
-
-  /* 필터 */
-  .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; scrollbar-width: none; }
-  .filter-bar::-webkit-scrollbar { display: none; }
-  .filter-btn { font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 99px; background: var(--r-card); color: var(--r-muted); white-space: nowrap; border: 0; cursor: pointer; transition: background .2s, color .2s; }
-  .filter-btn:hover { color: var(--r-ink); }
-  .filter-btn.active { background: var(--r-accent); color: #fff; }
-
-  /* 학생별 모아보기 */
-  .student-picker { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 12px; }
-  .student-picker input[type=search] { width: 100%; background: var(--r-sunken); color: var(--r-ink); border: 1.5px solid transparent; border-radius: 12px; padding: 12px 14px; font-size: 15px; margin-bottom: 12px; }
-  .student-picker input[type=search]:focus { outline: none; border-color: var(--r-accent); background: #fff; }
-  .student-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-  .student-tile { background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 16px; padding: 12px 6px 10px; text-align: center; cursor: pointer; color: var(--r-ink); transition: border-color .2s, background .2s; min-width: 0; }
-  .student-tile:hover { border-color: var(--r-line); background: #fff; }
-  .student-tile.active { border-color: var(--r-accent); background: var(--r-accent-soft); }
-  .student-tile .st-name { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
-  .student-tile .st-name .r-tag { display: block; width: max-content; margin: 3px auto 0 !important; }
-  .student-tile .st-meta { font-size: 12px; color: var(--r-muted); }
-  .student-tile .st-count { margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; display: inline-block; font-variant-numeric: tabular-nums; }
-  .student-tile .st-count.has { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .student-tile .st-count.zero { background: var(--r-card); color: var(--r-faint); }
-  .p-scope { grid-column: 1 / -1; font-size: 13px; font-weight: 600; padding: 10px 12px; border-radius: 12px; background: var(--r-sunken); color: var(--r-ink2); }
-  .p-scope.admin { background: var(--r-note-soft); color: var(--r-note); }
-  .p-scope.fam { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .p-scope.none { background: var(--r-warn-soft); color: var(--r-warn-ink); }
-  .student-grid .empty { grid-column: 1 / -1; }
-
-  .picked-student { background: var(--r-card); border-radius: var(--r-radius); padding: 16px; margin-bottom: 4px; }
-  .picked-student .ps-name { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; letter-spacing: -.03em; }
-  .picked-student .ps-back { margin-left: auto; border: 0; background: var(--r-sunken); color: var(--r-ink2); padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .picked-student .ps-back:hover { color: var(--r-ink); }
-  .picked-student .ps-att { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--r-muted); font-weight: 600; }
-  .picked-student .ps-att .ps-stat { background: var(--r-sunken); padding: 4px 10px; border-radius: 99px; }
-  .picked-student .ps-att .stat-num { font-weight: 700; color: var(--r-ink); font-variant-numeric: tabular-nums; }
-
-  /* 기록 목록 */
-  .timeline { display: flex; flex-direction: column; gap: 8px; }
-  .timeline-group { font-size: 13px; font-weight: 700; color: var(--r-muted); margin: 10px 4px 0; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
-  .timeline-group:first-child { margin-top: 0; }
-  .timeline-group .cnt { font-weight: 600; color: var(--r-faint); }
-  .timeline-item { min-width: 0; }
-  .prayer-card { background: var(--r-card); border-radius: 18px; padding: 14px 16px; border: 1.5px solid transparent; }
-  .prayer-card.urgent { border-color: #EBC1BD; }
-  .prayer-card.teacher { background: #fff; }
-  .prayer-card.editing { border-color: var(--r-accent); }
-  .prayer-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
-  .prayer-student { font-size: 15px; font-weight: 700; color: var(--r-ink); display: inline-flex; align-items: center; gap: 6px; }
-  .prayer-source { font-size: 12.5px; color: var(--r-muted); font-weight: 600; }
-  .prayer-date { margin-left: auto; font-size: 12.5px; color: var(--r-faint); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .prayer-text { margin-top: 8px; font-size: 14.5px; color: var(--r-ink2); white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
-  .prayer-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
-  .prayer-tags:empty { display: none; }
-  .prayer-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-  .prayer-actions button { border: 0; background: var(--r-sunken); color: var(--r-ink2); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
-  .prayer-actions button:hover { color: var(--r-ink); }
-  .prayer-actions button.toggle-share.on { background: var(--r-accent-soft); color: var(--r-accent-ink); }
-  .prayer-actions button.delete { color: var(--r-warn-ink); }
-  .prayer-actions button.save { background: var(--r-accent); color: #fff; }
-  .prayer-edit-area { margin-top: 10px; min-height: 90px; }
-  .empty { background: var(--r-card); border-radius: 18px; padding: 22px 16px; color: var(--r-muted); font-size: 14px; text-align: center; line-height: 1.6; }
-  .student-grid .empty { background: var(--r-sunken); }
-
-  /* 알림 — 모바일 하단 탭바 위로 */
-  .toast { position: fixed; left: 50%; bottom: calc(var(--r-tabs-h) + 22px + env(safe-area-inset-bottom)); transform: translate(-50%, 8px); z-index: 70;
-    max-width: calc(100vw - 32px); background: var(--r-ink); color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 14px; font-weight: 700;
-    box-shadow: 0 10px 30px -10px rgba(23,23,26, .4); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s var(--r-ease); text-align: center; }
-  .toast.show { opacity: 1; transform: translate(-50%, 0); }
-  .toast.pink { background: var(--r-warn); }
-  .toast.orange { background: var(--r-note); }
-
-  @media (min-width: 880px) {
-    .p-head h1 { font-size: 34px; }
-    .tab-bar { display: inline-flex; margin-bottom: 16px; }
-    .tab-btn { flex: 0 0 auto; padding: 9px 16px; }
-    .p-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-    .p-grid:has(> #new-prayer[style*="none"]) { grid-template-columns: minmax(0, 1fr); }
-    .toast { bottom: 28px; }
-  }
+  .tab-btn { border: 0; border-radius: 0; background: none; font-family: inherit; min-height: 44px; } .tab-bar[hidden] { display: none !important; } .p-head { padding: 8px 0 14px; } .p-head h1 { margin: 0; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px 6px; padding: 2px 20px; scrollbar-width: none; } .chips .r-chip { flex: none; min-height: 44px; }
+  .fr { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--r-line); font-size: 15px; } .fr:first-child { border-top: 0; } .fr b { width: 68px; flex: none; } .fr span { flex: 1; color: var(--r-ink2); }
+  .fr button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--r-accent-soft); color: var(--r-accent-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; } .fr button:disabled { opacity: .55; }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
@@ -173,7 +38,7 @@
   <div class="r-gate">
     <div class="r-gate-card">
       <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>학생상황·기도</h1>
+      <h1>함께 기도</h1>
       <p class="r-gate-sub">우리 반 학생의 상황과 기도제목을 적어요.</p>
       <div class="r-field">
         <label for="pin-input">접근 코드</label>
@@ -195,103 +60,22 @@
   <main class="r-wrap">
     <div class="p-head has-pic">
       <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/run/pray.png"><img src="assets/run/pray.webp" width="364" height="340" alt=""></picture>
-      <h1>학생상황·기도</h1>
-      <div class="p-sub">
-        <span id="my-name">…</span>
-        <span id="my-cell-badge" class="r-tag my-cell"></span>
-      </div>
+      <h1>함께 기도</h1>
+      <div class="p-sub"><span id="my-name"></span></div>
     </div>
-
-    <div class="tab-bar" role="tablist">
-      <button class="tab-btn active" data-tab="mine" onclick="switchTab('mine')">우리 반</button>
-      <button class="tab-btn" data-tab="wrote" onclick="switchTab('wrote')">내가 쓴 기록</button>
-      <button class="tab-btn" data-tab="byStudent" onclick="switchTab('byStudent')">학생별 모아보기</button>
+    <div class="tab-bar" role="tablist" id="tabs" hidden>
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="all" id="tab-all"></button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mine">내가 쓴 글</button>
     </div>
-
-    <div class="p-grid">
-      <!-- 새 기록 입력 (우리 반 탭에서만) -->
-      <section class="r-tile new-prayer" id="new-prayer">
-        <h2 class="r-tile-h">새 기록 추가</h2>
-        <div class="r-field">
-          <label>종류</label>
-          <div class="type-row">
-            <button type="button" class="type-btn active" id="type-student" onclick="setType('student')">학생 상황·기도</button>
-            <button type="button" class="type-btn" id="type-teacher" onclick="setType('teacher')">내 개인 기도</button>
-          </div>
-        </div>
-
-        <!-- 학생 상황·기도: 이번 주 체크리스트 (한 명씩 돌아가며 입력) -->
-        <div id="student-row">
-          <div class="week-checklist" id="week-checklist">
-            <div class="wc-header">
-              <span class="wc-title">이번 주(<span id="wc-week-label"></span>) 체크리스트</span>
-              <span class="wc-progress" id="wc-progress"></span>
-            </div>
-            <div class="wc-hint">한 명씩 눌러서 적고 저장하면 체크돼요. 이미 적은 학생을 다시 누르면 고칠 수 있어요. 전체 공유하지 않은 글도 목사님과 국장단은 볼 수 있어요.</div>
-            <div class="wc-grid" id="wc-grid"></div>
-          </div>
-        </div>
-
-        <!-- 내 개인 기도 -->
-        <div id="teacher-only-fields" style="display:none">
-          <div class="r-field">
-            <label for="form-content">상황·기도 내용</label>
-            <textarea id="form-content" class="r-textarea" placeholder="예: 신앙 고민, 가정 상황, 사역 부담 등"></textarea>
-          </div>
-          <div class="r-field share-row">
-            <label class="toggle-row" id="form-share-row">
-              <input type="checkbox" id="form-share" onchange="toggleShareUi()">
-              <span class="toggle-text">
-                전체 공유
-                <span class="toggle-hint">체크하면 모든 선생님 Home에도 보여요. 체크하지 않으면 다른 선생님 화면에는 나오지 않아요.</span>
-              </span>
-            </label>
-          </div>
-          <div class="r-field urgent-row">
-            <label class="toggle-row" id="form-urgent-row">
-              <input type="checkbox" id="form-urgent" onchange="toggleUrgentUi()">
-              <span class="toggle-text">
-                긴급
-                <span class="toggle-hint">대시보드에 빨간 박스로 강조돼요.</span>
-              </span>
-            </label>
-          </div>
-          <div class="form-actions">
-            <button class="r-btn r-btn-soft clear" onclick="clearForm()">취소</button>
-            <button class="r-btn r-btn-accent add" onclick="addPrayer()">추가</button>
-          </div>
-        </div>
-      </section>
-
-      <div class="p-main">
-        <div class="filter-bar" id="view-toggle-row" style="display:none">
-          <button class="filter-btn active" id="vt-week" onclick="setItemView('week')">주차별</button>
-          <button class="filter-btn" id="vt-student" onclick="setItemView('byStudentGroup')">학생별</button>
-        </div>
-
-        <!-- 학생별 모아보기 - 학생 선택기 -->
-        <div class="student-picker" id="student-picker" style="display:none">
-          <input type="search" id="student-search" placeholder="학생 이름으로 검색" oninput="renderStudentPicker()">
-          <div class="student-grid" id="student-grid"></div>
-        </div>
-
-        <!-- 학생별 모아보기 - 선택된 학생 헤더 -->
-        <div class="picked-student" id="picked-student" style="display:none"></div>
-
-        <div class="prayer-list" id="prayer-list"></div>
-      </div>
-    </div>
-
-    <footer class="r-foot">내수동교회 고등부 교사용</footer>
+    <div id="list" aria-live="polite"><div class="empty">불러오는 중이에요</div></div>
   </main>
 </div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-term.js?v=2"></script>
+<script src="assets/kid-notes.js?v=1"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -402,23 +186,60 @@ const TEACHERS = [
   {name:'변희원', cell:null, role:'교사 (새로 오심)'},
 ];
 
-function specialTag(name) {
-  if (!(TERM && TERM.info[name] && TERM.info[name].la)) return '';
-  return '<span class="r-tag r-tag-note" title="장기결석(장결) 케어 대상" style="margin-left:5px">장결</span>';
-}
-/* 이 화면에 보여도 되는 기록. 새 학기 전에 전체 공유하지 않고 쓴 글은 쓴 분과 관리자에게만 보인다 */
-function canSee(p) {
-  if (MY.admin || p.share || p.author === MY.name) return true;
-  return p.type !== 'teacher' && (p.date || '') >= RunnersTerm.START && !!MY.cell && cellNow(p.student) === MY.cell;
-}
+/* ===== 함께 기도: 대가족(목사님은 전체)과 내가 쓴 글 (assets/kid-notes.js) =====
+   누가 무엇을 볼 수 있는지는 저장소가 정한다. 국장단과 총무도 나누지 않은 글은 볼 수 없다 */
+let MY = null, TAB = location.hash === '#mine' ? 'mine' : 'all', OLD = [], DAY = null, ROOM = '';
+const esc = KidNotes.esc, face = n => Photos.avatarImg(n, TERM.info[n] && TERM.info[n].gender, 42), $ = id => document.getElementById(id);
+const REST = 'https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg', H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+const get = async p => { const r = await fetch(REST + p, { headers: H }); if (!r.ok) throw new Error(p.split('?')[0] + ' ' + r.status); return r.json(); };
+function sunday() { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 
-/* ===== 상태 ===== */
-let MY = null;
-let CURRENT_TAB = 'mine';
-let CURRENT_TYPE = 'student';
-let PICKED_STUDENT = null; // 학생별 모아보기에서 선택된 학생
-let SHARED_PRAYERS = null; // GitHub data/prayers.json fetch 결과
-let ITEM_VIEW = 'week'; // 우리 반/내가 쓴 기록 탭 표시 방식: 'week'(주차별) | 'byStudentGroup'(학생별)
+function weeks(list, html) { // 주마다 묶는다
+  const by = []; list.forEach(n => { const g = by[by.length - 1]; if (g && g.w === n.week) g.l.push(n); else by.push({ w: n.week, l: [n] }); });
+  return by.map(g => `<section class="r-tile"><h2 class="r-tile-h">${g.w === sunday() ? '이번 주' : KidNotes.day(g.w) + ' 주일'} <small>${g.l.length}개</small></h2><div>${g.l.map(html).join('')}</div></section>`).join('');
+}
+function rooms(f) { // 이번 주 반별 출석
+  if (!DAY || sunday() < RunnersTerm.START) return '';
+  const rows = RunnersTerm.week(TERM, DAY).filter(r => f.cells.includes(r.cell) && r.total);
+  return `<section class="r-tile"><h2 class="r-tile-h">이번 주 출석 <small>${esc(f.name)}${f.lead ? ' · 대가족장 ' + esc(f.lead) : ''}</small></h2><div>${rows.map(r => `<div class="fr"><b>${esc(r.cell)}</b><span>${r.done ? `${r.total}명 중 ${r.came}명 왔어요${r.done < r.total ? ` · ${r.total - r.done}명 입력 전` : ''}` : '아직 입력 전이에요'}</span>${!r.done && f.mine && r.cell !== TERM.cell ? `<button type="button" data-nudge="${esc(r.cell)}">알림 보내기</button>` : ''}</div>`).join('')}</div></section>`;
+}
+function render() {
+  const D = KidNotes.data(), box = $('list'); if (!D) return;
+  const can = D.pastor || D.fams.length, all = D.list.filter(n => !n.mine), mine = D.list.filter(n => n.mine);
+  $('tabs').hidden = !can; $('tab-all').textContent = D.pastor ? '선생님들이 적은 글' : can ? D.fams[0].name : ''; if (!can) TAB = 'mine';
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => { b.classList.toggle('active', b.dataset.tab === TAB); b.setAttribute('aria-selected', String(b.dataset.tab === TAB)); });
+  if (TAB === 'mine') {
+    const old = OLD.filter(p => p.teacher === MY.name);
+    box.innerHTML = (D.cls.length ? '<p class="run-desc">Home의 우리 반에서 적은 글이에요. 이번 주 글은 Home에서 고칠 수 있어요.</p>' : '') + (weeks(mine, n => `<div class="kn-card"><div class="kn-h">${n.student ? face(n.student) : ''}<span><b>${esc(n.student || '내 기도제목')}</b><small>${KidNotes.tag(n)}</small></span></div><p class="kn-t">${esc(n.body)}</p>${KidNotes.answer(n)}</div>`) || (old.length ? '' : `<div class="empty">아직 적은 글이 없어요.${D.cls.length ? ' Home의 우리 반에서 적어 보세요.' : ''}</div>`)) + older() + olds(old);
+    return;
+  }
+  const f = D.pastor ? D.fams.find(x => x.name === ROOM) : D.fams[0], list = !D.pastor || !ROOM ? all : all.filter(n => f ? f.cells.includes(n.cls) : !D.fams.some(x => x.cells.includes(n.cls)));
+  box.innerHTML = (D.pastor ? `<div class="chips">${['', ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : `<p class="run-desc">${esc(KidNotes.range(f))} 담임 선생님과 목사님이 함께 봐요.</p>`) +
+    (weeks(list, n => KidNotes.card(n, face)) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
+}
+const olds = l => l.length ? `<section class="r-tile"><h2 class="r-tile-h">26년에 적은 글 <small>적은 분과 목사님만 봐요</small></h2><div>${l.map(p => `<div class="kn-card"><div class="kn-h"><span><b>${esc(p.student || p.teacher)}</b><small>${esc(p.teacher)} 선생님 · ${esc(KidNotes.day(p.date || '0000-00-00'))}</small></span></div><p class="kn-t">${esc(p.text)}</p></div>`).join('')}</div></section>` : '';
+
+const older = () => KidNotes.more() ? '<button type="button" class="r-btn r-btn-soft r-btn-block" data-older>지난 글 더 보기</button>' : '';
+
+async function showApp() {
+  if (!MY) MY = TEACHERS.find(t => t.name === localStorage.getItem('mock_teacher')) || null;
+  if (!MY) { logout(); return; }
+  $('gate-root').style.display = 'none'; $('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
+  $('my-name').textContent = MY.position === '목사' ? MY.name + ' 목사님' : MY.name + ' 선생님'; logAccess(MY.name, 'prayer');
+  try {
+    await RunnersGate.ready; const wk = sunday(), got = await Promise.all([RunnersTerm.load(), KidNotes.load(MY.name), get('prayers?select=id,date,student,teacher,text&active=eq.true&order=date.desc').catch(() => []), get('attendance?select=student,status&week=eq.' + wk).catch(() => null)]);
+    if (!got[0] || !got[0].order) { $('list').innerHTML = '<div class="empty">새 학기 반을 준비하고 있어요.</div>'; return; }
+    TERM = got[0]; OLD = got[2]; if (got[3]) { DAY = {}; got[3].forEach(r => { DAY[r.student] = r; }); }
+  } catch (e) { console.warn(e); $('list').innerHTML = '<div class="empty">불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>'; return; }
+  KidNotes.on(render); render();
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab],[data-room],[data-nudge],[data-older]'); if (!t) return;
+  if (t.dataset.older !== undefined) { t.disabled = true; KidNotes.loadAll().catch(x => { console.warn(x); t.disabled = false; KidNotes.toast('불러오지 못했어요. 다시 눌러 주세요'); }); return; }
+  if (t.dataset.tab) { TAB = t.dataset.tab; render(); } else if (t.dataset.room !== undefined) { ROOM = t.dataset.room; render(); }
+  else { t.disabled = true; try { const n = await KidNotes.rpc('hs_fam_nudge', { room: t.dataset.nudge }); KidNotes.toast(n ? t.dataset.nudge + ' 선생님께 알림을 보냈어요' : '이번 주에는 이미 알림을 보냈거나 출석이 들어왔어요'); t.textContent = '보냈어요'; } catch (x) { console.warn(x); t.disabled = false; KidNotes.toast('보내지 못했어요. 다시 눌러 주세요'); } }
+});
 
 /* ===== 로그인 ===== */
 function fillSelect() {
@@ -449,509 +270,6 @@ function login() {
   showApp();
 }
 
-/* ===== Storage ===== */
-function loadPrayers() {
-  try { return JSON.parse(localStorage.getItem('prayer_data') || '[]'); }
-  catch { return []; }
-}
-function savePrayers(arr) {
-  localStorage.setItem('prayer_data', JSON.stringify(arr));
-}
-
-/* ===== 공유 기도 (Supabase prayers 자동 공유 + data/prayers.json 관리자 채널) ===== */
-const PrayerDB = (function () {
-  const REST = 'https://hycwzggbgnimuuhporwf.supabase.co/rest/v1';
-  const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
-  const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
-  function toRow(p, active) {
-    return { id: p.id, date: p.date, type: p.type || 'student', student: p.student, cell: p.cell || null, family: p.family || null, teacher: p.author || p.teacher || '', text: p.content || p.text || '', share: !!p.share, urgent: !!p.urgent, active: active !== false };
-  }
-  // 전체(share 여부 무관)를 불러온다 — 누구에게 보일지는 canSee()에서 정한다.
-  // share 필드는 '대시보드/관리자 등 전체 공개' 여부만 별도로 통제 (dashboard.html/admin.html 쿼리는 그대로 share=eq.true 유지)
-  async function loadAll() {
-    try { const r = await fetch(REST + '/prayers?select=*&active=eq.true', { headers: H }); return r.ok ? await r.json() : []; } catch (e) { return []; }
-  }
-  function upsert(p, active) {
-    return fetch(REST + '/prayers', { method: 'POST', headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, H), body: JSON.stringify(toRow(p, active)) }).then(function (r) { if (!r.ok) throw new Error('prayers ' + r.status); }).catch(function (e) { console.warn(e); showToast('저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); });
-  }
-  function update(id, patch) {
-    return fetch(REST + '/prayers?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ 'Prefer': 'return=minimal' }, H), body: JSON.stringify(patch) }).then(function (r) { if (!r.ok) throw new Error('prayers ' + r.status); }).catch(function (e) { console.warn(e); showToast('저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); });
-  }
-  return { loadAll, upsert, update };
-})();
-
-// 학생상황·기도: Supabase(전체 자동 동기화) + data/prayers.json(관리자 채널) 병합
-async function fetchSharedPrayers() {
-  const [gh, sb] = await Promise.all([
-    fetch('data/prayers.json?cb=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-    PrayerDB.loadAll(),
-  ]);
-  const ghItems = (gh && gh.items || []).filter(p => p.active !== false).map(p => ({ ...p, _staticFile: true }));
-  const map = new Map();
-  [...sb, ...ghItems].forEach(p => { if (!map.has(p.id)) map.set(p.id, p); });
-  return [...map.values()];
-}
-
-/* ===== 폼 ===== */
-function setType(t) {
-  CURRENT_TYPE = t;
-  document.getElementById('type-student').classList.toggle('active', t === 'student');
-  document.getElementById('type-teacher').classList.toggle('active', t === 'teacher');
-  document.getElementById('student-row').style.display = t === 'student' ? '' : 'none';
-  document.getElementById('teacher-only-fields').style.display = t === 'teacher' ? '' : 'none';
-  if (t === 'student') renderWeekChecklist();
-}
-
-function addPrayer() {
-  // (개인 기도 전용 — 학생 상황·기도는 '이번 주 체크리스트'에서 입력)
-  const content = document.getElementById('form-content').value.trim();
-  const share = document.getElementById('form-share').checked;
-  const urgent = document.getElementById('form-urgent').checked;
-  const cell = MY.cell;
-  const student = MY.name + ' 선생님';
-  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
-  const prayers = loadPrayers();
-  const newP = {
-    id: 'P' + Date.now(),
-    date: localDateStr(),
-    type: CURRENT_TYPE,
-    student,
-    cell,
-    family: null,
-    author: MY.name,
-    content,
-    share,
-    urgent,
-  };
-  prayers.unshift(newP);
-  savePrayers(prayers);
-  PrayerDB.upsert(newP, true);  // 항상 Supabase 동기화 (share는 전체 공개 여부만 별도 통제)
-  clearForm();
-  renderPrayers();
-  showToast('추가했어요');
-}
-
-function clearForm() {
-  document.getElementById('form-content').value = '';
-  document.getElementById('form-share').checked = false;
-  document.getElementById('form-urgent').checked = false;
-  toggleShareUi();
-  toggleUrgentUi();
-}
-
-function toggleShareUi() {
-  document.getElementById('form-share-row').classList.toggle('checked', document.getElementById('form-share').checked);
-}
-function toggleUrgentUi() {
-  document.getElementById('form-urgent-row').classList.toggle('checked', document.getElementById('form-urgent').checked);
-}
-
-async function deletePrayer(id) {
-  if (!confirm('이 기록을 삭제하시겠습니까?')) return;
-  savePrayers(loadPrayers().filter(x => x.id !== id));
-  await PrayerDB.update(id, { active: false });  // 항상 서버에도 반영 (모든 기록이 동기화되므로)
-  if (EDITING_ID === id) EDITING_ID = null;
-  SHARED_PRAYERS = await fetchSharedPrayers();
-  renderPrayers();
-  showToast('삭제했어요');
-}
-
-function toggleShare(id) {
-  const prayers = loadPrayers();
-  const p = prayers.find(x => x.id === id);
-  if (!p) return;
-  p.share = !p.share;
-  savePrayers(prayers);
-  PrayerDB.upsert(p, true);  // share 값 반영 — OFF면 대시보드 등 전체공개 목록에서만 제외 (담임과 관리자 화면에서는 계속 보임)
-  renderPrayers();
-  showToast(p.share ? '전체 공유 켬 (모든 선생님에게 보임)' : '전체 공유 끔');
-}
-
-/* ===== 이번 주 체크리스트 (한 명씩 돌아가며 입력/수정) ===== */
-let WC_OPEN = null;
-// 주의: new Date().toISOString()는 UTC 기준이라 한국시간 오전 9시 이전엔 하루 전 날짜로 밀리는 버그가 있었음 — 반드시 로컬 기준으로 계산
-function localDateStr(d) {
-  d = d || new Date();
-  const pad = n => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-}
-function currentSunday() {
-  const d = new Date(); d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - d.getDay());
-  const w = localDateStr(d);
-  return w < RunnersTerm.START ? RunnersTerm.START : w; // 1/3 전에 적으면 새 학기 첫 주 기록이 된다
-}
-function weekEntryFor(name, week) {
-  return allPrayers().find(p => p.student === name && p.type !== 'teacher' && p.date === week);
-}
-function toggleWcTile(name) {
-  WC_OPEN = (WC_OPEN === name) ? null : name;
-  renderWeekChecklist();
-}
-function renderWeekChecklist() {
-  const section = document.getElementById('week-checklist');
-  if (!section) return;
-  if (!TERM || !MY || !MY.cell) { section.style.display = 'none'; return; }
-  section.style.display = '';
-  const week = currentSunday();
-  document.getElementById('wc-week-label').textContent = week.substring(5).replace('-', '/');
-  const students = TERM.cells[MY.cell].map(s => s.name);
-  const wrap = document.getElementById('wc-grid');
-  let doneN = 0;
-  wrap.innerHTML = students.map(name => {
-    const entry = weekEntryFor(name, week);
-    if (entry) doneN++;
-    const isOpen = WC_OPEN === name;
-    const snippet = entry ? escapeHtml(entry.content.length > 44 ? entry.content.slice(0, 44) + '…' : entry.content) : '';
-    return `
-      <div class="wc-tile ${entry ? 'done' : ''} ${isOpen ? 'expanded' : ''}">
-        <div class="wc-tile-head" onclick="toggleWcTile('${escJs(name)}')">
-          ${Photos.avatarImg(name, genderOf(name), 30)}
-          <span class="wc-name">${escapeHtml(name)}${specialTag(name)}</span>
-          <span class="wc-check" aria-label="${entry ? '입력함' : '아직'}"></span>
-        </div>
-        ${entry && !isOpen ? `<div class="wc-preview">${snippet}</div>` : ''}
-        ${isOpen ? `
-          <div class="wc-form">
-            <textarea id="wc-text-${escapeHtml(name)}" class="r-textarea" placeholder="예: 학업 회복, 가정 평안 등">${entry ? escapeHtml(entry.content) : ''}</textarea>
-            <div class="wc-toggles">
-              <label class="wc-chip ${entry && entry.share ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-share-${escapeHtml(name)}" ${entry && entry.share ? 'checked' : ''}> 전체 공유</label>
-              <label class="wc-chip urgent ${entry && entry.urgent ? 'on' : ''}" onclick="event.stopPropagation()"><input type="checkbox" id="wc-urgent-${escapeHtml(name)}" ${entry && entry.urgent ? 'checked' : ''}> 긴급</label>
-            </div>
-            <div class="wc-actions">
-              <button class="wc-save" onclick="saveWcEntry('${escJs(name)}','${entry ? escJs(entry.id) : ''}')">저장</button>
-              ${entry ? `<button class="wc-del" onclick="deleteWcEntry('${escJs(entry.id)}')">삭제</button>` : ''}
-              <button class="wc-cancel" onclick="toggleWcTile('${escJs(name)}')">닫기</button>
-            </div>
-          </div>` : ''}
-      </div>`;
-  }).join('');
-  document.getElementById('wc-progress').textContent = `${doneN}/${students.length}명 입력완료`;
-}
-async function saveWcEntry(name, existingId) {
-  const week = currentSunday();
-  const content = (document.getElementById('wc-text-' + name).value || '').trim();
-  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
-  const share = document.getElementById('wc-share-' + name).checked;
-  const urgent = document.getElementById('wc-urgent-' + name).checked;
-  const cell = MY.cell;
-  const prayers = loadPrayers();
-  let p;
-  if (existingId) {
-    const idx = prayers.findIndex(x => x.id === existingId);
-    p = idx >= 0 ? prayers[idx] : (allPrayers().find(x => x.id === existingId) || { id: existingId, date: week, type: 'student', student: name, cell, family: null, author: MY.name });
-    p.content = content; p.share = share; p.urgent = urgent;
-    if (idx >= 0) prayers[idx] = p; else prayers.unshift(p);
-  } else {
-    p = { id: 'P' + Date.now(), date: week, type: 'student', student: name, cell, family: null, author: MY.name, content, share, urgent };
-    prayers.unshift(p);
-  }
-  savePrayers(prayers);
-  await PrayerDB.upsert(p, true);
-  WC_OPEN = null;
-  SHARED_PRAYERS = await fetchSharedPrayers();
-  renderPrayers();
-  showToast('저장했어요' + (share ? ' (전체 공유)' : ''));
-}
-async function deleteWcEntry(id) {
-  if (!confirm('이 기록을 삭제하시겠습니까?')) return;
-  savePrayers(loadPrayers().filter(x => x.id !== id));
-  await PrayerDB.update(id, { active: false });
-  WC_OPEN = null;
-  SHARED_PRAYERS = await fetchSharedPrayers();
-  renderPrayers();
-  showToast('삭제했어요');
-}
-
-/* ===== 카드 인라인 수정 ===== */
-let EDITING_ID = null;
-function startEditCard(id) { EDITING_ID = id; renderPrayers(); }
-function cancelEditCard() { EDITING_ID = null; renderPrayers(); }
-async function saveEditCard(id) {
-  const el = document.getElementById('edit-text-' + id);
-  const content = (el.value || '').trim();
-  if (!content) { showToast('내용을 입력해 주세요', 'pink'); return; }
-  const prayers = loadPrayers();
-  const idx = prayers.findIndex(x => x.id === id);
-  if (idx >= 0) { prayers[idx].content = content; savePrayers(prayers); }
-  await PrayerDB.update(id, { text: content });
-  EDITING_ID = null;
-  SHARED_PRAYERS = await fetchSharedPrayers();
-  renderPrayers();
-  showToast('고쳤어요');
-}
-
-/* ===== 학생별 모아보기 ===== */
-function canViewStudent(name) {
-  if (MY.admin) return true;
-  return !!MY.cell && cellNow(name) === MY.cell;
-}
-
-function pickStudent(name) {
-  if (!canViewStudent(name)) {
-    showToast('우리 반 학생만 볼 수 있어요', 'pink');
-    return;
-  }
-  PICKED_STUDENT = name;
-  renderPrayers();
-}
-function unpickStudent() {
-  PICKED_STUDENT = null;
-  renderPrayers();
-}
-function renderStudentPicker() {
-  const q = (document.getElementById('student-search').value || '').trim();
-  const all = allPrayers();
-  const counts = {};
-  all.forEach(p => {
-    if (p.type === 'teacher' || !canSee(p)) return;
-    counts[p.student] = (counts[p.student] || 0) + 1;
-  });
-
-  // 권한 필터: 관리자 → 전체, 비관리자 → 우리 반만
-  const isAdmin = !!MY.admin, scoped = ALL_STUDENTS_FLAT.filter(s => canViewStudent(s.name));
-  const filtered = scoped.filter(s => !q || s.name.includes(q));
-
-  const grid = document.getElementById('student-grid');
-  // 권한 안내 배너
-  const scopeBanner = isAdmin
-    ? `<div class="p-scope admin">관리자 권한: 전체 학생 ${ALL_STUDENTS_FLAT.length}명을 볼 수 있어요.</div>`
-    : MY.cell
-      ? `<div class="p-scope fam">우리 반 학생 ${scoped.length}명을 볼 수 있어요. 새 학기 전에 쓴 글은 전체 공유한 것만 나와요.</div>`
-      : `<div class="p-scope none">맡은 반이 없어 학생을 볼 수 없어요.</div>`;
-
-  if (filtered.length === 0) {
-    grid.innerHTML = scopeBanner + '<div class="empty">찾는 학생이 없어요</div>';
-    return;
-  }
-  grid.innerHTML = scopeBanner + filtered.map(s => {
-    const n = counts[s.name] || 0;
-    return `
-      <button class="student-tile ${PICKED_STUDENT === s.name ? 'active' : ''}" onclick="pickStudent('${escJs(s.name)}')">
-        <div style="display:flex;justify-content:center;margin-bottom:6px">${Photos.avatarImg(s.name, genderOf(s.name), 42)}</div>
-        <div class="st-name">${escapeHtml(s.name)}${specialTag(s.name, s.cell)}</div>
-        <div class="st-meta">${escapeHtml(s.cell)}</div>
-        <span class="st-count ${n > 0 ? 'has' : 'zero'}">${n}건</span>
-      </button>
-    `;
-  }).join('');
-}
-
-/* ===== 렌더링 ===== */
-function allPrayers() {
-  // 본인 localStorage + 시트(다른 선생님 공유)
-  const local = loadPrayers();
-  const shared = (SHARED_PRAYERS || []).map(p => ({
-    id: p.id,
-    date: p.date,
-    type: p.type || 'student',
-    student: p.student,
-    cell: p.cell,
-    family: p.family || null,
-    author: p.teacher,
-    content: p.text,
-    share: !!p.share,
-    urgent: !!p.urgent,
-    fromGithub: !!p._staticFile, // 정적 data/prayers.json 항목만 true (수정·삭제 불가 처리용) — Supabase 실시간 동기화 항목은 false
-  }));
-  // 중복 제거 (같은 ID)
-  const map = new Map();
-  [...local, ...shared].forEach(p => {
-    if (!map.has(p.id)) map.set(p.id, p);
-  });
-  return [...map.values()];
-}
-
-function prayerCardHtml(p, opts={}) {
-  const isMine = p.author === MY.name && !p.fromGithub;
-  const isTeacherPrayer = p.type === 'teacher';
-  const cardCls = (p.share ? 'shared ' : '') + (p.urgent ? 'urgent ' : '') + (isTeacherPrayer ? 'teacher' : '');
-  if (isMine && EDITING_ID === p.id) {
-    return `
-    <div class="prayer-card ${cardCls} editing">
-      <div class="prayer-head">
-        <span class="prayer-student">${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}${escapeHtml(p.student)}</span>
-        <span class="prayer-source">${escapeHtml(p.cell || '')}${p.author ? ` · ${escapeHtml(p.author)}T` : ''}</span>
-        <span class="prayer-date">${escapeHtml((p.date||'').substring(5))}</span>
-      </div>
-      <textarea class="r-textarea prayer-edit-area" id="edit-text-${escapeHtml(p.id)}">${escapeHtml(p.content)}</textarea>
-      <div class="prayer-actions">
-        <button class="save" onclick="saveEditCard('${escJs(p.id)}')">저장</button>
-        <button onclick="cancelEditCard()">취소</button>
-      </div>
-    </div>
-  `;
-  }
-  return `
-    <div class="prayer-card ${cardCls}">
-      <div class="prayer-head">
-        <span class="prayer-student">${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}${escapeHtml(p.student)}</span>
-        <span class="prayer-source">${escapeHtml(p.cell || '')}${p.author ? ` · ${escapeHtml(p.author)}T` : ''}</span>
-        <span class="prayer-date">${escapeHtml((p.date||'').substring(5))}</span>
-      </div>
-      <div class="prayer-text">${escapeHtml(p.content)}</div>
-      <div class="prayer-tags">
-${isTeacherPrayer ? '<span class="r-tag r-tag-note">선생님 본인</span>' : ''}${p.share ? '<span class="r-tag r-tag-ok">전체 공유</span>' : ''}${isMine ? '<span class="r-tag">내가 등록</span>' : ''}
-      </div>
-      ${isMine ? `
-        <div class="prayer-actions">
-          <button class="edit" onclick="startEditCard('${escJs(p.id)}')">수정</button>
-          <button class="toggle-share ${p.share ? 'on' : ''}" onclick="toggleShare('${escJs(p.id)}')">${p.share ? '전체 공유 중' : '전체 공유하기'}</button>
-          <button class="delete" onclick="deletePrayer('${escJs(p.id)}')">삭제</button>
-        </div>
-      ` : ''}
-    </div>
-  `;
-}
-
-function setItemView(v) { ITEM_VIEW = v; renderPrayers(); }
-function renderByStudentGroup(items, listEl) {
-  const groups = {};
-  items.forEach(p => { (groups[p.student] = groups[p.student] || []).push(p); });
-  const names = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'ko'));
-  let html = '<div class="timeline">';
-  names.forEach(name => {
-    const g = groups[name].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    html += `<div class="timeline-group">${escapeHtml(name)} <span class="cnt">${g.length}건</span></div>`;
-    g.forEach(p => { html += `<div class="timeline-item">${prayerCardHtml(p)}</div>`; });
-  });
-  html += '</div>';
-  listEl.innerHTML = html;
-}
-
-function renderPrayers() {
-  if (!MY || !TERM) return;
-  renderWeekChecklist();
-  const all = allPrayers();
-  let items;
-  const list = document.getElementById('prayer-list');
-  const pickedEl = document.getElementById('picked-student');
-  const pickerEl = document.getElementById('student-picker');
-  const viewToggleEl = document.getElementById('view-toggle-row');
-  viewToggleEl.style.display = 'none';
-
-  if (CURRENT_TAB === 'mine') {
-    pickerEl.style.display = 'none';
-    pickedEl.style.display = 'none';
-    viewToggleEl.style.display = '';
-    items = all.filter(p =>
-      p.type === 'teacher' ? p.author === MY.name : !!MY.cell && cellNow(p.student) === MY.cell && canSee(p)
-    );
-  } else if (CURRENT_TAB === 'wrote') {
-    pickerEl.style.display = 'none';
-    pickedEl.style.display = 'none';
-    viewToggleEl.style.display = '';
-    items = all.filter(p => p.author === MY.name); // 지난 학기에 쓴 것까지
-  } else if (CURRENT_TAB === 'byStudent') {
-    // 학생별 모아보기
-    if (!PICKED_STUDENT) {
-      pickerEl.style.display = '';
-      pickedEl.style.display = 'none';
-      renderStudentPicker();
-      list.innerHTML = '<div class="empty">학생을 고르면 그 학생의 기록을 날짜순으로 모아 보여줘요.</div>';
-      return;
-    }
-    pickerEl.style.display = 'none';
-    pickedEl.style.display = '';
-    items = all.filter(p => p.student === PICKED_STUDENT && p.type !== 'teacher' && canSee(p));
-    items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    // 선택된 학생 헤더
-    const cumRate = getCumulativeRate(PICKED_STUDENT);
-    pickedEl.innerHTML = `
-      <div class="ps-name">
-        ${Photos.avatarImg(PICKED_STUDENT, genderOf(PICKED_STUDENT), 40)} ${escapeHtml(PICKED_STUDENT)}
-        <span class="r-tag r-tag-ok">${escapeHtml(cellNow(PICKED_STUDENT))}</span>${specialTag(PICKED_STUDENT)}
-        <button class="ps-back" onclick="unpickStudent()">다른 학생 고르기</button>
-      </div>
-      <div class="ps-att">
-        <span class="ps-stat">총 기록 <span class="stat-num">${items.length}</span>건</span>
-        ${cumRate !== null ? `<span class="ps-stat">누적 출석률 <span class="stat-num">${cumRate}%</span></span>` : ''}
-      </div>
-    `;
-  }
-
-  if (CURRENT_TAB === 'mine' || CURRENT_TAB === 'wrote') {
-    document.getElementById('vt-week').classList.toggle('active', ITEM_VIEW === 'week');
-    document.getElementById('vt-student').classList.toggle('active', ITEM_VIEW === 'byStudentGroup');
-  }
-
-  if (!items || items.length === 0) {
-    if (CURRENT_TAB === 'byStudent') {
-      list.innerHTML = '<div class="empty">이 학생의 기록이 아직 없어요.<br>담임 선생님이 우리 반 탭에서 적을 수 있어요.</div>';
-    } else {
-      const emptyMsg = CURRENT_TAB === 'mine'
-        ? (MY.cell ? '아직 기록이 없어요. 새 기록 추가에서 적어 주세요.' : '맡은 반이 없어요. 지난 학기에 쓴 글은 내가 쓴 기록에 있어요.')
-        : '아직 쓴 기록이 없어요.';
-      list.innerHTML = `<div class="empty">${emptyMsg}</div>`;
-    }
-    return;
-  }
-
-  if ((CURRENT_TAB === 'mine' || CURRENT_TAB === 'wrote') && ITEM_VIEW === 'byStudentGroup') {
-    renderByStudentGroup(items, list);
-    return;
-  }
-
-  // 주차별 표시 (기본): 최신 주차순 정렬 + 날짜별 그룹 헤더
-  items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  let html = '<div class="timeline">';
-  let lastDate = '';
-  items.forEach(p => {
-    if (p.date !== lastDate) {
-      html += `<div class="timeline-group">${escapeHtml(p.date || '날짜 없음')}</div>`;
-      lastDate = p.date;
-    }
-    html += `<div class="timeline-item">${prayerCardHtml(p)}</div>`;
-  });
-  html += '</div>';
-  list.innerHTML = html;
-}
-
-// 학생 누적 출석률 (1학기 historical + 2학기 localStorage)
-function getCumulativeRate(name) {
-  const HIST_LEN = 21;
-  let total = 0, sum = 0;
-  // 1학기 historical 데이터는 attendance.html에 있는 것과 동일 — 여기선 localStorage 만 사용
-  try {
-    const userData = JSON.parse(localStorage.getItem('attendance_data') || '{}');
-    Object.keys(userData).forEach(w => {
-      const rec = userData[w][name];
-      if (!rec || !rec.status) return;
-      total++;
-      if (rec.status === 'full') sum++;
-      else if (rec.status === 'partial') sum += 0.5;
-    });
-  } catch {}
-  if (total === 0) return null;
-  return Math.round(sum / total * 100);
-}
-
-function switchTab(tab) {
-  if (CURRENT_TAB === tab) return;
-  CURRENT_TAB = tab;
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-  });
-  document.getElementById('new-prayer').style.display = tab === 'mine' && MY.cell ? '' : 'none';
-  if (tab !== 'byStudent') PICKED_STUDENT = null;
-  renderPrayers();
-}
-
-function showToast(msg, type='') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast show ' + type;
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
-
-// onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
-function escJs(s) { return String(s == null ? '' : s).replace(/[^0-9A-Za-z가-힣 ._\-·]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
-function escapeHtml(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-/* ===== 진입 ===== */
-// 접속 기록 (Supabase access_log, 30분 쓰로틀)
 function logAccess(teacher, page) {
   if (!teacher) return;
   const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
@@ -966,29 +284,6 @@ function logout() {
   document.getElementById('app-root').style.display = 'none';
   document.getElementById('gate-root').style.display = '';
   fillSelect();
-}
-
-async function showApp() {
-  if (!MY) { const n = localStorage.getItem('mock_teacher'); MY = TEACHERS.find(t => t.name === n) || null; }
-  if (!MY) { logout(); return; }
-  document.getElementById('gate-root').style.display = 'none';
-  document.getElementById('app-root').style.display = '';
-  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
-  document.getElementById('my-name').textContent = MY.name + ' 선생님';
-  logAccess(MY.name, 'prayer');
-  const list = document.getElementById('prayer-list'), badge = document.getElementById('my-cell-badge'), form = document.getElementById('new-prayer');
-  const say = t => { list.innerHTML = `<div class="empty">${t}</div>`; };
-  TERM = null; form.style.display = badge.style.display = 'none'; say('불러오는 중이에요');
-  try {
-    const got = await Promise.all([RunnersGate.ready.then(() => RunnersTerm.load()), fetchSharedPrayers()]);
-    SHARED_PRAYERS = got[1];
-    if (!got[0] || !got[0].order) return say('새 학기 반을 준비하고 있어요.');
-    TERM = got[0];
-  } catch (e) { console.warn(e); return say('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'); }
-  ALL_STUDENTS_FLAT = TERM.order.flatMap(cell => TERM.cells[cell].map(s => ({ name: s.name, cell })));
-  MY = { ...MY, cell: TERM.cell };
-  if (MY.cell) { badge.textContent = MY.cell + ' 담임'; badge.style.display = ''; if (CURRENT_TAB === 'mine') form.style.display = ''; }
-  renderPrayers();
 }
 
 function checkAutoLogin() {

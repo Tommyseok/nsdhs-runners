@@ -63,7 +63,7 @@
     { label: '매주', items: [
       ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
       ['attendance.html', '출석 입력', 'check'],
-      ['prayer.html', '학생상황·기도', 'pray'],
+      ['prayer.html', '함께 기도', 'pray'],
       ['students.html', '학생 정보', 'users'],
       ['contacts.html', '학생 연락처', 'users'],
       ['lessons.html', '공과공부', 'book'],

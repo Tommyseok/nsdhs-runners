@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=8">
+<link rel="stylesheet" href="assets/kid-notes.css?v=1">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -66,6 +67,9 @@
 
   /* ---- 새 테마 Home ---- */
   main.r-wrap { padding: 0; max-width: none; }
+  .k-tile { max-width: 1120px; margin-left: auto; margin-right: auto; } .k-tile[hidden] { display: none; } .k-tile .r-tile-h small { font-weight: 500; }
+  .k-class .h-att, .k-class .d-cls { display: none; } .k-class .h-hero.h-hero { height: 132px; } .k-class .h-hero.h-hero img { width: 134px; bottom: 10px; }
+  .h-ask { box-shadow: inset 0 0 0 1px var(--r-line); }
   .h-hero { position: relative; height: 208px; background: var(--run-sky); overflow: hidden; }
   .h-hero-in { position: relative; height: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 20px 0; }
   .h-hero h1 { position: relative; z-index: 1; font-size: 25px; font-weight: 700; line-height: 1.3; letter-spacing: -.035em; margin: 0; }
@@ -107,17 +111,6 @@
   .h-new h3 { font-size: 13px; font-weight: 600; color: var(--r-muted); margin: 18px 0 2px; } .h-new h2 + h3 { margin-top: 4px; }
   .h-new .run-it { min-height: 64px; border-top: 1px solid var(--r-line); color: inherit; text-decoration: none; } .h-new h3 + .run-it { border-top: 0; }
   .has-bn .h-hero { height: 178px; } .has-bn .h-hero img { width: 180px; bottom: 14px; } .has-bn.is-new .h-hero { height: 196px; }
-  /* 인사와 내 소개가 붙어 보이게 사이를 좁힌다 */
-  .r-tile.h-ask { max-width: 1120px; margin: 0 auto; padding-top: 16px; padding-bottom: 0; } .h-ask .r-tile-h { margin-bottom: 10px; } .h-ask[hidden] { display: none; }
-  .n-ask { display: block; margin: 0; padding: 14px 14px 0; background: var(--run-sky); border-radius: 22px; color: inherit; text-decoration: none; overflow: hidden; }
-  .n-say { display: block; max-width: 330px; margin: 0 auto 6px; padding: 13px 14px 14px; background: #fff; border: 2px solid var(--r-ink); border-radius: 20px; text-align: center; }
-  .n-say b { display: block; margin-bottom: 10px; font-size: 18px; word-break: keep-all; line-height: 1.4; letter-spacing: -.035em; } .n-say .r-btn { width: 100%; }
-  .has-ask .h-hero.h-hero { height: 180px; } .has-ask .h-hero img { width: 182px; bottom: 14px; }
-  .n-ask .cw { max-width: 280px; }
-  .n-ask.on .n-say { animation: n-bump .5s 1.5s ease-out; } .n-ask.on .r-btn { animation: n-poke 1.9s 2.35s ease-in-out infinite; }
-  @keyframes n-bump { 25% { transform: translateY(-9px) rotate(-1.6deg); } 55% { transform: translateY(3px) rotate(1.2deg); } 80% { transform: translateY(-2px); } }
-  @keyframes n-poke { 0%, 42%, 100% { transform: none; } 14%, 28% { transform: translateY(-3px) scale(1.03); } 21% { transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .n-ask * { animation: none !important; } }
   .h-new .run-it .sub { -webkit-line-clamp: 2; word-break: keep-all; }
 
   .d-stu .nm, .d-pr-h b { font-weight: 600; } .d-pct { font-weight: 600; } .d-bars i { width: 6px; height: 18px; }
@@ -140,7 +133,6 @@
   @media (min-width: 880px) {
     .r-foot { max-width: 1120px; margin: 0 auto; }
     .h-hero, .is-new .h-hero, .has-bn .h-hero, .has-bn.is-new .h-hero { height: 236px; } .has-bn .h-hero img { width: 268px; } .is-new .h-hero p { font-size: 17px; } .h-hero h1 { font-size: 32px; } .h-hero-in { padding-top: 34px; } .h-hero img { width: 268px; right: 60px; bottom: 14px; }
-    .has-ask .h-hero.h-hero { height: 236px; } .has-ask .h-hero img { width: 268px; } .n-ask { display: flex; justify-content: center; align-items: flex-end; gap: 40px; } .n-say { width: 330px; margin: 0; align-self: center; } .n-ask .cw { width: 340px; max-width: none; margin: 0; }
     .h-grid { display: grid; grid-template-columns: 7fr 5fr; column-gap: 48px; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
     .h-att, .d-cls, .d-pray { grid-column: 1; } .h-wk, .d-sch, .d-bd, .d-lesson { grid-column: 2; }
     .h-new { grid-column: 1; grid-row: 1 / span 4; } .is-new .d-sch { grid-row: 1; }
@@ -148,6 +140,8 @@
     .h-one { grid-column: 1; grid-row: 1; }
     :is(.k-class, .k-serve) .h-one { grid-row: 1 / span 2; } .k-class .d-cls { grid-row: 3 / span 2; } .k-serve .d-pray { grid-row: 3 / span 3; } .k-none .d-pray { grid-row: 2 / span 4; } .k-rest .d-pray { grid-row: 1 / span 5; } .k-rest .d-sch { grid-row: 1; }
   }
+  @media (min-width: 880px) { .k-class .h-hero.h-hero { height: 172px; } .k-class .h-hero.h-hero img { width: 196px; } .k-tile { padding-left: 20px; padding-right: 20px; } #kids > div:last-child { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; } #kids .k-row:nth-child(2) { border-top: 0; }
+    :is(.k-serve, .k-none, .k-rest) .d-lesson { grid-column: 1; grid-row: 3 / span 3; } .k-class .d-lesson { grid-column: 1; grid-row: 3 / span 3; } }
 </style>
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
 (function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
@@ -199,6 +193,9 @@
       <img src="assets/run/pair.webp" width="694" height="504" alt="">
     </div></div>
 
+    <section class="r-tile k-tile" id="kids" hidden></section>
+    <section class="r-tile k-tile" id="fam-tile" hidden></section>
+
     <div class="d-notices" id="notices-area"></div>
 
     <a class="h-duty" id="duty-todo" href="worship-duty.html" hidden><span data-run-ic="flag"></span><span><b>예배위원</b><span id="duty-todo-text"></span></span></a>
@@ -208,7 +205,7 @@
     <a class="h-duty" id="serve-todo" href="serving.html" hidden><span data-run-ic="flag"></span><span><b>담임 · 섬김</b><span id="serve-todo-text"></span></span></a>
     <a class="h-duty" id="apart-todo" href="keep-apart.html" hidden><span data-run-ic="key"></span><span><b>학생 반 편성 알림</b><span>목사님과 총무만 볼 수 있어요. 눌러서 확인해 주세요.</span></span></a>
 
-    <section class="r-tile h-ask" id="ask-tile" hidden></section>
+    <a class="h-duty h-ask" id="ask-tile" href="my-info.html" hidden></a>
 
     <div class="h-grid">
       <div class="h-one"><section class="r-tile h-att" id="hero"></section><section class="r-tile h-srv" id="serve-tile"></section></div>
@@ -217,7 +214,7 @@
       <section class="r-tile h-wk">
         <h2 class="r-tile-h">이번 주</h2>
         <div class="h-week">
-          <a class="run-it" href="prayer.html"><span data-run-ic="heart"></span><span><b>학생상황·기도</b><span class="sub" id="mini-pray">불러오는 중</span></span></a>
+          <a class="run-it" href="prayer.html"><span data-run-ic="heart"></span><span><b>함께 기도</b><span class="sub" id="mini-pray">불러오는 중</span></span></a>
           <a class="run-it" href="lessons.html"><span data-run-ic="book"></span><span><b>공과공부</b><span class="sub" id="mini-lesson">불러오는 중</span></span></a>
           <a class="run-it" href="worship-duty.html"><span data-run-ic="flag"></span><span><b>예배위원</b><span class="sub" id="mini-duty">불러오는 중</span></span></a>
           <a class="run-it" href="students.html"><span data-run-ic="shoe"></span><span><b>학생 정보</b><span class="sub" id="mini-stu"></span></span></a>
@@ -239,11 +236,6 @@
         <div id="birthday-list"></div>
       </section>
 
-      <section class="r-tile d-pray">
-        <h2 class="r-tile-h">함께 보는 학생상황·기도 <small id="prayer-count"></small><a class="r-more" href="prayer.html">추가하기</a></h2>
-        <div id="prayer-list"></div>
-      </section>
-
       <section class="r-tile d-lesson">
         <h2 class="r-tile-h">이번 주 공과 <small id="lesson-count"></small><a class="r-more" href="lessons.html">전체</a></h2>
         <div id="lesson-list"></div>
@@ -262,7 +254,7 @@
 <script src="assets/runners-term.js?v=1"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
-<script src="assets/run/crew.js?v=3"></script>
+<script src="assets/kid-notes.js?v=1"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -484,7 +476,6 @@ async function fetchJson(filename) {
 
 // 시드 (fetch 실패 시 fallback) — 새 텀 시작이라 비어있음. 실제 데이터는 data/*.json
 const SCHEDULE = [];
-const PRAYERS = [];
 
 // 새 텀 시작 — 출석 데이터는 모두 비어있음 (담임이 attendance.html 에서 입력)
 const MOCK_ATTENDANCE = {};
@@ -622,12 +613,11 @@ function showApp() {
   loadApart(me);
   loadDutyPreview();
   loadLessons();
-  renderPrayers();
 
   // 접속 기록 + Supabase 공유 출석 병합 후 다시 그리기
   Hub.logAccess(me.name, 'dashboard');
   if (login) loadTerm(base);
-  (async () => { try { REMOTE_ATT = await Hub.loadAttendance(); renderMyClass(CURRENT_ME); renderHero(CURRENT_ME); } catch (e) { console.warn(e); } })();
+  (async () => { try { REMOTE_ATT = await Hub.loadAttendance(); renderMyClass(CURRENT_ME); renderHero(CURRENT_ME); renderKids(CURRENT_ME); } catch (e) { console.warn(e); } })();
 
   // 시트에서 최신 데이터 가져와 다시 렌더 (성공 시)
   refreshFromSheet();
@@ -637,6 +627,7 @@ function showApp() {
 async function loadTerm(base) {
   try { TERM = await RunnersTerm.load(); } catch (e) { console.warn('term', e); TERM = { fail: true }; }
   paint(base);
+  loadNotes(CURRENT_ME);
 }
 function paint(base) {
   const T = TERM && TERM.order ? TERM : null, was = TERM === undefined ? RunnersTerm.last(base.name) : null;
@@ -658,6 +649,8 @@ function paint(base) {
   renderServe();
   renderBirthdays(me);
   renderMyClass(me);
+  renderKids(me);
+  renderFam();
 }
 
 /* ===== 배너: 지난번에 받은 것을 바로 보여 주고, 새로 받아 바뀌었으면 다시 그린다 ===== */
@@ -696,9 +689,8 @@ function renderAsk(me) {
   let mine = {}, login = false; try { login = !!localStorage.getItem('nsdhs-hs-auth'); mine = JSON.parse(localStorage.getItem('nsdhs-hs-intro')) || {}; } catch (e) {}
   if (mine.name !== me.name) mine = {};
   if (!login || (mine.contact && mine.intro)) return;
-  const box = document.getElementById('ask-tile'); box.hidden = false; document.getElementById('app-root').classList.add('has-ask');
-  box.innerHTML = `<h2 class="r-tile-h">내 소개</h2><a class="n-ask" id="n-ask" href="my-info.html"><span class="n-say"><b>${mine.intro ? '빠진 생일이나 번호를 채워 주세요!' : escapeHtml(me.name) + (me.position === '목사' ? ' 목사님' : ' 선생님') + ', 소개해 주세요!'}</b><span class="r-btn r-btn-accent">${mine.intro ? '채우기' : '자기소개 쓰기'}</span></span></a>`;
-  const ask = document.getElementById('n-ask'); RunCrew(ask, () => ask.classList.add('on')); // Home을 열 때마다 달려온다
+  const box = document.getElementById('ask-tile'); box.hidden = false;
+  box.innerHTML = `<span><b>내 소개</b><span>${mine.intro ? '빠진 생일이나 번호를 채워 주세요' : '아직 안 쓰셨어요. 한 번만 쓰면 돼요'}</span></span>`;
 }
 
 /* ===== 새로 오신 선생님: 환영 인사와 고등부 자료 ===== */
@@ -727,6 +719,98 @@ function renderNewcomer(me) {
   document.getElementById('new-tile').innerHTML = `<h2 class="r-tile-h">고등부 살펴보기</h2>` + groups.map(([g, items]) => `<h3>${g}</h3>` + items.map(([href, ic, t, d]) =>
     `<a class="run-it" href="${escapeHtml(href)}"><span>${RunIcons.svg(ic, 30)}</span><span><b>${t}</b><span class="sub">${d}</span></span></a>`).join('')).join('');
 }
+
+/* ===== 우리 반: 출석을 누르고 그 자리에서 상황과 기도제목을 적는다 (assets/kid-notes.js) ===== */
+let NOTES_BAD = false, SLIM = true; // 첫 화면에는 기도 표시만 두고 선생님들끼리의 답은 함께 기도 화면에 둔다
+KidNotes.on(() => { renderKids(CURRENT_ME); renderFam(); });
+async function loadNotes(me) {
+  if (!TERM || !TERM.order) return;
+  try { await KidNotes.load(me.name); NOTES_BAD = false; } catch (e) { console.warn('notes', e); NOTES_BAD = true; renderKids(CURRENT_ME); renderFam(); }
+}
+const kidFace = n => Photos.avatarImg(n, STUDENT_GENDER[n], 42);
+function kidStreak(name) {
+  const all = loadAttendanceFromStorage(), st = getRecentWeeks(6).map(w => { const r = (all[w] || {})[name] || historicalRec(name, w); return r && r.status || ''; });
+  let n = 0; for (let i = st.length - 1; i >= 0; i--) { if (st[i] === 'absent') n++; else if (st[i]) break; } return n;
+}
+function kidNote(kid, sub, week) {
+  const D = KidNotes.data(), a = `data-kid="${escapeHtml(kid)}"`, d = KidNotes.draft(kid, week); if (!D) return NOTES_BAD ? '' : '<div class="k-go" aria-hidden="true">불러오는 중</div>';
+  const all = KidNotes.mine(kid), now = all.find(n => n.week === week), old = all.find(n => n.week < week);
+  if (now) return `<div class="k-note"><button type="button" ${a}><span class="t">${escapeHtml(now.body)}</span><span class="g">${KidNotes.tag(now)}<em>${d ? '쓰던 글 있음' : '고치기'}</em></span></button>${KidNotes.answer(now, SLIM)}</div>`;
+  return `<button type="button" class="k-go" ${a}>${d ? '저장하지 않은 글이 있어요' : sub}<em>${d ? '이어 쓰기' : '적기 ›'}</em></button>` + (old ? `<div class="k-note old"><span class="t"><b>${KidNotes.day(old.week)}</b> ${escapeHtml(old.body)}</span>${KidNotes.answer(old, SLIM)}</div>` : '');
+}
+function renderKids(me) {
+  const box = document.getElementById('kids'), T = TERM && TERM.order ? TERM : null; box.hidden = !(T && T.kind === 'class'); if (box.hidden) return;
+  const week = getRecentWeeks(1)[0], on = termStarted(), day = loadAttendanceFromStorage()[week] || {}, kids = T.cells[me.cell], left = kids.filter(s => !(day[s.name] || {}).status).length;
+  const today = new Date(), wd = new Date(week + 'T00:00:00'), when = wd.toDateString() === today.toDateString() ? '오늘' : KidNotes.day(week) + ' 주일';
+  box.innerHTML = `<h2 class="r-tile-h">${escapeHtml(me.cell)} <small>${!on ? termDay() + ' 주일부터 출석을 입력해요' : `${when} · ${!kids.length ? '아직 학생이 없어요' : left ? `출석 ${left}명 남았어요` : '출석을 모두 넣었어요'}`}</small></h2><div class="k-links"><button type="button" data-hist>지난 출석·기도제목</button><a href="contacts.html">연락처</a></div>` +
+    (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 출석은 그대로 입력할 수 있어요.</div>' : '') +
+    `<div>${kids.map(s => { const st = (day[s.name] || {}).status || '', k = kidStreak(s.name); return `<div class="k-row"><div class="k-top">${kidFace(s.name)}
+      <a href="contacts.html" data-contact="${escapeHtml(s.name)}"><b>${escapeHtml(s.name)}</b><small${k > 1 && !s.la ? ' class="w"' : ''}>${k > 1 && !s.la ? k + '주째 결석' : s.la ? '장결' : s.grade ? '고' + s.grade : '학생'}</small></a>
+      ${on ? `<div class="k-st" role="group" aria-label="${escapeHtml(s.name)} 출석">${[['full', '출석'], ['partial', '부분'], ['absent', '결석']].map(([v, t]) => `<button type="button" data-st="${v}" data-att="${escapeHtml(s.name)}" aria-pressed="${st === v}">${t}</button>`).join('')}</div>` : ''}</div>
+      ${on ? kidNote(s.name, st === 'absent' ? '못 온 까닭, 상황, 기도제목' : '상황과 기도제목', week) : ''}</div>`; }).join('')}
+    ${on ? `<div class="k-row"><div class="k-top"><span class="k-n"><b>내 기도제목</b><small>선생님의 기도제목도 나눌 수 있어요</small></span></div>${kidNote('', '함께 기도하고 싶은 것', week)}</div>` : ''}</div>`;
+}
+/* 대가족(목사님은 전체)의 새 글. 아직 기도 표시를 하지 않은 것만 */
+function renderFam() {
+  const box = document.getElementById('fam-tile'), D = KidNotes.data(), mini = document.getElementById('mini-pray'), list = KidNotes.fresh(), can = D && (D.pastor || D.fams.length);
+  mini.textContent = !D ? (TERM && TERM.order && !NOTES_BAD ? '불러오는 중' : '함께 기도해요') : list.length ? `새 글 ${list.length}개` : '함께 기도해요';
+  box.hidden = !can || (!list.length && !D.list.some(n => !n.mine)); if (box.hidden) return;
+  box.innerHTML = `<h2 class="r-tile-h">${D.pastor ? '선생님들이 적은 글' : escapeHtml(D.fams[0].name) + ' 함께 기도'} <small>${list.length ? '새 글 ' + list.length + '개' : '모두 기도했어요'}</small><a class="r-more" href="prayer.html">모두 보기</a></h2><div>${list.slice(0, D.pastor ? 5 : 3).map(n => KidNotes.card(n, kidFace, SLIM && !D.pastor)).join('')}</div>` + (list.length > (D.pastor ? 5 : 3) ? `<a class="r-btn r-btn-soft r-btn-block" href="prayer.html">${list.length - (D.pastor ? 5 : 3)}개 더 보기</a>` : '');
+}
+const ATT_Q = {}; // 빠르게 여러 번 눌러도 마지막 것이 남도록 학생마다 차례로 보낸다
+function setAtt(name, v) {
+  const me = CURRENT_ME, week = getRecentWeeks(1)[0], day = REMOTE_ATT[week] = REMOTE_ATT[week] || {}, was = Object.assign({}, (loadAttendanceFromStorage()[week] || {})[name]), next = was.status === v ? '' : v;
+  const put = r => { day[name] = Object.assign({}, r, { cell: me.cell }); try { const l = JSON.parse(localStorage.getItem('attendance_data') || '{}'); (l[week] = l[week] || {})[name] = { status: r.status || '', note: r.note || '' }; localStorage.setItem('attendance_data', JSON.stringify(l)); } catch (e) {} renderKids(me); };
+  put({ status: next, note: was.note || '', teacher: me.name }); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  const q = ATT_Q[name] = ATT_Q[name] || { p: Promise.resolve(), n: 0, ok: was }, no = ++q.n;
+  q.p = q.p.then(async () => {
+    if (no !== q.n) return;
+    try { await Hub.saveAttendance([{ cell: me.cell, week, student: name, status: next, note: was.note || '', teacher: me.name }]); q.ok = { status: next, note: was.note || '' }; }
+    catch (e) { console.warn(e); if (no === q.n) { put(q.ok); KidNotes.toast('출석을 저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); } }
+  });
+}
+document.getElementById('kids').addEventListener('click', e => {
+  if (e.target.closest('[data-hist]')) return Hist.open();
+  const a = e.target.closest('[data-att]'), k = e.target.closest('[data-kid]'), me = CURRENT_ME;
+  if (a) { const n = a.dataset.att, v = a.dataset.st; setAtt(n, v); const b = [...document.querySelectorAll('#kids [data-att]')].find(x => x.dataset.att === n && x.dataset.st === v); if (b) b.focus({ preventScroll: true }); return; }
+  if (!k) return; const n = k.dataset.kid, week = getRecentWeeks(1)[0], s = TERM.cells[me.cell].find(x => x.name === n), st = ((loadAttendanceFromStorage()[week] || {})[n] || {}).status;
+  KidNotes.open({ kid: n || null, cls: me.cell, week, face: n ? kidFace(n) : '', sub: n ? [s && s.grade ? '고' + s.grade : '', { full: '출석', partial: '부분 출석', absent: '결석' }[st]].filter(Boolean).join(' · ') : me.cell });
+});
+
+/* ===== 지난 출석과 기도제목: 주차별로 쭉 내려가는 목록. 전체로 보거나 한 학생만 본다 ===== */
+const Hist = (() => {
+  const box = document.createElement('div'); box.className = 'kn-ed kh'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '지난 출석과 기도제목'); document.body.append(box);
+  let who = '', bad = false, from; const NAME = { full: '출석', partial: '부분', absent: '결석' };
+  const st = (all, w, n) => { const r = (all[w] || {})[n] || historicalRec(n, w); return r && r.status || ''; };
+  function weeks(kids, all) { // 이번 주를 뺀 지난 주일. 이 반 학생의 출석이나 내가 쓴 글이 있는 주만, 27년은 비어 있어도 보인다
+    const now = getRecentWeeks(1)[0], notes = (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.mine), n = Math.max(12, Math.round((new Date(now) - new Date(RunnersTerm.START)) / 6048e5) + 9);
+    return getRecentWeeks(n).reverse().filter(w => w < now && (w >= RunnersTerm.START || kids.some(k => st(all, w, k)) || notes.some(x => x.week === w)));
+  }
+  const note = (n, name) => `<div class="k-note">${name ? `<b class="kh-n">${escapeHtml(name)}</b>` : ''}<span class="t">${escapeHtml(n.body)}</span><span class="g">${KidNotes.tag(n)}</span>${KidNotes.answer(n)}</div>`;
+  function week(w, kids, all) {
+    const mine = (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.mine && n.week === w), title = KidNotes.day(w) + ' 주일';
+    if (who) { const s = st(all, w, who), l = mine.filter(n => n.student === who); return `<section><h3>${title}<span class="kh-s ${s}">${NAME[s] || '입력 없음'}</span></h3>${l.map(n => note(n)).join('')}</section>`; }
+    const by = v => kids.filter(k => st(all, w, k) === v), n = by('').length, came = by('full').length + by('partial').length;
+    return `<section><h3>${title}<small>${n === kids.length ? '출석 입력 없음' : `${kids.length}명 중 ${came}명 출석`}</small>${w >= RunnersTerm.START ? `<a href="attendance.html#${w}">출석 고치기</a>` : ''}</h3>
+      ${n === kids.length ? '' : ['full', 'partial', 'absent', ''].map(v => by(v).length ? `<p><b class="${v}">${NAME[v] || '입력 없음'}</b>${by(v).map(escapeHtml).join(', ')}</p>` : '').join('')}
+      ${mine.map(n => note(n, n.student || '내 기도제목')).join('')}</section>`;
+  }
+  function draw() {
+    if (box.hidden) return; const kids = TERM.cells[CURRENT_ME.cell].map(s => s.name), all = loadAttendanceFromStorage(), W = weeks(kids, all), top = (box.querySelector('.kh-b') || {}).scrollTop || 0, left = (box.querySelector('.kh-c') || {}).scrollLeft || 0;
+    const got = who ? W.map(w => st(all, w, who)).filter(Boolean) : [];
+    box.innerHTML = `<div class="kn-eh"><span><b>지난 출석·기도제목</b><small>${escapeHtml(CURRENT_ME.cell)}</small></span><button type="button" class="kn-x">닫기</button></div>
+      <div class="kh-c" role="group" aria-label="볼 학생">${['', ...kids].map(n => `<button type="button" class="r-chip${n === who ? ' on' : ''}" aria-pressed="${n === who}" data-who="${escapeHtml(n)}">${escapeHtml(n || '전체')}</button>`).join('')}</div>
+      <div class="kh-b">${bad ? '<div class="d-alert">지난 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : ''}${who && got.length ? `<p class="kh-t">${got.length}주 중 <b>${got.filter(s => s !== 'absent').length}주</b> 출석했어요</p>` : ''}${W.map(w => week(w, kids, all)).join('') || '<div class="empty">아직 지난 기록이 없어요.</div>'}</div>`;
+    box.querySelector('.kh-b').scrollTop = top; box.querySelector('.kh-c').scrollLeft = left;
+  }
+  const shut = () => { box.hidden = true; box.innerHTML = ''; document.documentElement.classList.remove('kn-on'); if (from) try { (document.querySelector('[data-hist]') || from).focus({ preventScroll: true }); } catch (e) {} };
+  const close = () => { if (history.state && history.state.kh) history.back(); else shut(); };
+  addEventListener('popstate', () => { if (!box.hidden) shut(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.className === 'kn-x') return close(); if (b.dataset.who !== undefined) { who = b.dataset.who; draw(); box.querySelector('.kh-b').scrollTop = 0; [...box.querySelectorAll('[data-who]')].find(x => x.dataset.who === who).focus({ preventScroll: true }); } });
+  KidNotes.on(draw);
+  return { open() { who = ''; bad = NOTES_BAD; from = document.activeElement; box.hidden = false; document.documentElement.classList.add('kn-on'); history.pushState({ kh: 1 }, ''); draw(); box.querySelector('.kn-x').focus(); KidNotes.loadAll().catch(e => { console.warn(e); bad = true; draw(); }); } };
+})();
 
 /* ===== 주일 출석 (달리는 학생이 입력한 만큼 앞으로 간다) ===== */
 const termStarted = () => getRecentWeeks(1)[0] >= RunnersTerm.START;
@@ -789,28 +873,18 @@ function cellTable() {
 }
 
 async function refreshFromSheet() {
-  const [schedule, prayers, notices, supaPrayers, supaSchedule, supaNotices] = await Promise.all([
+  const [schedule, notices, supaSchedule, supaNotices] = await Promise.all([
     fetchJson('schedule'),
-    fetchJson('prayers'),
     fetchJson('notices'),
-    Hub.select('prayers?select=id,student,cell,teacher,text,date,urgent&share=eq.true&active=eq.true'),
     Hub.select('schedule?select=date,title,note&active=eq.true'),
     Hub.select('notices?select=date,author,title,body,urgent&active=eq.true&show_home=eq.true'),
   ]);
-  SUPA_PRAYERS = (supaPrayers || []).map(r => ({ id: r.id, student: r.student, cell: r.cell, teacher: r.teacher, text: r.text, date: r.date, urgent: !!r.urgent }));
-  renderPrayers();
   // 일정: data/schedule.json + Supabase(관리자 등록) 병합 → 날짜순
   SCHEDULE.length = 0;
   (schedule || []).filter(r => r.active !== false).forEach(r => SCHEDULE.push({ date: r.date, title: r.title || '', note: r.note || '' }));
   (supaSchedule || []).forEach(r => SCHEDULE.push({ date: r.date, title: r.title || '', note: r.note || '' }));
   SCHEDULE.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   renderSchedule();
-  if (prayers) {
-    SHEET_PRAYERS = prayers
-      .filter(r => r.active !== false)
-      .map(r => ({ student: r.student, cell: r.cell, teacher: r.teacher, text: r.text, date: r.date, urgent: !!r.urgent }));
-    renderPrayers();
-  }
   // 공지: Supabase(관리자 등록, 최신 우선) + data/notices.json 병합
   SHEET_NOTICES = [];
   (supaNotices || []).forEach(r => SHEET_NOTICES.push({ '등록일': r.date, '작성자': r.author, '제목': r.title, '내용': r.body }));
@@ -819,8 +893,6 @@ async function refreshFromSheet() {
   renderNotices();
 }
 
-let SHEET_PRAYERS = null;
-let SUPA_PRAYERS = null;
 let SHEET_NOTICES = null;
 
 function renderNotices() {
@@ -1015,66 +1087,6 @@ async function loadLessons() {
     </a>
     ${videoBtns ? `<div class="d-lesson-btns">${videoBtns}</div>` : ''}
   `;
-}
-
-/* ===== 기도제목 ===== */
-let PRAYER_EXPANDED = false;
-function renderPrayers() {
-  const list = document.getElementById('prayer-list');
-  // 우선순위: 1) 시트(공유 기도제목) 2) localStorage(prayer.html) 3) Mock
-  let stored = [];
-  try {
-    stored = JSON.parse(localStorage.getItem('prayer_data') || '[]')
-      .filter(p => p.share)
-      .map(p => ({
-        id: p.id,
-        student: p.student,
-        cell: p.cell,
-        teacher: p.author,
-        text: p.content,
-        date: p.date,
-        urgent: p.urgent,
-      }));
-  } catch {}
-  // Supabase 공유 + 시트(관리자) + 본인 localStorage 병합 (id 기준 중복 제거)
-  const seen = new Set(); let items = [];
-  [...(SUPA_PRAYERS || []), ...(SHEET_PRAYERS || []), ...stored].forEach(p => {
-    const key = p.id || (p.student + '|' + p.text + '|' + (p.date || ''));
-    if (seen.has(key)) return; seen.add(key); items.push(p);
-  });
-  if (items.length === 0) items = PRAYERS;
-  // 최신 날짜 우선
-  items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  document.getElementById('prayer-count').textContent = items.length ? `${items.length}건` : '';
-
-  // Home 작은 타일: 최근 7일 건수
-  const weekAgo = new Date(); weekAgo.setHours(0,0,0,0); weekAgo.setDate(weekAgo.getDate() - 7);
-  const recent = items.filter(p => p.date && new Date(p.date + 'T00:00:00') >= weekAgo).length;
-  document.getElementById('mini-pray').textContent = recent ? `최근 7일 ${recent}건` : items.length ? `전체 ${items.length}건` : '아직 없음';
-
-  if (items.length === 0) {
-    list.innerHTML = '<div class="r-empty">함께 볼 학생상황·기도제목이 아직 없어요.</div>';
-    return;
-  }
-  const visible = PRAYER_EXPANDED ? items : items.slice(0, 3);
-  const remaining = items.length - visible.length;
-  list.innerHTML = visible.map(p => {
-    const d = new Date(p.date + 'T00:00:00');
-    const dateStr = isNaN(d) ? '' : `${d.getMonth()+1}/${d.getDate()}`;
-    return `
-      <div class="d-pr" onclick="if(!event.target.closest('.stu-photo'))this.classList.toggle('open')">
-        ${facePhoto(p.student)}<div class="d-pr-main"><div class="d-pr-h">
-          <b>${escapeHtml(p.student)}</b>
-          ${p.urgent ? '<span class="r-tag r-tag-warn">긴급</span>' : ''}
-          <span class="r-row-s">${escapeHtml(p.cell || '')}${p.teacher ? ' · ' + escapeHtml(p.teacher) + ' 선생님' : ''}</span>
-          <span class="r-dd">${dateStr}</span>
-        </div>
-        <div class="d-pr-t">${escapeHtml(p.text)}</div></div>
-      </div>
-    `;
-  }).join('') + (remaining > 0
-    ? `<button class="r-more-btn" onclick="PRAYER_EXPANDED=true;renderPrayers();">${remaining}건 더 보기</button>`
-    : (PRAYER_EXPANDED && items.length > 3 ? `<button class="r-more-btn" onclick="PRAYER_EXPANDED=false;renderPrayers();">접기</button>` : ''));
 }
 
 /* ===== 목사님 Home 요약 — 계산은 assets/pastor-calc.js, 자세한 내용은 pastor.html =====

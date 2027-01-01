@@ -73,6 +73,7 @@
   @media (min-width: 720px) { .p-mini b { font-size: 24px; } }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<link rel="stylesheet" href="assets/kid-notes.css?v=1">
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
@@ -114,6 +115,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-term.js?v=1"></script>
+<script src="assets/kid-notes.js?v=1"></script>
 <script>
 const PRIVATE_KEY = 'runners2026@jesus';
 
@@ -237,7 +239,8 @@ async function load() {
       RunnersGate.ready.then(() => RunnersTerm.load()),
       get(`attendance?select=cell,week,student,status&week=gte.${from}`),
       get('prayers?select=id,date,type,student,cell,teacher,text,share,urgent,active&active=eq.true&or=(type.is.null,type.neq.teacher)&order=date.desc'),
-      get('student_notes?select=id,name,author,created_at,cipher,iv,active&active=eq.true&order=created_at.desc')
+      get('student_notes?select=id,name,author,created_at,cipher,iv,active&active=eq.true&order=created_at.desc'),
+      RunnersGate.ready.then(() => KidNotes.load(ME.name)).catch(e => { console.warn('notes', e); })
     ]);
     if (!T || !T.order) { document.getElementById('p-body').innerHTML = '<div class="r-empty">새 학기 반을 준비하고 있어요.</div>'; return; }
     TERM = T; STUDENTS = {};
@@ -279,6 +282,10 @@ function kidBtn(name, sub, tag) {
   return `<button type="button" class="p-kid" data-kid="${esc(name)}"><span class="p-av"><img src="${kidPic(name)}" data-kid-pic="${esc(name)}" alt="" loading="lazy"></span><span class="t"><b>${esc(name)}</b><span>${esc(sub)}</span></span>${tag || ''}</button>`;
 }
 
+/* 선생님들이 적은 상황과 기도제목 (assets/kid-notes.js) */
+const noteFace = n => `<span class="p-av"><img src="${kidPic(n)}" data-kid-pic="${esc(n)}" alt=""></span>`;
+const kidNotes = name => (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.student === name).map(n => KidNotes.card(n, () => '')).join('');
+KidNotes.on(() => { if (!TERM) return; render(); const b = CUR && document.getElementById('p-kn'); if (b) b.innerHTML = kidNotes(CUR); });
 function render() {
   const entered = ROWS.filter(r => r.entered);
   const present = entered.reduce((a, r) => a + r.present, 0);
@@ -310,6 +317,7 @@ function render() {
       <div class="p-open">${kids}</div>
     </div>`;
   }).join('');
+  const fresh = KidNotes.fresh();
   document.getElementById('p-body').innerHTML = `
     <div class="p-mini">
       <div><b>${entered.length ? present + '<small>/' + totalE + '</small>' : '–'}</b><span>오늘 출석</span></div>
@@ -317,6 +325,10 @@ function render() {
       <div><b>${started() ? notEntered : '–'}</b><span>미입력 반</span></div>
       <div><b>${la}</b><span>장결</span></div>
     </div>
+    <section class="r-tile p-card" id="p-notes">
+      <h2 class="r-tile-h">선생님들이 적은 글<small>${!KidNotes.data() ? '불러오지 못했어요' : fresh.length ? '새 글 ' + fresh.length + '개' : '새 글이 없어요'}</small><a class="r-more" href="prayer.html">모두 보기</a></h2>
+      <div>${fresh.slice(0, 5).map(n => KidNotes.card(n, noteFace)).join('')}</div>
+    </section>
     <section class="r-tile p-card">
       <h2 class="r-tile-h">오늘 챙길 아이<small>긴급 · 결석 · 새 소식</small></h2>
       <div>${careHtml}</div>
@@ -341,8 +353,8 @@ function openKid(name) {
     return `<i class="${k}" title="${esc(md(w))}"></i>`;
   }).join('');
   const ps = PRAYERS.filter(p => p.student === name);
-  const psHtml = ps.length ? ps.map(p => `<div class="p-note"><small>${esc(p.date || '')} · ${esc(p.teacher || '')}${p.urgent ? ' <span class="r-tag r-tag-note">긴급</span>' : ''}${p.share ? '' : ' <span class="r-tag">전체 공유 안 함</span>'}</small>${esc(p.text || '')}</div>`).join('')
-    : '<div class="r-empty" style="text-align:left;padding:4px 0">기록이 없어요.</div>';
+  const psHtml = ps.length ? ps.map(p => `<div class="p-note"><small>${esc(p.date || '')} · ${esc(p.teacher || '')}${p.urgent ? ' <span class="r-tag r-tag-note">긴급</span>' : ''}</small>${esc(p.text || '')}</div>`).join('')
+    : kidNotes(name) ? '' : '<div class="r-empty" style="text-align:left;padding:4px 0">기록이 없어요.</div>';
   const sheet = document.getElementById('p-sheet');
   sheet.innerHTML = `
     <div class="p-grip"></div>
@@ -352,7 +364,7 @@ function openKid(name) {
     <div class="p-h3">최근 8주 출석</div>
     <div class="p-wk">${boxes}</div>
     <div class="p-legend">파랑 출석 · 테두리 파랑 부분 · 빨강 결석 · 회색 기록 없음</div>
-    <div class="p-h3">학생상황·기도</div>${psHtml}
+    <div class="p-h3">상황과 기도제목</div><div id="p-kn">${kidNotes(name)}</div>${psHtml}
     <div class="p-h3">상세 메모 · 연락처</div><div id="p-vault"></div>`;
   document.body.classList.add('p-sheet-open');
   sheet.scrollTop = 0;

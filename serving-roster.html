@@ -25,7 +25,7 @@ td small,th small{display:block;font-size:13px;font-weight:400;color:var(--r-mut
 .box{padding:4px 0;border-radius:16px;overflow:hidden;background:var(--r-card);box-shadow:inset 0 0 0 1px var(--r-line)}.box table{background:none}.box tbody tr:first-child>*{border-top:0}.box thead+tbody tr:first-child>*{border-top:1px solid var(--r-line)}.pt{margin:18px 0 8px;font-size:15.5px;font-weight:700;color:var(--r-accent-ink)}.pt:first-child{margin-top:0}
 .two{display:grid;gap:0 24px}.gp th{color:var(--r-accent-ink);font-size:14.5px}.nm{display:block}
 /* 반 카드는 2027-1/lineup-board.html에서 가져온 모양 */
-.rms{display:grid;gap:10px;align-items:start}.legend{margin:12px 4px 0;font-size:13px;color:var(--r-muted);line-height:1.6}.col-head h3{margin:0}
+.fam{margin:26px 0 10px}.fam:first-child{margin-top:4px}.fam span{margin-left:6px;font-size:14px;font-weight:600;color:var(--r-muted);letter-spacing:0}.rms{display:grid;gap:10px;align-items:start}.legend{margin:12px 4px 0;font-size:13px;color:var(--r-muted);line-height:1.6}.col-head h3{margin:0}
 .col { background: var(--r-card); border-radius: 18px; padding: 14px; min-width: 0; }
 .col-head { display: grid; gap: 8px; padding-bottom: 12px; }
 .col-head .nm { font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--r-ink); display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
@@ -79,6 +79,7 @@ td small,th small{display:block;font-size:13px;font-weight:400;color:var(--r-mut
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-term.js?v=3"></script>
 <script>
 /* 편성표와 섬김표. 학생과 선생님 이름, 못 오시는 날은 이 파일에 없다. 저장소(hs_serve_roster)가 로그인을 확인하고 준다.
    발표 전에는 목사님, 부장집사님, 총무에게만, 총무가 발표한 뒤에는 승인된 선생님 모두에게 준다 */
@@ -91,8 +92,9 @@ const BAR=k=>`<svg class="lv" viewBox="0 0 18 16" role="img" aria-label="${LN[k]
 const STU=([n,y,x,la])=>{const p=PC(n)===null?null:Math.round(100*PC(n));return`<div class="stu${la?" la":""}"><span class="n">${esc(n)}</span><span class="m ${x==="남"?"male":x==="여"?"female":""}">${esc((y||"").replace("고",""))}${esc(x||"")}</span>${la?'<span class="la-tag">장결</span>':""}${p===null?"":BAR(LV(n))+`<span class="rt ${p>=80?"hi":p>=50?"mid":"lo"}">${p}%</span>`}</div>`};
 const RM=r=>{const la=r.nm==="장결반",L=[...r.s.filter(x=>!x[3]),...r.s.filter(x=>x[3]).sort((a,b)=>(PC(b[0])||0)-(PC(a[0])||0))],A=r.s.filter(x=>ATT[x[0]]).map(x=>x[0]),c=f=>r.s.filter(f).length,G=y=>c(x=>x[1]==="고"+y),v=A.map(LV);
 return`<article class="col${la?" all":""}"><div class="col-head"><h3 class="nm">${esc(r.nm)} <span class="count">${r.s.length}명</span></h3><div class="stats">출석 <b>${c(x=>!x[3])}</b> · 장결 <b>${c(x=>x[3])}</b> · 80%+ <b>${c(x=>!x[3]&&Math.round(100*PC(x[0]))>=80)}</b> · 남 <b>${c(x=>x[2]==="남")}</b> · 학년 <b>${G(1)}/${G(2)}/${G(3)}</b></div><div class="tch-row">${r.t.length?r.t.map(n=>`<span class="tch">${esc(n)}</span>`).join(""):'<span class="tch tba">배정 중</span>'}</div></div><div class="col-body">${L.map(STU).join("")||'<div class="col-empty">비어 있음</div>'}</div>${A.length&&!la?`<div class="col-foot"><div><span>${[3,2,1].filter(k=>v.includes(k)).map(k=>LN[k]+" "+v.filter(x=>x===k).length).join(" · ")}</span><b>예상 출석 ${A.reduce((t,n)=>t+PC(n),0).toFixed(1)}명</b></div></div>`:""}</article>`};
+const FAMS=()=>{const by=Object.fromEntries(D.rooms.map(r=>[r.nm,r]));return RunnersTerm.families(D.rooms.map(r=>r.nm),Object.fromEntries(D.rooms.map(r=>[r.nm,r.t]))).map(f=>`<h2 class="fam">${esc(f.name)}${f.lead?` <span>대가족장 ${esc(f.lead)}</span>`:""}</h2><div class="rms">${f.cells.map(n=>RM(by[n])).join("")}</div>`).join("")};
 const LEG=()=>`<p class="legend">카드 = 이름 · 학년/성별${Object.keys(ATT).length?` · 출석%(2026년 9월 6일~12월 20일). 회색 카드 = 장결.<br>${BAR(3)}잘 나옴 80% 이상${BAR(2)}가끔 50~79%${BAR(1)}드묾 50% 미만<br>예상 출석 = 반 학생들의 출석률을 더한 추정값`:". 출석 기록을 불러오지 못했습니다"}</p>`;
-const T={rooms:["반 편성",()=>D.rooms?`<div class="rms">${D.rooms.map(RM).join("")}</div>${LEG()}`:'<p class="d">발행한 반 편성이 없습니다.</p>'],
+const T={rooms:["반 편성",()=>D.rooms?`${FAMS()}${LEG()}`:'<p class="d">발행한 반 편성이 없습니다.</p>'],
 place:["배치표",()=>`<section style="max-width:760px">${D.parts.map(([t,l])=>`<p class="pt">${esc(t)}</p><div class="box"><table class="pw"><tbody>${l.map(x=>`<tr><th scope="row">${esc(x.n)}${x.sub?`<small>${esc(x.sub)}</small>`:""}</th><td>${J(x.who)}${lack(x.lack)}<small class="how">${esc(x.how)}</small></td></tr>`).join("")}</tbody></table></div>`).join("")}</section>`],
 roster:["섬김 일정",()=>{const C=D.parts.map(([t,l])=>[t,l.map(x=>x.n)]),W=Object.fromEntries(D.fixed.flatMap(([,l])=>l.map(([x,w])=>[x,w])));return`<p class="d">1월 3일부터 5월 30일까지입니다. 맡은 달에는 매주 섬깁니다. ${J(Object.keys(W))}은 매달 같은 분이 섬깁니다.</p>
 <div class="box mb"><table class="mo"><thead><tr class="gp"><th rowspan="2" scope="col">달</th>${C.map(([t,l])=>`<th class="l" scope="colgroup" colspan="${l.length}">${esc(t)}</th>`).join("")}</tr><tr>${C.map(([,l])=>l.map((x,i)=>`<th scope="col"${i?"":' class="l"'}>${sh(x)}</th>`).join("")).join("")}</tr></thead><tbody>${D.months.map(r=>`<tr><th scope="row">${+r.m}월<small>${J(r.days)}일</small></th>${C.map(([t,l])=>l.map((x,i)=>`<td data-l="${sh(x)}"${i?"":` class="l" data-p="${esc(t)}"`}><span>${(r.by[x]||W[x]||[]).map(n=>`<span class="nm">${esc(n)}</span>`).join("")}</span></td>`).join("")).join("")}</tr>`).join("")}</tbody></table></div>

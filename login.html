@@ -186,7 +186,7 @@ $('ask').onclick = async () => {
 $('repick').onclick = () => showPick().catch(oops);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && WAITING) look(); }); // 다른 앱에 갔다 오면 승인됐는지 바로 본다
 $('out').onclick = async () => {
-  await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', 'nsdhs-hs-intro', INV, JOIN, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  await A.signOut(); ['mock_teacher', 'attendance_data', 'prayer_data', 'nsdhs-kn-draft', 'nsdhs-hs-intro', INV, JOIN, NEXT].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
   show('로그아웃했어요', '다시 쓰려면 카카오로 로그인해 주세요.', { on: ['kakao'] });
 };
 window.addEventListener('hashchange', () => { if (location.hash) run(); });
