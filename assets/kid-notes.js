@@ -71,7 +71,7 @@ window.KidNotes = (function () {
   function answer(n, slim) {
     var others = n.pray - (n.pastor ? 1 : 0), h = '', more = 0;
     if (n.pastor) h += '<div class="kn-p"><b>목사님이 기도하셨어요</b></div>';
-    n.replies.forEach(function (r) { if (slim && !r.pastor) { more++; return; } h += '<div class="kn-r' + (r.pastor ? ' p' : '') + '"><b>' + (r.pastor ? '목사님' : esc(r.by) + ' 선생님') + '</b> ' + esc(r.body) + (r.mine ? ' <button type="button" data-kn-del="' + r.id + '">지우기</button>' : '') + '</div>'; });
+    n.replies.forEach(function (r) { if (slim && !r.pastor && !(r.only && r.mine)) { more++; return; } h += '<div class="kn-r' + (r.pastor ? ' p' : '') + '"><b>' + (r.only && r.mine ? '내가 전한 말' : r.pastor ? '목사님' : esc(r.by) + ' 선생님') + '</b> ' + esc(r.body) + (r.only ? ' <small class="kn-only">선생님께만</small>' : '') + (r.mine ? ' <button type="button" data-kn-del="' + r.id + '">지우기</button>' : '') + '</div>'; });
     if (others > 0) h += '<div class="kn-c">' + names(n, others) + '이 기도했어요</div>';
     if (more) h += '<a class="kn-m" href="prayer.html' + (n.mine ? '#mine' : '') + '">선생님 답 ' + more + '개 보기 ›</a>';
     if (n.done) h = '<div><span class="ks-ok">응답받은 기도</span></div>' + h;
@@ -84,11 +84,13 @@ window.KidNotes = (function () {
   function mood(t) { return MOOD[t] ? '<img class="kn-mood" src="assets/run/mood/teacher-' + MOOD[t] + '.webp" width="288" height="288" alt="">' : ''; }
   function tag(n) { return n.fam ? '대가족까지' : '목사님께만'; }
   function seen(n) { var x = n.student && (L || []).filter(function (y) { return y.student === n.student && y.week === n.week && y.by === n.by; })[0]; return x ? '<em class="kl-t">' + LOOK[x.look] + '</em>' : ''; }
+  /* 선생님의 안부와 기도제목에 선생님이 남기는 말은 그 선생님께만 간다. 목사님 답과 아이 글의 답은 그대로 함께 본다 */
+  function toOne(n) { return !n.student && !D.pastor; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
     return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : MOOD[n.body] ? ' · 선생님 안부' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
-      (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도했어요' : '기도했어요') + '</button>' + (n.prayed ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>') + '</div>';
+      (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도했어요' : '기도했어요') + '</button>' + (n.prayed && !toOne(n) ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>' + (n.prayed && toOne(n) ? '<button type="button" class="kn-tell" data-kn-reply="' + n.id + '">선생님께 해 주고 싶은 말이 있으면 적어 주셔도 좋아요.<small>(이 메시지는 선생님께만 전달됩니다)</small></button>' : '')) + '</div>';
   }
 
   /* ---------- 쓰던 글: 저장하지 않고 닫아도 이 기기에 남는다 (2주) ---------- */
@@ -124,7 +126,7 @@ window.KidNotes = (function () {
   function open(o) {
     if (!box) make();
     var n, last, head, val = '', f;
-    if (o.reply) { n = one(o.reply); if (!n) return; cur = { reply: n.id, was: '' }; head = '<span><b>답 쓰기</b><small>' + esc(n.by) + ' 선생님께</small></span>'; last = '<div class="kn-l"><b>' + esc(n.student || n.by + ' 선생님') + '</b> ' + esc(n.body) + '</div>'; }
+    if (o.reply) { n = one(o.reply); if (!n) return; cur = { reply: n.id, was: '', one: toOne(n), by: n.by }; head = '<span><b>' + (cur.one ? '선생님께 한마디' : '답 쓰기') + '</b><small>' + esc(n.by) + ' 선생님께</small></span>'; last = '<div class="kn-l"><b>' + esc(n.student || n.by + ' 선생님') + '</b> ' + esc(n.body) + '</div>'; }
     else {
       var all = mine(o.kid), now = all.filter(function (x) { return x.week === o.week; })[0], old = all.filter(function (x) { return x.week < o.week; })[0], d; f = famOf(o.cls);
       cur = { kid: o.kid || null, cls: o.cls, week: o.week, key: me + '|' + o.week + '|' + (o.kid || ''), was: now ? now.body : '', id: now && now.id, fam: now ? now.fam : !!f }; if (!now && o.fam === false) cur.fam = false; cur.wasFam = cur.fam; d = drafts()[cur.key];
@@ -132,10 +134,10 @@ window.KidNotes = (function () {
       head = (o.face || '') + '<span><b>' + esc(o.kid || '내 기도제목') + '</b><small>' + esc(o.sub || '') + '</small></span>';
       var prev = now && answer(now) ? now : old; last = prev ? '<div class="kn-l">' + (prev === now ? '' : '<b>' + day(prev.week) + '</b> ' + esc(prev.body)) + answer(prev) + '</div>' : '';
     }
-    box.setAttribute('aria-label', o.reply ? '답 쓰기' : (o.kid || '내') + ' 상황과 기도제목');
+    box.setAttribute('aria-label', o.reply ? (cur.one ? '선생님께 한마디' : '답 쓰기') : (o.kid || '내') + ' 상황과 기도제목');
     box.innerHTML = '<div class="kn-eh">' + head + '<button type="button" class="kn-x">닫기</button></div>' + last +
-      '<label class="kn-ta"><small>' + (o.reply ? '답' : o.kid ? '요즘 상황과 기도제목' : '선생님의 기도제목') + '</small><textarea maxlength="' + (o.reply ? 500 : 1000) + '" placeholder="' + (o.reply ? '선생님께 전할 말을 적어 주세요' : o.kid ? '학교, 가정, 건강, 기도제목 등 요즘 상황을 적어 주세요' : '함께 기도하고 싶은 것을 적어 주세요') + '"></textarea></label>' +
-      '<div class="kn-bar"><p class="kn-e" role="alert" hidden></p>' + (o.reply ? '<p>' + (n.fam ? '이 글을 보는 <b>대가족 선생님들</b>도 함께 봐요' : '<b>' + esc(n.by) + ' 선생님과 목사님만</b> 봐요') + '</p>' : (f ? '<h3 class="kn-q">나누신 이야기를 어디까지 공유할까요?</h3>' : '') + '<p class="kn-w"></p>') +
+      '<label class="kn-ta"><small>' + (o.reply ? (cur.one ? '전할 말' : '답') : o.kid ? '요즘 상황과 기도제목' : '선생님의 기도제목') + '</small><textarea maxlength="' + (o.reply ? 500 : 1000) + '" placeholder="' + (o.reply ? '선생님께 전할 말을 적어 주세요' : o.kid ? '학교, 가정, 건강, 기도제목 등 요즘 상황을 적어 주세요' : '함께 기도하고 싶은 것을 적어 주세요') + '"></textarea></label>' +
+      '<div class="kn-bar"><p class="kn-e" role="alert" hidden></p>' + (o.reply ? '<p>' + (cur.one ? '(이 메시지는 <b>' + esc(n.by) + ' 선생님께만</b> 전달됩니다)' : n.fam ? '이 글을 보는 <b>대가족 선생님들</b>도 함께 봐요' : '<b>' + esc(n.by) + ' 선생님과 목사님만</b> 봐요') + '</p>' : (f ? '<h3 class="kn-q">나누신 이야기를 어디까지 공유할까요?</h3>' : '') + '<p class="kn-w"></p>') +
       '<div>' + (o.reply ? '' : seg(f)) + '<button type="button" class="kn-sv">' + (o.reply ? '보내기' : '저장') + '</button></div></div>';
     var t = box.querySelector('textarea'); t.value = val; if (!o.reply) paint();
     box.hidden = false; document.documentElement.classList.add('kn-on'); history.pushState({ kn: 1 }, ''); grow(); fit(); cur.from = document.activeElement;
@@ -150,12 +152,12 @@ window.KidNotes = (function () {
     if (!t && !confirm('글을 비우고 저장하면 지워져요. 지울까요?')) return;
     b.disabled = true; b.textContent = c.reply ? '보내는 중' : '저장 중';
     try {
-      if (c.reply) await rpc('hs_note_reply', { note: c.reply, txt: t }); else { await rpc('hs_note_save', { kid: c.kid, wk: c.week, txt: t, to_fam: !!c.fam }); var k = c.kid && t && look(c.kid, c.week); if (k && k.fam !== !!c.fam) setLook(c.kid, c.cls, c.week, k.look, !!c.fam); keep(c.key, null); }
+      if (c.reply) await rpc(c.one ? 'hs_note_tell' : 'hs_note_reply', { note: c.reply, txt: t }); else { await rpc('hs_note_save', { kid: c.kid, wk: c.week, txt: t, to_fam: !!c.fam }); var k = c.kid && t && look(c.kid, c.week); if (k && k.fam !== !!c.fam) setLook(c.kid, c.cls, c.week, k.look, !!c.fam); keep(c.key, null); }
     } catch (e) {
       console.warn(e); if (cur !== c) return; b.disabled = false; b.textContent = c.reply ? '보내기' : '저장';
       return fail(e.code === '42501' ? '지금은 저장할 수 없어요. 총무에게 알려 주세요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
     }
-    if (cur === c) close(); toast(!t ? '지웠어요' : c.reply ? '답을 보냈어요' : c.fam ? '저장했어요. 목사님과 대가족이 함께 봐요' : '저장했어요. 목사님께 전해져요');
+    if (cur === c) close(); toast(!t ? '지웠어요' : c.one ? c.by + ' 선생님께 전했어요' : c.reply ? '답을 보냈어요' : c.fam ? '저장했어요. 목사님과 대가족이 함께 봐요' : '저장했어요. 목사님께 전해져요');
     load().catch(function (e) { console.warn(e); toast('저장했어요. 화면을 다시 열면 보여요'); });
   }
   async function pray(id) {
@@ -173,7 +175,7 @@ window.KidNotes = (function () {
     } catch (e) { console.warn(e); tell(); toast('저장하지 못했어요. 다시 눌러 주세요'); }
   }
   async function again(id, week) { var n = one(id); if (!n) return; try { await rpc('hs_note_save', { kid: n.student || null, wk: week, txt: n.body, to_fam: !!n.fam }); await load(); toast('이번 주에도 함께 기도할게요'); } catch (e) { console.warn(e); toast('저장하지 못했어요. 다시 눌러 주세요'); } }
-  async function unreply(id) { if (!confirm('이 답을 지울까요?')) return; try { await rpc('hs_note_unreply', { reply: +id }); await load(); } catch (e) { console.warn(e); toast('지우지 못했어요. 다시 눌러 주세요'); } }
+  async function unreply(id) { if (!confirm('이 글을 지울까요?')) return; try { await rpc('hs_note_unreply', { reply: +id }); await load(); } catch (e) { console.warn(e); toast('지우지 못했어요. 다시 눌러 주세요'); } }
   var tt; function toast(t) { var e = document.getElementById('kn-toast'); if (!e) { e = document.createElement('div'); e.id = 'kn-toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 2600); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-kn-pray],[data-kn-reply],[data-kn-del],[data-kn-done],[data-kn-again]'); if (!b) return;
