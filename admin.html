@@ -216,7 +216,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=27"></script>
+<script src="assets/runners-nav.js?v=28"></script>
 <script src="assets/runners-term.js?v=4"></script>
 <script src="assets/runners-banner.js?v=7"></script>
 <script src="assets/runners-contact.js?v=2"></script>
@@ -709,7 +709,7 @@ async function renderCovers(again){
     <label>그날은<select name="to">${o('','고르기')}<optgroup label="다른 선생님이 맡기">${d.teachers.map(t=>o('t:'+t.id,esc(t.name)+' 선생님')).join('')}</optgroup><optgroup label="다른 반과 함께 모이기">${d.classes.map(c=>o('c:'+c.cls,esc(c.cls)+'과 함께'+home(c))).join('')}</optgroup></select></label>
     <div class="bn-fa"><button class="mpost" type="submit">저장</button><span class="msg" role="status">${esc(CV_MSG)}</span></div></form>
     ${on.map(c=>`<div class="cv-r"><span><b>${Covers.md(c.week)} ${esc(c.cls)}</b><small>${esc(c.with?c.with+'과 함께 모여요':c.name+' 선생님이 맡아요')}</small></span><button class="mini-del" data-w="${c.week}" data-c="${esc(c.cls)}" aria-label="${Covers.md(c.week)} ${esc(c.cls)} 지우기" onclick="cvDrop(this)">지우기</button></div>`).join('')||'<div class="sub" style="margin-top:12px">정해 둔 주일이 없어요.</div>'}`;
-  CV_MSG='';
+  CV_MSG=''; if(!again&&location.hash==='#cover-card') el.scrollIntoView(); // 섬김표의 바뀌는 주일 정하기
 }
 async function cvRun(a,done){ try{ await RunnersAuth.rpc('hs_cover_save',a); CV_MSG=done; }catch(x){ console.warn(x); return x.code==='42501'?'국장단과 총무, 목사님만 정할 수 있어요.':/busy/.test(x.message)?'그 선생님은 그날 다른 반을 맡았어요.':/chain/.test(x.message)?'그날 이미 다른 반과 묶인 반이에요.':'저장하지 못했어요. 다시 눌러 주세요.'; } await renderCovers(true); return ''; }
 async function cvSave(e){ e.preventDefault(); const f=e.target.elements, say=t=>{ e.target.querySelector('.msg').textContent=t; }, b=e.target.querySelector('.mpost'), [k,v]=[f.to.value.slice(0,1),f.to.value.slice(2)];

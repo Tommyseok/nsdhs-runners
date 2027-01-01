@@ -62,6 +62,7 @@
     { label: '선생님', tab: 'teachers', items: [
       ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
       ['serving-roster.html', '편성표·섬김표', 'table'],
+      ['serving-roster.html#pdf', '2027년 1학기 섬김표 PDF', 'table'],
       ['pastor-letters.html', '목사님 메시지', 'users'],
       ['lessons.html', '공과공부', 'book'],
       ['teacher-list.html', '선생님 명단', 'users'],
@@ -136,7 +137,7 @@
   var P1 = function (x, y, k, top, hair) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')" stroke="#17171A" stroke-width="' + (2 / k).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round"><path d="M-19 27Q-19 9 0 9Q19 9 19 27Z" fill="' + top + '"/><path d="M-5 9L0 15L5 9Z" fill="#fff"/><circle cx="0" cy="-5" r="12" fill="#fff"/><path d="M-12 -5Q-13 -18 0 -18Q13 -18 12 -5Q7 -6 4 -11Q-2 -6 -12 -5Z" fill="' + hair + '"/></g>'; };
   var ART = { one: P1(32, 29, 1.12, '#1F719F', '#17171A'), all: P1(17, 25, .74, '#fff', '#8A5A3C') + P1(47, 25, .74, '#E0483E', '#17171A') + P1(32, 38, .84, '#1F719F', '#17171A') };
   function art(k, s) { return '<svg class="run-ic" width="' + s + '" height="' + s + '" viewBox="2 2 60 60" aria-hidden="true">' + ART[k] + '</svg>'; }
-  function menuIc(it) { if (RUN && it[0] === 'contacts.html') return art('one', 28); if (RUN && it[0] === 'members.html') return art('all', 28); return RUN && it[0] === 'prayer.html' ? HANDS : RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
+  function menuIc(it) { if (RUN && it[0] === 'contacts.html') return art('one', 28); if (RUN && it[0] === 'members.html') return art('all', 28); return RUN && it[0] === 'prayer.html' ? HANDS : RUN ? RunIcons.svg(RUN_ICON[it[0].split('#pdf')[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
 
   var state = { disabled: {}, user: null, mount: null, tabsOnly: false };
 
