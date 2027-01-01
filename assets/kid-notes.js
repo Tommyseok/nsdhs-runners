@@ -37,7 +37,7 @@ window.KidNotes = (function () {
   function famLook(kid, cls, week, st) { var x = (L || []).filter(function (y) { return !y.mine && y.fam && y.student === kid && y.cls === cls && y.week === week; })[0]; return x && kinds(st).indexOf(x.look) >= 0 ? LOOK[x.look] : ''; }
   function looks(kid, week, st) {
     if (!L || !st) return ''; var x = look(kid, week), away = st === 'absent';
-    return '<div class="' + (away ? 'kl-w' : 'kl-g') + '" role="group" aria-label="' + esc(kid) + (away ? ' 못 온 이유' : ' 상태') + '">' + kinds(st).map(function (k) { return '<button type="button" data-look="' + k + '" aria-pressed="' + !!(x && x.look === k) + '">' + (away ? '' : '<img src="assets/run/mood/kid-' + k + '.webp" width="288" height="288" alt="">') + '<span>' + LOOK[k] + '</span></button>'; }).join('') + '</div>';
+    return '<div class="kl-g" role="group" aria-label="' + esc(kid) + (away ? ' 못 온 이유' : ' 상태') + '">' + kinds(st).map(function (k) { return '<button type="button" data-look="' + k + '" aria-pressed="' + !!(x && x.look === k) + '">' + '<img src="assets/run/mood/kid-' + k + '.webp" width="288" height="288" alt="">' + '<span>' + LOOK[k] + '</span></button>'; }).join('') + '</div>';
   }
   /* 먼저 화면을 바꾸고 차례로 보낸다. 실패하면 마지막으로 저장된 것으로 되돌린다 */
   function setLook(kid, cls, week, v, fam) {

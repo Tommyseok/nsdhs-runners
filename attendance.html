@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
-<link rel="stylesheet" href="assets/kid-notes.css?v=12">
+<link rel="stylesheet" href="assets/kid-notes.css?v=13">
 <style>
   /* 출석 입력 — 페이지 전용 (색은 runners.css · runners-run.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
@@ -59,7 +59,7 @@
   .toast.show { opacity: 1; transform: translateX(-50%); }
 
   .no-class { padding: 28px 0; color: var(--r-muted); line-height: 1.6; } .no-class b { display: block; color: var(--r-ink); font-size: 16px; font-weight: 600; } .no-class .r-btn { margin-top: 16px; }
-  @media (max-width: 374px) { .at-l { gap: 8px; } .at-l img.stu-photo { width: 42px !important; height: 42px !important; } .at-s button { padding: 0 8px; font-size: 14.5px; } .at-n b { font-size: 16.5px; } .kl-w button { font-size: 14px; } }
+  @media (max-width: 374px) { .at-l { gap: 8px; } .at-l img.stu-photo { width: 42px !important; height: 42px !important; } .at-s button { padding: 0 8px; font-size: 14.5px; } .at-n b { font-size: 16.5px; } }
   @media (min-width: 880px) { .run-hero-in { padding-top: 30px; } }
   @media (prefers-reduced-motion: reduce) { .at-s button { transition: none; } }
 </style>
@@ -97,7 +97,7 @@
 <script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/covers.js?v=1"></script>
-<script src="assets/kid-notes.js?v=15"></script>
+<script src="assets/kid-notes.js?v=16"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -460,7 +460,7 @@ async function saveBox() {
   }
   if (ED === c) { ED = null; OPEN = ''; renderStudents(); } showToast(!txt && c.was ? '지웠어요' : c.fam ? '저장했어요. 목사님과 대가족이 함께 봐요' : '저장했어요. 목사님만 보실 수 있어요');
 }
-KidNotes.on(() => { if (!MY || !CURRENT_WEEK) return; if (ED) { const r = rowEl(ED.name), g = r && r.querySelector('.kl-g, .kl-w'); if (g) g.outerHTML = KidNotes.looks(ED.name, ED.week, shownRec(ED.name).status) || g.outerHTML; } else renderStudents(); });
+KidNotes.on(() => { if (!MY || !CURRENT_WEEK) return; if (ED) { const r = rowEl(ED.name), g = r && r.querySelector('.kl-g'); if (g) g.outerHTML = KidNotes.looks(ED.name, ED.week, shownRec(ED.name).status) || g.outerHTML; } else renderStudents(); });
 
 /* =========================================================
  * 렌더링
