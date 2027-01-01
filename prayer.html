@@ -75,7 +75,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=29"></script>
+<script src="assets/runners-nav.js?v=30"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/kid-notes.js?v=14"></script>
 <script>
@@ -230,7 +230,7 @@ function render() {
   const two = !D.pastor && D.fams.length > 1; if (two && !ROOM) ROOM = D.fams[0].name; // 대가족장이 다른 대가족의 반을 맡으면 둘을 골라 본다
   const f = D.pastor || two ? D.fams.find(x => x.name === ROOM) : D.fams[0], list = !D.pastor && !two || !ROOM ? all : all.filter(n => f ? f.cells.includes(n.cls) : !D.fams.some(x => x.cells.includes(n.cls)));
   box.innerHTML = (D.pastor || two ? `<div class="chips">${[...(two ? [] : ['']), ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : '') + (D.pastor ? '' : `<p class="run-desc">${f.members ? `${f.members.map(n => esc(n) + (n === f.lead ? '(대가족장)' : '')).join(', ')} 선생님` : esc(KidNotes.who(f))}과 목사님이 함께 봐요.</p>`) +
-    care(f) + (weeks(list, n => KidNotes.card(n, face), true) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
+    care(f) + (weeks(list, n => KidNotes.card(n, face), true) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : ''); // 26년 글은 저장소에만 두고 목사님 화면에는 27년부터 보인다(1/1 사용자)
 }
 const olds = l => l.length ? `<section class="r-tile"><h2 class="r-tile-h">26년에 적은 글 <small>적은 분과 목사님만 봐요</small></h2><div>${l.map(p => `<div class="kn-card"><div class="kn-h"><span><b>${esc(p.student || p.teacher)}</b><small>${esc(p.teacher)} 선생님 · ${esc(KidNotes.day(p.date || '0000-00-00'))}</small></span></div><p class="kn-t">${esc(p.text)}</p></div>`).join('')}</div></section>` : '';
 
@@ -245,7 +245,7 @@ async function showApp() {
   try {
     await RunnersGate.ready; const wk = sunday(), got = await Promise.all([RunnersTerm.load(), KidNotes.load(MY.name), get('prayers?select=id,date,student,teacher,text&active=eq.true&order=date.desc').catch(() => []), get('attendance?select=student,status&week=eq.' + wk).catch(() => null)]);
     if (!got[0] || !got[0].order) { $('list').innerHTML = '<div class="empty">새 학기 반을 준비하고 있어요.</div>'; return; }
-    TERM = got[0]; OLD = got[2]; if (got[3]) { DAY = {}; got[3].forEach(r => { DAY[r.student] = r; }); }
+    TERM = got[0]; OLD = (KidNotes.data() || {}).pastor ? [] : got[2]; if (got[3]) { DAY = {}; got[3].forEach(r => { DAY[r.student] = r; }); }
   } catch (e) { console.warn(e); $('list').innerHTML = '<div class="empty">불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>'; return; }
   KidNotes.on(render); render();
 }

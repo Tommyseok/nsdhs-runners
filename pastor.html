@@ -114,7 +114,7 @@
 <script src="assets/pastor-calc.js?v=1"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=29"></script>
+<script src="assets/runners-nav.js?v=30"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/kid-notes.js?v=14"></script>
 <script>
@@ -185,7 +185,7 @@ const Vault = (() => {
   }
   async function unlock(code) {
     const k = await derive(code);
-    const r = await fetch(REST + '/student_vault?name=eq.__check__&select=cipher,iv', { headers: H });
+    const r = await fetch(REST + '/student_vault?name=eq.__check__&select=cipher,iv', { headers: await RunnersGate.headers(H) });
     const rows = r.ok ? await r.json() : [];
     if (!rows.length) throw new Error('vault 미설정');
     await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rows[0].iv) }, k, unb64(rows[0].cipher)); // 오답 시 throw
@@ -212,7 +212,7 @@ const Vault = (() => {
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function md(s) { const p = s.split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일'; }
-async function get(path) { const r = await fetch(REST + '/' + path, { headers: H }); if (!r.ok) throw new Error(path.split('?')[0] + ' ' + r.status); return r.json(); }
+async function get(path) { const r = await fetch(REST + '/' + path, { headers: await RunnersGate.headers(H) }); if (!r.ok) throw new Error(path.split('?')[0] + ' ' + r.status); return r.json(); }
 
 let ME = null, BASE = '', ATT = {}, PRAYERS = [], NOTES = [], CARE = [], ROWS = [];
 
@@ -239,7 +239,7 @@ async function load() {
     const [T, att, prayers, notes] = await Promise.all([
       RunnersGate.ready.then(() => RunnersTerm.load()),
       get(`attendance?select=cell,week,student,status&week=gte.${from}`),
-      get('prayers?select=id,date,type,student,cell,teacher,text,share,urgent,active&active=eq.true&or=(type.is.null,type.neq.teacher)&order=date.desc'),
+      get('prayers?select=id,date,type,student,cell,teacher,text,share,urgent,active&active=eq.true&date=gte.2027-01-01&or=(type.is.null,type.neq.teacher)&order=date.desc'),
       get('student_notes?select=id,name,author,created_at,cipher,iv,active&active=eq.true&order=created_at.desc'),
       RunnersGate.ready.then(() => KidNotes.load(ME.name)).catch(e => { console.warn('notes', e); })
     ]);

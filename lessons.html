@@ -111,6 +111,7 @@
 <style>html.r-in #gate-root { display: none !important; }</style>
 </head>
 <body class="r-body">
+<script src="assets/pastor-look.js?v=1"></script>
 
 <!-- 로그인 화면 -->
 <div id="gate-root">
@@ -162,7 +163,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=29"></script>
+<script src="assets/runners-nav.js?v=30"></script>
 <script src="assets/runners-term.js?v=6"></script>
 
 <script>
@@ -328,6 +329,7 @@ async function showApp() {
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
 
   await loadLessons();
+  if (location.hash === '#write') { history.replaceState(null, '', location.pathname); if (canEdit()) newLesson(); } // 목사님 홈의 공과 쓰기
 }
 
 /* ============================================================

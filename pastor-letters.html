@@ -45,7 +45,7 @@ h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font
 <main class="r-wrap" id="m"><p class="d">불러오는 중</p></main>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=29"></script>
+<script src="assets/runners-nav.js?v=30"></script>
 <script>
 /* 목사님이 선생님께 쓰는 게시판. 글과 댓글은 저장소(hs_pastor_posts 등)에만 있고, 쓰고 지우는 권한도 저장소가 정한다. 휴대폰에는 읽은 글의 번호만 둔다 */
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), M = $('m'), rpc = (f, a) => RunnersAuth.rpc(f, a), SEEN = 'nsdhs-hs-letters';
@@ -74,13 +74,13 @@ function shrink(f) { // 길어야 1080픽셀로 줄여 다시 그린다. 원본�
   return new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = () => { const m = new Image(); m.onerror = no; m.onload = () => { const z = Math.min(1, 1080 / Math.max(m.width, m.height)), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = Math.round(m.width * z); c.height = Math.round(m.height * z); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(m, 0, 0, c.width, c.height); for (const q of [.82, .66, .5, .35]) { const d = c.toDataURL('image/jpeg', q); if (d.length <= 400000) return ok(d); } no(); }; m.src = r.result; }; r.readAsDataURL(f); });
 }
 async function show() {
-  const h = at(); RunnersNav.back(h ? '글 목록 돌아가기' : '', () => go('')); window.scrollTo(0, h ? 0 : Y); document.body.dataset.v = h ? 'in' : 'list';
+  const h = at(); if (h !== 'write') direct = false; RunnersNav.back(h && !direct ? '글 목록 돌아가기' : '', () => go('')); window.scrollTo(0, h ? 0 : Y); document.body.dataset.v = h ? 'in' : 'list';
   if (h === 'write') { W = W || { kind: 'say', title: '', body: '', verse: '', ref: '', pic: '', photo: null }; return write(); } W = null;
   if (!/^\d+$/.test(h)) { P = null; said = ''; return list(); }
   if (!P || P.id !== +h) { P = null; said = ''; M.innerHTML = '<p class="d">불러오는 중</p>'; try { const x = await rpc('hs_pastor_post', { post: +h }); if (at() !== h) return; if (!x) { M.innerHTML = '<p class="d">지워진 글이에요.</p>'; return; } P = x; } catch (e) { M.innerHTML = `<p class="d" role="alert">글을 불러오지 못했어요. ${BAD}</p>`; return; } }
   read(P.id); one();
 }
-let last = '';
+let last = '', direct = at() === 'write'; // 홈에서 바로 글쓰기로 들어왔으면 돌아가기도 목록이 아니라 들어온 곳으로
 addEventListener('hashchange', () => { const h = at(); if (h !== last && dirtyAt(last) && !confirm('적은 글을 올리지 않고 나갈까요?')) { history.pushState(null, '', '#' + last); return; } said = ''; if (last === 'write') W = h === 'write' ? W : null; last = h; show(); });
 const dirtyAt = h => (h === 'write' && W && W.touched) || (/^\d+$/.test(h) && !!said.trim());
 addEventListener('beforeunload', e => { if (dirtyAt(last)) e.preventDefault(); });

@@ -324,7 +324,8 @@
   function backBar() {
     var m = state.mount; if (!m || !RUN || CUR === 'dashboard.html' || state.tabsOnly) return;
     var b = m.nextElementSibling; if (!b || !b.classList.contains('r-backbar')) { b = document.createElement('div'); b.className = 'r-backbar'; m.after(b); document.documentElement.classList.add('r-inner'); }
-    var t = tabNow(), name = BACK ? BACK[0] : TO[t] || '홈으로 돌아가기', tag = BACK ? 'button type="button"' : 'a href="' + BASE + 'dashboard.html' + (TO[t] ? '#' + t : '') + '"';
+    var t = tabNow(); try { if (sessionStorage.getItem('r_from') === CUR) t = ''; } catch (e) {} // 목사님 홈에서 바로 들어왔으면 홈으로 (pastor-view.js)
+    var name = BACK ? BACK[0] : TO[t] || '홈으로 돌아가기', tag = BACK ? 'button type="button"' : 'a href="' + BASE + 'dashboard.html' + (TO[t] ? '#' + t : '') + '"';
     var h = '<' + tag + ' class="r-back"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></span>' + esc(name) + '</' + tag.split(' ')[0] + '>';
     if (b.dataset.h === h) return; b.dataset.h = h; b.innerHTML = h;
     if (BACK) b.firstChild.onclick = function () { BACK && BACK[1](); };

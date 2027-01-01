@@ -32,6 +32,8 @@ window.PastorView = (function () {
   }
 
   /* ---------- 홈 ---------- */
+  const PEN = 'M4.5 19.5l1-4.2L16 4.8a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z M14 6.8l3.2 3.2', BOOK = 'M12 6.5C10 5 7 4.600 4 5v13c3-.4 6 0 8 1.500 2-1.500 5-1.900 8-1.500V5c-3-.4-6 0-8 1.500z M12 6.500v13';
+  const pen = (url, d, t, s) => `<a href="${url}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span><b>${t}</b><small>${s}</small></span></a>`, WRITE = `<div class="pv-w2">${pen('pastor-letters.html#write', PEN, '메시지 쓰기', '선생님들께')}${pen('lessons.html#write', BOOK, '공과 쓰기', '주일 GBS')}</div>`;
   function home() {
     const D = KidNotes.data(), card = (url, t, h) => `<a class="pv-c" href="${url}"><small>${t}<i aria-hidden="true">›</i></small>${h}</a>`, k = kids(), p = past().slice(-1)[0]; let h = '';
     if (!D) h = typeof NOTES_BAD !== 'undefined' && NOTES_BAD ? FAIL : WAIT;
@@ -40,7 +42,7 @@ window.PastorView = (function () {
       h = card('#teachers', '선생님', `<b>${come.length ? `${g.total}명 중 ${come.length}명이 안부를 남겼어요` : '아직 안부를 남긴 선생님이 없어요'}</b>${come.length ? `<span class="pv-f">${come.slice(0, 7).map(x => Views.shot(x.t, x.n, 1)).join('')}</span>` : ''}${say ? `<em>${say}</em>` : ''}`) +
         card('prayer.html', '이번 주 기도제목', `<span class="pv-2"><span class="t"><b>${a.t.length}개</b>선생님 기도제목</span><span class="s"><b>${a.s.length}개</b>학생 기도제목</span></span>`);
     }
-    return h + card('#students', '학생', k.met + k.miss ? `<b>선생님들이 ${k.total}명 중 ${k.met}명을 만났어요</b>${bar([[k.met, 'a'], [k.miss, 'b'], [k.left, 'c']])}<em>못 만남 ${k.miss}명, 아직 안 적음 ${k.left}명${p ? `<br>${md(p[0])}에는 ${p[1]}명을 만났어요` : ''}</em>` : `<b>${md(week())} 출석은 아직 적기 전이에요</b><em>학생 ${k.total}명</em>`);
+    return h + card('#students', '학생', k.met + k.miss ? `<b>선생님들이 ${k.total}명 중 ${k.met}명을 만났어요</b>${bar([[k.met, 'a'], [k.miss, 'b'], [k.left, 'c']])}<em>못 만남 ${k.miss}명, 아직 안 적음 ${k.left}명${p ? `<br>${md(p[0])}에는 ${p[1]}명을 만났어요` : ''}</em>` : `<b>${md(week())} 출석은 아직 적기 전이에요</b><em>학생 ${k.total}명</em>`) + WRITE;
   }
 
   /* ---------- 선생님 ---------- */
@@ -65,13 +67,15 @@ window.PastorView = (function () {
 
   function put(id, h) { const b = $(id); if (b.dataset.h === h) return; const f = b.contains(document.activeElement) && document.activeElement, a = f && ['knPray', 'pw', 'pk', 'pc', 'pn', 'pa'].find(x => f.dataset[x] !== undefined), key = a && `[data-${a.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(f.dataset[a])}"]`; b.innerHTML = h; b.dataset.h = h; const n = key && b.querySelector(key); if (n) n.focus({ preventScroll: true }); }
   function draw() {
-    const T = term(), D = KidNotes.data(), on = !!T && T.pastor && T.kind === 'lead' && !(D && !D.pastor); root.classList.toggle('is-pastor', on); ['pv-home', 'pv-teachers', 'pv-students'].forEach(i => { $(i).hidden = !on; }); if (!on) return;
+    const T = term(), D = KidNotes.data(), on = !!T && T.pastor && T.kind === 'lead' && !(D && !D.pastor); root.classList.toggle('is-pastor', on); ['pv-home', 'pv-teachers', 'pv-students'].forEach(i => { $(i).hidden = !on; }); const inner = on && /^(teachers|students)$/.test(root.dataset.view); $('pv-back').hidden = !inner; document.documentElement.classList.toggle('pv-inner', inner); if (!on) return;
     $('hello-title').innerHTML = '목사님,<br>이번 주 고등부입니다'; put('pv-home', home()); put('pv-teachers', folks()); put('pv-students', pupils());
   }
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-pw],[data-pk],[data-pc],[data-pn],[data-pa]'); if (!b) return; const d = b.dataset;
     if (d.pw) Views.tap(b, () => Views.teacher(d.pw)); else if (d.pk) Views.tap(b, () => Views.kid(d.pk, term().of[d.pk])); else { if (d.pc) cls = cls === d.pc ? '' : d.pc; else if (d.pn !== undefined) names = !names; else all = !all; draw(); if (d.pc && cls) document.querySelector('.pv-in').scrollIntoView({ block: 'nearest' }); }
   });
+  /* 홈에서 들어간 화면은 홈으로 돌아간다(runners-nav.js가 읽는다). 다른 길로 들어가면 지운다 */
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; try { if (a.closest('#pv-home') && !/^#/.test(a.getAttribute('href'))) sessionStorage.setItem('r_from', a.getAttribute('href').split('#')[0]); else sessionStorage.removeItem('r_from'); } catch (x) {} });
   return { draw };
 })();
 Views.draw();
