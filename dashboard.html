@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=9">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=3">
+<link rel="stylesheet" href="assets/home-views.css?v=4">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -90,18 +90,12 @@
   }
   .h-self .s-see { font-size: 15px; } .s-mood + .s-see { margin: 14px 0 0; }
   .s-o { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 58px; margin-top: 18px; padding: 0 15px; border: 0; border-radius: 14px; background: var(--r-sunken); color: inherit; font: inherit; text-align: left; cursor: pointer; } .s-o b { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 600; } .s-o span { font-size: 14.5px; font-weight: 600; color: var(--r-accent-ink); } .s-o i { font-style: normal; font-size: 22px; line-height: 1; color: var(--r-muted); transition: transform .15s; } .s-o[aria-expanded=true] i { transform: rotate(90deg); } .s-o:focus-visible { outline: 3px solid var(--r-ink); outline-offset: 2px; } .s-ol { margin-top: 4px; } .s-ol > p { margin: 12px 2px 0; font-size: 15px; color: var(--r-muted); }
-  .h-ask { box-shadow: inset 0 0 0 1px var(--r-line); }
   .h-hero { position: relative; height: 208px; background: var(--run-sky); overflow: hidden; }
   .h-hero-in { position: relative; height: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 20px 0; }
   .h-hero h1 { position: relative; z-index: 1; font-size: 25px; font-weight: 700; line-height: 1.3; letter-spacing: -.035em; margin: 0; }
   .h-hero p { position: relative; z-index: 1; margin: 5px 0 0; font-size: 13px; color: var(--r-muted); }
   .h-hero img { position: absolute; right: 17px; bottom: 18px; width: min(57.2vw, 223px); height: auto; }
 
-  .d-notices { max-width: 1120px; margin: 0 auto; }
-  .d-notice { display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--r-line); font-size: 13.5px; line-height: 1.55; }
-  .d-notice em { flex: none; font-style: normal; font-size: 13px; font-weight: 600; color: var(--r-accent); }
-  .d-notice b { font-size: 14px; font-weight: 600; } .d-notice span { font-size: 12px; color: var(--r-muted); white-space: nowrap; }
-  .d-notice-body { color: var(--r-ink2); white-space: pre-wrap; }
 
   .h-grid { max-width: 1120px; margin: 0 auto; }
   .h-n { display: flex; align-items: baseline; gap: 7px; font-variant-numeric: tabular-nums; }
@@ -225,8 +219,6 @@
     <section class="r-tile h-att" id="hero" data-v="students"></section>
     <section class="r-tile h-new" id="new-tile" data-v="home"></section>
     <section class="bn" id="banner" data-v="home" aria-label="주요 행사와 소식" hidden></section>
-    <div class="d-notices" id="notices-area" data-v="home"></div>
-    <a class="h-duty h-ask" id="ask-tile" data-v="home" href="my-info.html" hidden></a>
 
     <!-- 선생님: 나를 가운데 두고 대가족과 목사님 -->
     <section class="v-sec" id="ring" data-v="teachers" aria-label="나를 위해 기도하는 선생님" hidden></section>
@@ -628,7 +620,6 @@ function showApp() {
   document.getElementById('schedule-edit').hidden = !me.admin;
   document.querySelectorAll('[data-run-ic]').forEach(el => { el.innerHTML = RunIcons.svg(el.getAttribute('data-run-ic'), 30); });
 
-  renderAsk(me);
   let login = false; try { login = !!localStorage.getItem('nsdhs-hs-auth'); } catch (e) {}
   TERM = login ? undefined : null;
   paint(base);
@@ -719,16 +710,6 @@ async function loadApart(me) {
     if (!localStorage.getItem('nsdhs-hs-auth')) return;
     document.getElementById('apart-todo').hidden = !(await (await RunnersNav.auth()).rpc('hs_keep_apart')).some(k => !k.seen);
   } catch (e) { console.warn(e); }
-}
-
-/* ===== 자기소개 부탁: 목사님과 모든 선생님에게 보이고, 확인과 소개를 다 적으면 없어진다 =====
-   카카오로 로그인해야 적을 수 있으므로 로그인한 기기에만 보인다 (적었는지는 login.html과 my-info.html이 이 기기에 적어 둔다) */
-function renderAsk(me) {
-  let mine = {}, login = false; try { login = !!localStorage.getItem('nsdhs-hs-auth'); mine = JSON.parse(localStorage.getItem('nsdhs-hs-intro')) || {}; } catch (e) {}
-  if (mine.name !== me.name) mine = {};
-  if (!login || (mine.contact && mine.intro)) return;
-  const box = document.getElementById('ask-tile'); box.hidden = false;
-  box.innerHTML = `<span><b>내 소개</b><span>${mine.intro ? '빠진 생일이나 번호를 채워 주세요' : '아직 안 쓰셨어요. 한 번만 쓰면 돼요'}</span></span>`;
 }
 
 /* ===== 새로 오신 선생님: 환영 인사와 고등부 자료 ===== */
@@ -1011,11 +992,9 @@ function cellTable() {
 }
 
 async function refreshFromSheet() {
-  const [schedule, notices, supaSchedule, supaNotices] = await Promise.all([
+  const [schedule, supaSchedule] = await Promise.all([
     fetchJson('schedule'),
-    fetchJson('notices'),
     Hub.select('schedule?select=date,title,note&active=eq.true'),
-    Hub.select('notices?select=date,author,title,body,urgent&active=eq.true&show_home=eq.true'),
   ]);
   // 일정: data/schedule.json + Supabase(관리자 등록) 병합 → 날짜순
   SCHEDULE.length = 0;
@@ -1023,37 +1002,6 @@ async function refreshFromSheet() {
   (supaSchedule || []).forEach(r => SCHEDULE.push({ date: r.date, title: r.title || '', note: r.note || '' }));
   SCHEDULE.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   renderSchedule();
-  // 공지: Supabase(관리자 등록, 최신 우선) + data/notices.json 병합
-  SHEET_NOTICES = [];
-  (supaNotices || []).forEach(r => SHEET_NOTICES.push({ '등록일': r.date, '작성자': r.author, '제목': r.title, '내용': r.body }));
-  (notices || []).filter(r => r.active !== false).forEach(r => SHEET_NOTICES.push({ '등록일': r.date, '작성자': r.author, '제목': r.title, '내용': r.body }));
-  SHEET_NOTICES.sort((a, b) => (b['등록일'] || '').localeCompare(a['등록일'] || ''));
-  renderNotices();
-}
-
-let SHEET_NOTICES = null;
-
-function renderNotices() {
-  const root = document.getElementById('notices-area');
-  if (!SHEET_NOTICES || SHEET_NOTICES.length === 0) {
-    root.innerHTML = '';
-    return;
-  }
-  // 가장 최근 공지 3건만
-  const sorted = SHEET_NOTICES.slice().sort((a, b) => {
-    const da = new Date(String(a['등록일']||'').substring(0,10)).getTime() || 0;
-    const db = new Date(String(b['등록일']||'').substring(0,10)).getTime() || 0;
-    return db - da;
-  }).slice(0, 3);
-  root.innerHTML = sorted.map(n => {
-    const date = String(n['등록일']||'').substring(0,10);
-    return `
-      <div class="d-notice"><em>공지</em><div>
-        <b>${escapeHtml(n['제목']||'')}</b> <span>${escapeHtml(n['작성자']||'')} · ${escapeHtml(date.substring(5).replace('-', '/'))}</span>
-        ${n['내용'] ? `<div class="d-notice-body">${escapeHtml(n['내용'])}</div>` : ''}
-      </div></div>
-    `;
-  }).join('');
 }
 
 /* ===== 일정 ===== */
