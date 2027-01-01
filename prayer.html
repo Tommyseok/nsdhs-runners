@@ -75,8 +75,8 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=27"></script>
-<script src="assets/runners-term.js?v=3"></script>
-<script src="assets/kid-notes.js?v=13"></script>
+<script src="assets/runners-term.js?v=4"></script>
+<script src="assets/kid-notes.js?v=14"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -219,15 +219,16 @@ function care(f) {
 function render() {
   const D = KidNotes.data(), box = $('list'); if (!D) return;
   const can = D.pastor || D.fams.length, all = D.list.filter(n => !n.mine), mine = D.list.filter(n => n.mine);
-  $('tabs').hidden = !can; $('tab-all').textContent = D.pastor ? '선생님들이 적은 글' : can ? D.fams[0].name : ''; if (!can) TAB = 'mine';
+  $('tabs').hidden = !can; $('tab-all').textContent = D.pastor ? '선생님들이 적은 글' : can ? D.fams.length > 1 ? '우리 대가족' : D.fams[0].name : ''; if (!can) TAB = 'mine';
   document.querySelectorAll('#tabs [data-tab]').forEach(b => { b.classList.toggle('active', b.dataset.tab === TAB); b.setAttribute('aria-selected', String(b.dataset.tab === TAB)); });
   if (TAB === 'mine') {
     const old = OLD.filter(p => p.teacher === MY.name);
     box.innerHTML = (D.cls.length || D.self ? `<p class="run-desc">Home의 ${D.cls.length ? '우리 반' : '내 기도제목'}에서 적은 글이에요. 이번 주 글은 Home에서 고칠 수 있어요.</p>` : '') + (weeks(mine, n => `<div class="kn-card"><div class="kn-h">${n.student ? face(n.student) : ''}<span><b>${esc(n.student || '내 기도제목')}</b><small>${KidNotes.tag(n)}</small></span></div><p class="kn-t">${esc(n.body)}</p>${KidNotes.answer(n)}</div>`) || (old.length ? '' : `<div class="empty">아직 적은 글이 없어요.${D.cls.length ? ' Home의 우리 반에서 적어 보세요.' : D.self ? ' Home의 내 기도제목에서 적어 보세요.' : ''}</div>`)) + older() + olds(old);
     return;
   }
-  const f = D.pastor ? D.fams.find(x => x.name === ROOM) : D.fams[0], list = !D.pastor || !ROOM ? all : all.filter(n => f ? f.cells.includes(n.cls) : !D.fams.some(x => x.cells.includes(n.cls)));
-  box.innerHTML = (D.pastor ? `<div class="chips">${['', ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : `<p class="run-desc">${f.members ? `${f.members.map(n => esc(n) + (n === f.lead ? '(대가족장)' : '')).join(', ')} 선생님` : esc(KidNotes.who(f))}과 목사님이 함께 봐요.</p>`) +
+  const two = !D.pastor && D.fams.length > 1; if (two && !ROOM) ROOM = D.fams[0].name; // 대가족장이 다른 대가족의 반을 맡으면 둘을 골라 본다
+  const f = D.pastor || two ? D.fams.find(x => x.name === ROOM) : D.fams[0], list = !D.pastor && !two || !ROOM ? all : all.filter(n => f ? f.cells.includes(n.cls) : !D.fams.some(x => x.cells.includes(n.cls)));
+  box.innerHTML = (D.pastor || two ? `<div class="chips">${[...(two ? [] : ['']), ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : '') + (D.pastor ? '' : `<p class="run-desc">${f.members ? `${f.members.map(n => esc(n) + (n === f.lead ? '(대가족장)' : '')).join(', ')} 선생님` : esc(KidNotes.who(f))}과 목사님이 함께 봐요.</p>`) +
     care(f) + (weeks(list, n => KidNotes.card(n, face), true) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
 }
 const olds = l => l.length ? `<section class="r-tile"><h2 class="r-tile-h">26년에 적은 글 <small>적은 분과 목사님만 봐요</small></h2><div>${l.map(p => `<div class="kn-card"><div class="kn-h"><span><b>${esc(p.student || p.teacher)}</b><small>${esc(p.teacher)} 선생님 · ${esc(KidNotes.day(p.date || '0000-00-00'))}</small></span></div><p class="kn-t">${esc(p.text)}</p></div>`).join('')}</div></section>` : '';

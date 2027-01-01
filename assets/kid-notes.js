@@ -20,6 +20,8 @@ window.KidNotes = (function () {
   /* 새 글 몇 개와, 방금 기도했어요를 누른 글. 누르자마자 사라지면 답을 쓸 수 없어서 그 자리에 둔다 */
   function justPrayed(list, max, not) { var a = list.slice(0, max), n = LAST && one(LAST); return n && n.prayed && !(not && not(n)) && a.indexOf(n) < 0 ? [n].concat(a) : a; }
   function famOf(cls) { return D && D.fams.filter(function (f) { return f.cells.indexOf(cls) >= 0; })[0]; }
+  /* 내 대가족의 글인지. 대가족장이 다른 대가족의 반을 맡으면 대가족이 둘이고, 이끄는 대가족이 먼저 온다 */
+  function near(n) { return !D || D.pastor || D.fams.length < 2 || D.fams[0].cells.indexOf(n.cls) >= 0; }
   function range(f) { var a = f.cells.filter(function (c) { return /^\d+반$/.test(c); }), b = f.cells.filter(function (c) { return !/^\d+반$/.test(c); }); return (a.length > 1 ? a[0].replace('반', '') + '~' + a[a.length - 1] : a.join('')) + (b.length ? ', ' + b.join(', ') : ''); }
 
   /* 글을 함께 보는 분들. 반 없이 섬김만 맡은 대가족은 members가 온다 */
@@ -90,7 +92,7 @@ window.KidNotes = (function () {
   function toOne(n) { return !n.student && !D.pastor; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
-    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : MOOD[n.body] ? ' · 선생님 안부' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
+    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + (n.lead ? '대가족장' : esc(n.cls)) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : MOOD[n.body] ? ' · 선생님 안부' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
       (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도하고 있어요' : '기도할게요') + '</button>' + (n.prayed && !toOne(n) ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>' + (n.prayed && toOne(n) ? '<button type="button" class="kn-tell" data-kn-reply="' + n.id + '">선생님께 해 주고 싶은 말이 있으면 적어 주셔도 좋아요.<small>(이 메시지는 선생님께만 전달됩니다)</small></button>' : '')) + '</div>';
   }
@@ -184,5 +186,5 @@ window.KidNotes = (function () {
     if (b.dataset.knDone) { b.disabled = true; return done(b.dataset.knDone, b.dataset.yes !== '0'); } if (b.dataset.knAgain) { b.disabled = true; return again(b.dataset.knAgain, b.dataset.week); }
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, famLook: famLook, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, call: call, justPrayed: justPrayed, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { near: near, seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, famLook: famLook, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, call: call, justPrayed: justPrayed, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();

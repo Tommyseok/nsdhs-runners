@@ -263,7 +263,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=27"></script>
-<script src="assets/runners-term.js?v=3"></script>
+<script src="assets/runners-term.js?v=4"></script>
 <script src="assets/runners-contact.js"></script>
 <script>
 /* ============================================================
@@ -1294,7 +1294,7 @@ async function loadTerm() {
     if (!got[0] || !got[0].order) return say('새 학기 반을 준비하고 있어요.');
     TERM = got[0]; ATT = got[1];
   } catch (e) { console.warn(e); return say('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'); }
-  FAMILY_GROUPS = RunnersTerm.families(TERM.order, TERM.teachers).map(f => ({ ...f, cells: f.cells.map(name => ({ name, students: TERM.cells[name] })) }));
+  FAMILY_GROUPS = RunnersTerm.families(TERM.order, TERM.leads).map(f => ({ ...f, cells: f.cells.map(name => ({ name, students: TERM.cells[name] })) }));
   document.getElementById('t-meta').textContent = `${TERM.order.length}개 반 · 총 ${Object.keys(TERM.of).length}명 · 학생별 케어 정보 포함`;
   render();
   if (CURRENT_TAB === 'contact') { renderContact(); CONTACT_RENDERED = true; }

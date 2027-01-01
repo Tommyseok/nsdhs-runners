@@ -22,7 +22,7 @@ window.Views = (function () {
   const LOT = new Map(), lot = n => { if (!LOT.has(n)) LOT.set(n, Math.random()); return LOT.get(n); };
   function famFaces(T, D, o) {
     if (!window.TeacherFaces) return moodFaces(o); if (!TeacherFaces.ready()) return null;
-    const f = T.cell && KidNotes.famOf(T.cell), l = new Set((f ? [f] : D.fams).flatMap(f => [...(f.members || []), ...f.cells.flatMap(c => T.teachers[c] || [])])); l.delete(me());
+    const l = new Set((D.pastor ? D.fams : D.fams.slice(0, 1)).flatMap(f => RunnersTerm.folk(T, f))); l.delete(me());
     const p = [...l].filter(n => TeacherFaces.of(n)).sort((a, b) => lot(a) - lot(b)).slice(0, 3).map(n => shot(n, null, 1)); return p.length ? [...p, ...moodFaces(o)].slice(0, 3) : moodFaces(o);
   }
   const term = () => typeof TERM !== 'undefined' && TERM && TERM.order ? TERM : null, week = () => getRecentWeeks(1)[0];
@@ -40,7 +40,7 @@ window.Views = (function () {
   const who = r => r.pastor ? '목사님' : r.by + ' 선생님', full = n => n === '목사님' ? n : n + ' 선생님';
   const noteOf = n => (KidNotes.data() || { list: [] }).list.find(x => !x.mine && !x.student && x.by === n && x.week === at());
   function around() { // 목사님, 같은 대가족 선생님들, 그리고 나를 위해 기도하거나 말을 남긴 분. 받은 말은 그 얼굴에서만 읽으므로 빠지면 안 된다
-    const D = KidNotes.data(), T = term(), l = new Set(['목사님']); D.fams.forEach(f => [...(f.members || []), ...f.cells.flatMap(c => T.teachers[c] || [])].forEach(n => l.add(n))); prayers().forEach((p, n) => l.add(n)); letters().forEach(r => l.add(r.pastor ? '목사님' : r.by)); l.delete(me()); return [...l];
+    const D = KidNotes.data(), T = term(), l = new Set(['목사님']); (D.pastor ? D.fams : D.fams.slice(0, 1)).forEach(f => RunnersTerm.folk(T, f).forEach(n => l.add(n))); prayers().forEach((p, n) => l.add(n)); letters().forEach(r => l.add(r.pastor ? '목사님' : r.by)); l.delete(me()); return [...l];
   }
   const say = n => n ? `${NUM[n] || n} 분이 나를 위해 기도하고 있어요` : '';
 
@@ -65,7 +65,7 @@ window.Views = (function () {
     const box = $('go'), T = term(), D = KidNotes.data(), out = [], row = (h, pic, t, sub, dot, url, todo) => out.push(`<a class="v-go${todo ? ' todo' : ''}" href="${url || '#' + h}">${pic}${dot ? `<em>${dot}</em>` : ''}<b>${t}${sub ? `<small>${sub}</small>` : ''}</b><i aria-hidden="true">›</i></a>`);
     box.hidden = !T || (T.pastor && T.kind === 'lead'); if (box.hidden) return; // 목사님 홈은 pastor-view.js가 그린다
     if (D && root.classList.contains('has-self')) {
-      const o = D.list.filter(n => !n.mine && !n.student && n.week === week()).slice(0, 3), k = prayers(week()).size, fresh = letters(true).filter(isNew).length, ff = famFaces(T, D, o);
+      const o = D.list.filter(n => !n.mine && !n.student && n.week === week() && KidNotes.near(n)).slice(0, 3), k = prayers(week()).size, fresh = letters(true).filter(isNew).length, ff = famFaces(T, D, o);
       row('teachers', ff ? pile('teachers', ff) : '<span class="v-st pl"></span>', '다른 선생님들은 어떠실까요?', k ? HANDS + say(k) : '', fresh ? `<span class="v-sr">새로 온 말 </span>${fresh}` : '');
     }
     const day = termStarted() ? loadAttendanceFromStorage()[week()] || {} : null;
@@ -109,7 +109,7 @@ window.Views = (function () {
   }
   function links() {
     const T = term();
-    const pic = (href, k, t) => `<a class="v-l" href="${href}"><span>${RunnersNav.art(k, 38)}</span><b>${t}</b></a>`, fam = T && RunnersTerm.families(T.order, T.teachers).some(f => f.lead && f.lead === T.name && f.cells.length > 1);
+    const pic = (href, k, t) => `<a class="v-l" href="${href}"><span>${RunnersNav.art(k, 38)}</span><b>${t}</b></a>`, fam = T && RunnersTerm.families(T.order, T.leads).some(f => f.lead && f.lead === T.name && f.cells.length > 1);
     $('links-students').innerHTML = (T && T.kind === 'class' ? pic('contacts.html', 'one', fam ? '우리 대가족<br>학생 정보' : '우리 반<br>학생 정보') : '') + pic('members.html', 'all', '전체 구성원'); // 반이 없는 분은 전체 구성원만. // 지난 출석과 관계도는 전체 메뉴에
     if (T) try { const c = me() + '|' + (T.kind === 'class' ? 1 : 0); if (localStorage.getItem('nav_class') !== c) { localStorage.setItem('nav_class', c); RunnersNav.refresh(); } } catch (e) {}
     if (T && hash()[1] === 'past' && view() === 'students') { history.replaceState(null, '', '#students'); if (T.kind === 'class') Hist.open(); } // 전체 메뉴의 지난 출석

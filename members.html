@@ -46,7 +46,7 @@ h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=27"></script>
 <script src="assets/runners-contact.js"></script>
-<script src="assets/runners-term.js?v=3"></script>
+<script src="assets/runners-term.js?v=4"></script>
 <script>
 /* 전체 구성원. 이 파일에는 이름이 없다. 반과 이름은 hs_serve_roster, 학교와 생일(월, 일)은 hs_student_cards, 출석은 attendance가 로그인한 선생님에게만 준다.
    번호, 보호자, 주소는 목사님·부장집사님·총무에게만 저장소(hs_student_contacts)가 준다. 받은 것은 화면에만 두고 휴대폰에 저장하지 않는다 */
@@ -106,7 +106,7 @@ async function load() {
     const [t] = await Promise.all([RunnersTerm.load(), att().catch(e => console.warn('att', e.code)), RunnersAuth.rpc('hs_student_cards').then(x => { CARD = x; }).catch(e => console.warn('cards', e.code)),
       RunnersAuth.client.storage.from('student-photos').list('', { limit: 1000 }).then(r => (r.data || []).forEach(o => { VER[o.name.replace(/\.jpg$/, '')] = o.updated_at || '1'; })).catch(() => {})]);
     if (!t || !t.order) { M.innerHTML = '<h1>전체 구성원</h1><p class="d">반 편성을 발표하면 여기에서 볼 수 있어요.</p>'; return; }
-    T = t; FAM = RunnersTerm.families(T.order, T.teachers); list();
+    T = t; FAM = RunnersTerm.families(T.order, T.leads); list();
     if (T.admin) RunnersAuth.rpc('hs_student_contacts').then(x => { if (x && x.all && T) { INFO = {}; x.list.forEach(s => { INFO[s.name] = s; }); const b = document.querySelector('.sh .in'); if (b && !b.querySelector('.mr')) b.insertAdjacentHTML('beforeend', more(from)); } }).catch(e => console.warn('info', e.code));
   } catch (e) { console.warn('members', e.code); M.innerHTML = '<h1>전체 구성원</h1><p class="d" role="alert">불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>'; $('re').onclick = load; }
 }

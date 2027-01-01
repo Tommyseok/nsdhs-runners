@@ -269,10 +269,10 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=27"></script>
-<script src="assets/runners-term.js?v=3"></script>
+<script src="assets/runners-term.js?v=4"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=7"></script>
-<script src="assets/kid-notes.js?v=13"></script>
+<script src="assets/kid-notes.js?v=14"></script>
 <script src="assets/covers.js?v=1"></script>
 <script>
 /* ============================================================
@@ -851,7 +851,7 @@ document.getElementById('fam-go').addEventListener('click', e => {
 function renderFam() {
   const box = document.getElementById('fam-tile'), row = document.getElementById('fam-go'), D = KidNotes.data(), rank = n => n.student ? 1 : n.body === MOOD[0] ? 2 : 0, list = KidNotes.fresh().sort((a, b) => rank(a) - rank(b)), P = D && D.pastor;
   box.hidden = !P || !D.list.some(n => !n.mine); row.hidden = !D || P || !D.fams.length;
-  if (!row.hidden) famRow(row, D.fams[0], list.filter(x => x.student));
+  if (!row.hidden) famRow(row, D.fams[0], list.filter(x => x.student && KidNotes.near(x)));
   if (box.hidden) return;
   box.innerHTML = `<h2 class="r-tile-h">선생님들이 적은 글 <small>${list.length ? '새 글 ' + list.length + '개' : '모두 함께 기도하고 있어요'}</small><a class="r-more" href="prayer.html">모두 보기</a></h2><div>${KidNotes.justPrayed(list, 5).map(n => KidNotes.card(n, kidFace)).join('')}</div>` + (list.length > 5 ? `<a class="r-btn r-btn-soft r-btn-block" href="prayer.html">${list.length - 5}개 더 보기</a>` : '');
 }
@@ -869,7 +869,7 @@ function setAtt(name, v) {
 }
 function writeNote(n) { // n이 비면 선생님 본인
   const me = CURRENT_ME, D = KidNotes.data(), week = getRecentWeeks(1)[0], f = D && KidNotes.famOf(D.self); if (!D) return KidNotes.toast('적은 글을 불러온 뒤에 적을 수 있어요');
-  if (!n) return KidNotes.open({ kid: null, cls: me.cell || D.self, week, fam: true, face: '', sub: me.cell || (f ? f.name : '') });
+  if (!n) return KidNotes.open({ kid: null, cls: D.self || me.cell, week, fam: true, face: '', sub: me.cell || (f ? f.name : '') });
   const s = TERM.cells[me.cell].find(x => x.name === n), st = ((loadAttendanceFromStorage()[week] || {})[n] || {}).status;
   KidNotes.open({ kid: n, cls: me.cell, week, face: kidFace(n), sub: [s && s.grade ? '고' + s.grade : '', KID_ST[st]].filter(Boolean).join(', ') });
 }
@@ -1336,7 +1336,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
 });
 </script>
 <script src="assets/teacher-faces.js?v=2"></script>
-<script src="assets/home-views.js?v=17"></script>
+<script src="assets/home-views.js?v=18"></script>
 <script src="assets/pastor-view.js?v=2"></script>
 
 

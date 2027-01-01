@@ -5,7 +5,7 @@ window.RunnersTerm = (function () {
   /* 저장소가 준 것을 화면에서 쓰기 좋게 바꾼다
      kind: class 담임, serve 반 없이 섬김, lead 목사님·국장단, rest 쉬는 분 */
   function shape(me, r) {
-    var T = { name: me.name, pastor: !!me.pastor, admin: !!(me.admin || me.pastor || me.invite), order: [], cells: {}, teachers: {}, of: {}, info: {}, seats: [] };
+    var T = { leads: r.leads || null, name: me.name, pastor: !!me.pastor, admin: !!(me.admin || me.pastor || me.invite), order: [], cells: {}, teachers: {}, of: {}, info: {}, seats: [] };
     r.rooms.forEach(function (c) {
       T.order.push(c.nm); T.teachers[c.nm] = c.t || [];
       T.cells[c.nm] = (c.s || []).map(function (s) {
@@ -65,20 +65,27 @@ window.RunnersTerm = (function () {
   /* 달마다 도는 자리의 다음 차례. 학기가 끝났으면 0 */
   function next(months, day) { var m = day.getFullYear() < 2027 ? 1 : day.getFullYear() > 2027 ? 13 : day.getMonth() + 1; return months.filter(function (x) { return x >= m; })[0] || 0; }
 
-  /* 대가족: [이름, 대가족장이 맡은 반, 묶은 반]. 어디에도 없는 반은 따로 둔다 */
+  /* 대가족: [이름, 묶은 반]. 어디에도 없는 반은 따로 둔다. 대가족장은 저장소가 준다(leads: { 대가족 이름: 선생님 }). 맡은 반이 다른 대가족에 있을 수 있다 */
   var FAMILY = [
-    ['대가족 1', '5반', ['1반', '2반', '3반', '4반', '5반']],
-    ['대가족 2', '8반', ['6반', '7반', '8반', '9반', '10반']],
-    ['대가족 3', '새가족반', ['11반', '12반', '13반', '14반', '15반', '새가족반', '장결반']]
+    ['대가족 1', ['1반', '2반', '3반', '4반', '5반']],
+    ['대가족 2', ['6반', '7반', '8반', '9반', '10반']],
+    ['대가족 3', ['11반', '12반', '13반', '14반', '15반', '새가족반', '장결반']]
   ];
-  function families(order, teachers) {
+  function families(order, leads) {
     var used = {}, out = FAMILY.map(function (f) {
-      var c = order.filter(function (n) { return f[2].indexOf(n) >= 0; }); c.forEach(function (n) { used[n] = 1; });
-      return { name: f[0], lead: ((teachers[f[1]] || [])[0]) || '', cells: c };
+      var c = order.filter(function (n) { return f[1].indexOf(n) >= 0; }); c.forEach(function (n) { used[n] = 1; });
+      return { name: f[0], lead: (leads || {})[f[0]] || '', cells: c };
     });
     order.forEach(function (n) { if (!used[n]) out.push({ name: n, lead: '', cells: [n] }); });
     return out.filter(function (f) { return f.cells.length; });
   }
 
-  return { families: families, START: START, load: load, shape: shape, last: last, week: week, next: next, rates: rates };
+  /* 한 대가족의 선생님들(f는 hs_notes의 fams 하나). 대가족장은 맡은 반이 어디든 이끄는 대가족에만 넣는다 */
+  function folk(T, f) {
+    var l = []; function put(n) { if (n && l.indexOf(n) < 0) l.push(n); }
+    f.cells.forEach(function (c) { (T.teachers[c] || []).forEach(put); }); (f.members || []).forEach(put); put(f.lead);
+    return l.filter(function (n) { return n === f.lead || !Object.keys(T.leads || {}).some(function (k) { return k !== f.name && T.leads[k] === n; }); });
+  }
+
+  return { folk: folk, families: families, START: START, load: load, shape: shape, last: last, week: week, next: next, rates: rates };
 })();
