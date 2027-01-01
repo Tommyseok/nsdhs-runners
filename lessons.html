@@ -67,8 +67,19 @@
   .eb .r-input, .eb .r-textarea { background: var(--r-card); } .eb .r-input + .r-input { margin-top: 8px; } .edit-box .r-input, .edit-box .r-textarea { font-size: 16px; } .eb .r-textarea { min-height: 130px; } .eb img { max-width: 100%; max-height: 220px; border-radius: 10px; display: block; } .eb p { margin: 8px 0 0; font-size: 13px; color: var(--r-muted); overflow-wrap: anywhere; }
   .eb-add { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 6px 0 4px; } .eb-add .r-btn { padding-left: 6px; padding-right: 6px; } .edit-box input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
+  /* 단추. 내용에 맞는 크기로 두고 그림을 붙인다 */
+  .ic { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hd { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 6px 0 16px; } #app-root .hd .pg-desc { flex: 1; min-width: 0; margin: 0; font-size: 15px; word-break: keep-all; } .pg-desc span { display: block; }
+  #app-root .pw { flex: none; gap: 6px; min-height: 46px; padding: 0 18px 0 14px; border-radius: 99px; font-size: 16px; font-weight: 700; }
+  #app-root .edit-btn { gap: 6px; min-height: 44px; padding: 0 17px 0 14px; border-radius: 99px; background: #EEF3F5; font-size: 15px; } .edit-btn .ic { width: 17px; height: 17px; }
+  #app-root .eb-add { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; } #app-root .eb-add .r-btn { flex-direction: column; gap: 5px; min-height: 70px; padding: 0 2px; border-radius: 18px; background: #EAF2F7; color: #175C86; font-size: 14.5px; font-weight: 600; line-height: 1.3; } .eb-add .ic { width: 23px; height: 23px; stroke-width: 1.9; }
+  #app-root .edit-box input[type=file]:focus-visible { outline: none; } #app-root .edit-box label:has(+ input:focus-visible) { outline: 2px solid var(--r-accent); outline-offset: 2px; }
+  #app-root .edit-actions .r-btn { min-height: 52px; border-radius: 18px; font-size: 16.5px; } #app-root .edit-actions .save-btn { flex: 1; font-weight: 700; } #app-root .edit-actions .cancel-btn { padding: 0 24px; background: #EEF3F5; color: #37444D; box-shadow: none; }
+  #app-root .drop-btn { display: flex; min-height: 44px; margin: 10px auto 0; padding: 0 14px; background: none; box-shadow: none; color: #A83A22; font-size: 15px; }
+  #app-root .edit-box textarea { resize: none; } #app-root .r-field label, #app-root .edit-box .detail-week { font-size: 15px; font-weight: 600; color: #37444D; } .eb-h b { font-size: 15px; } .eb-h button { font-size: 14px; } .upload-state { font-size: 14px; font-weight: 500; line-height: 1.55; }
+
   /* 전체 목록 */
-  .list-toggle { width: 100%; }
+  #app-root .list-toggle { display: flex; justify-content: space-between; width: 100%; min-height: 54px; padding: 0 16px 0 18px; border-radius: 18px; background: #F1F5F7; font-size: 16px; } .list-toggle .ic { color: #55616A; transition: transform .2s; } .list-toggle[aria-expanded=true] .ic { transform: rotate(180deg); }
   .lesson-list { margin-top: 10px; background: var(--r-card); border-radius: var(--r-radius); padding: 8px 14px 10px; flex-direction: column; }
   .lesson-month { font-size: 12.5px; font-weight: 700; color: var(--r-muted); padding: 14px 6px 6px; }
   .lesson-month:first-child { padding-top: 8px; }
@@ -133,14 +144,14 @@
       <div class="r-hello-sub" id="my-badge"></div>
       <h1>공과공부</h1>
     </div>
-    <p class="run-desc pg-desc">주별 공과 제목과 내용, 참고 자료 · 담당 조계웅 목사님</p>
+    <div class="hd"><p class="run-desc pg-desc"><span>주별 공과와 참고 자료</span> <span>담당 조계웅 목사님</span></p><button class="r-btn r-btn-accent pw" id="add-btn" type="button" onclick="newLesson()" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>공과 추가</button></div>
 
     <div class="qt-note" id="qt-note"><h2>2027년은 매일성경으로 해요</h2><p>매일성경 교재를 준비하고 있어요. 준비되면 이곳에 올릴게요.</p></div>
 
     <div class="pg-grid">
-      <div><button class="r-btn r-btn-accent r-btn-block" id="add-btn" type="button" style="margin-bottom:16px" onclick="newLesson()" hidden>공과 추가</button><div id="detail-area"></div></div>
+      <div><div id="detail-area"></div></div>
       <aside class="pg-side">
-        <button class="r-btn r-btn-soft r-btn-block list-toggle" style="background:var(--r-card)" onclick="toggleList()" id="list-toggle-btn">전체 공과 목록 보기</button>
+        <button class="r-btn r-btn-soft list-toggle" type="button" onclick="toggleList()" id="list-toggle-btn" aria-expanded="false" aria-controls="lesson-list"><span>전체 공과 목록 보기</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
         <div class="lesson-list" id="lesson-list" style="display:none"></div>
       </aside>
     </div>
@@ -391,12 +402,14 @@ function renderDetail() {
       '</div>' +
       '<div class="detail-title">' + escapeHtml(l.title || '') + '</div>' +
       (bs.length ? bs.map(blockHtml).join('') : '<div class="detail-body-empty">아직 등록된 상세 내용이 없어요.</div>') +
-      (canEdit() ? '<button class="r-btn r-btn-soft edit-btn" onclick="startEdit()">고치기</button>' : '') +
+      (canEdit() ? '<button class="r-btn r-btn-soft edit-btn" onclick="startEdit()">' + glyph('pen') + '고치기</button>' : '') +
     '</div>';
 }
 
 /* ---- 입력 ---- */
 let EDIT = null, DIRTY = false; // EDIT: { id(새 공과는 null), key, week, title, blocks }
+const ICON = { pen: 'M4.5 19.5l1-4.2L16 4.8a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z M14 6.8l3.2 3.2', text: 'M5 7h14M5 12h14M5 17h8', image: 'M6.5 5h11a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M9 8.6a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z M4 17l5-3.6 3.5 2.4 3.3-3.6 4.5 4', video: 'M6.5 5h11a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M10.3 9.2v5.6l4.6-2.8z', link: 'M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1', file: 'M7.5 3.5h6L19 9v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5z M13.5 3.5V9H19' };
+const glyph = k => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>';
 const KIND = { text: '글', image: '그림', video: '영상', link: '링크', file: '파일' };
 const touch = () => { DIRTY = true; };
 function sundayAfter(week) { const d = new Date(week + 'T00:00:00'); d.setDate(d.getDate() + 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -422,18 +435,18 @@ function editBlockHtml(b, i) {
     '<button type="button" onclick="moveBlock(' + i + ',-1)"' + (i ? '' : ' disabled') + '>위로</button><button type="button" onclick="moveBlock(' + i + ',1)"' + (i < n - 1 ? '' : ' disabled') + '>아래로</button><button type="button" onclick="dropBlock(' + i + ')">빼기</button></div>' + h + '</div>';
 }
 function renderEdit(area) {
-  const pick = (id, label, accept, multi) => '<label class="r-btn r-btn-soft file-input-label" for="' + id + '">' + label + '</label><input id="' + id + '" type="file"' + (accept ? ' accept="' + accept + '"' : '') + (multi ? ' multiple' : '') + ' onchange="addFiles(this)">';
+  const pick = (id, label, accept, multi) => '<label class="r-btn r-btn-soft file-input-label" for="' + id + '">' + glyph(id.slice(5)) + label + '</label><input id="' + id + '" type="file"' + (accept ? ' accept="' + accept + '"' : '') + (multi ? ' multiple' : '') + ' onchange="addFiles(this)">';
   area.innerHTML =
     '<div class="detail-card"><div class="edit-box" style="margin-top:0">' +
       '<div class="r-field"><label for="ed-week">주일 날짜</label><input id="ed-week" class="r-input" type="date" value="' + escapeHtml(EDIT.week) + '" oninput="EDIT.week=this.value;touch()"></div>' +
       '<div class="r-field"><label for="ed-title">제목</label><input id="ed-title" class="r-input" maxlength="120" value="' + escapeHtml(EDIT.title) + '" oninput="EDIT.title=this.value;touch()"></div>' +
       '<div id="ed-blocks">' + EDIT.blocks.map(editBlockHtml).join('') + '</div>' +
       '<div class="detail-week" style="margin-top:14px">내용 더하기</div>' +
-      '<div class="eb-add"><button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'text\')">글</button>' + pick('pick-image', '그림', 'image/*', true) +
-        '<button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'video\')">영상 주소</button><button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'link\')">링크</button>' + pick('pick-file', '파일', '', true) + '</div>' +
+      '<div class="eb-add"><button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'text\')">' + glyph('text') + '글</button>' + pick('pick-image', '그림', 'image/*', true) +
+        '<button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'video\')">' + glyph('video') + '영상</button><button type="button" class="r-btn r-btn-soft" onclick="addBlock(\'link\')">' + glyph('link') + '링크</button>' + pick('pick-file', '파일', '', true) + '</div>' +
       '<p class="upload-state" id="upload-state" role="status">휴대폰에 있는 영상과 PDF는 "파일"로 올려 주세요. 하나에 20MB까지예요.</p>' +
-      '<div class="edit-actions" style="margin-top:16px"><button class="r-btn r-btn-accent save-btn" onclick="saveLesson(this)">저장</button><button class="r-btn r-btn-ghost cancel-btn" onclick="cancelEdit()">취소</button>' +
-        (EDIT.id ? '<button class="r-btn r-btn-ghost" style="margin-left:auto" onclick="hideLesson(this)">공과 지우기</button>' : '') + '</div>' +
+      '<div class="edit-actions" style="margin-top:16px"><button class="r-btn r-btn-accent save-btn" onclick="saveLesson(this)">저장</button><button class="r-btn r-btn-ghost cancel-btn" onclick="cancelEdit()">취소</button></div>' +
+      (EDIT.id ? '<button class="r-btn r-btn-ghost drop-btn" onclick="hideLesson(this)">공과 지우기</button>' : '') +
     '</div></div>';
 }
 function addBlock(t) { EDIT.blocks.push(t === 'text' ? { t, text: '' } : { t, url: '', name: '' }); touch(); renderDetail(); const last = document.querySelector('#ed-blocks .eb:last-child :is(textarea,input)'); if (last) last.focus(); }
@@ -501,7 +514,7 @@ function renderList() {
   const btn = document.getElementById('list-toggle-btn');
   const list = document.getElementById('lesson-list');
   if (!LESSONS.length) { btn.style.display = list.style.display = 'none'; return; } btn.style.display = '';
-  btn.textContent = SHOW_LIST ? '목록 접기' : '전체 공과 목록 보기';
+  btn.querySelector('span').textContent = SHOW_LIST ? '목록 접기' : '전체 공과 목록 보기'; btn.setAttribute('aria-expanded', SHOW_LIST);
   list.style.display = SHOW_LIST ? 'flex' : 'none';
   if (!SHOW_LIST) { list.innerHTML = ''; return; }
   const cur = currentWeek();
