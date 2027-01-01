@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=8">
-<link rel="stylesheet" href="assets/kid-notes.css?v=3">
+<link rel="stylesheet" href="assets/kid-notes.css?v=4">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -256,7 +256,8 @@
 <script src="assets/runners-term.js?v=1"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
-<script src="assets/kid-notes.js?v=4"></script>
+<script src="assets/kid-notes.js?v=5"></script>
+<script src="assets/home-words.js?v=1"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -728,6 +729,7 @@ let NOTES_BAD = false; const SLIM = true; // 첫 화면에는 기도 표시만 �
 KidNotes.on(() => { renderSelf(); renderKids(CURRENT_ME); renderFam(); });
 async function loadNotes(me) {
   if (!TERM || !TERM.order) return;
+  HomeWords.load().then(renderSelf).catch(e => { console.warn('words', e); }); // 못 불러와도 안부는 그대로 쓸 수 있다
   try { await KidNotes.load(me.name); NOTES_BAD = false; } catch (e) { console.warn('notes', e); NOTES_BAD = true; renderSelf(); renderKids(CURRENT_ME); renderFam(); }
 }
 const kidFace = n => Photos.avatarImg(n, STUDENT_GENDER[n], 42);
@@ -737,17 +739,18 @@ function kidStreak(name) {
 }
 /* 선생님이 먼저: 안부를 묻고 선생님의 기도제목을 부탁한다. 누가 기도하는지와 목사님 답도 여기서 본다 */
 const MOOD = KidNotes.moods; // 버튼 하나로 남기는 안부. 글로 저장된다
+const MORE = { '잘 지냈어요': ['감사한 일이 있으셨으면 같이 나눠 주세요.', '감사한 일 적기'], '조금 지쳤어요': ['어떤 일이 힘드셨어요? 편하게 들려주시면 같이 기도할게요.', '힘들었던 일 적기'], '기도가 필요해요': ['무엇을 두고 기도하면 좋을까요? 짧게 적어 주셔도 괜찮아요.', '기도제목 적기'] };
 const EYE = k => `data-kid="${escapeHtml(k)}"`;
 function renderSelf() {
   const root = document.getElementById('app-root'), box = document.getElementById('self'), D = KidNotes.data(), T = TERM && TERM.order ? TERM : null, me = CURRENT_ME;
   const on = !!T && (T.kind === 'class' || (T.kind === 'serve' && !(D && !D.self))); root.classList.toggle('has-self', on); box.hidden = !on; if (!on) return;
   const week = getRecentWeeks(1)[0], all = KidNotes.mine(''), now = all.find(n => n.week === week), old = all.find(n => n.week < week && !n.done && n.body !== MOOD[0] && (!now || n.body !== now.body)), d = KidNotes.draft('', week), f = D && KidNotes.famOf(D.self || me.cell), fam = f ? '목사님과 ' + escapeHtml(KidNotes.who(f)) + '이 함께 봐요' : '목사님만 보실 수 있어요';
-  const mood = now && MOOD.includes(now.body), more = `<button type="button" ${EYE('')}>${d ? '쓰던 글 이어 쓰기' : mood ? '조금 더 적기' : now ? '고치기' : '직접 적기'}</button>`;
+  const mood = now && MOOD.includes(now.body), more = `<button type="button" ${EYE('')}>${d ? '쓰던 글 이어 쓰기' : mood ? MORE[now.body][1] : now ? '고치기' : '내 이야기 적기'}</button>`;
   document.getElementById('hello-title').innerHTML = `${escapeHtml(me.name)} 선생님,<br>${!now ? '이번 주는 어떠셨어요?' : now.body === MOOD[0] ? '잘 지내셨다니 감사해요' : '함께 기도할게요'}`;
   const last = old ? `<div class="s-old"><h3>${KidNotes.day(old.week)}에 적어 주신 기도</h3><p>${escapeHtml(old.body)}</p>${KidNotes.answer(old, true)}<p class="q">지금은 어떠세요?</p><div class="s-b">${now ? '' : `<button type="button" data-kn-again="${old.id}" data-week="${week}">계속 기도해 주세요</button>`}<button type="button" data-kn-done="${old.id}">좋아졌어요</button></div></div>` : '';
   box.innerHTML = '<div><div class="s-in">' + (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : now ?
-    `<div class="s-me">${KidNotes.mood(now.body)}<p class="s-now">${escapeHtml(now.body)}</p></div>${KidNotes.answer(now, true)}<p class="s-see">${now.fam ? fam : '목사님만 보실 수 있어요'}</p><div class="s-b">${more}${mood && f ? `<button type="button" data-seen="${now.fam ? '' : 1}">${now.fam ? '목사님께만 보이기' : '대가족과 함께 보기'}</button>` : ''}</div>` :
-    `<p class="s-say">선생님은 우리에게 귀한 분이에요. 하나만 눌러 주셔도 괜찮아요. 고민이나 기도가 필요한 일을 적어 주시면 함께 기도할게요.</p><div class="s-mood" role="group" aria-label="이번 주 안부">${MOOD.map(t => `<button type="button" data-mood="${t}"${D ? '' : ' disabled'}>${KidNotes.mood(t)}<span>${t}</span></button>`).join('')}</div><p class="s-see">${fam}</p><div class="s-b">${more}</div>`) + last + '</div></div>';
+    `<div class="s-me">${KidNotes.mood(now.body)}<p class="s-now">${escapeHtml(now.body)}</p></div>${KidNotes.answer(now, true)}<p class="s-see">${now.fam ? fam : '목사님만 보실 수 있어요'}</p>${mood ? `<p class="s-ask">${MORE[now.body][0]}</p>` : ''}<div class="s-b">${more}${mood && f ? `<button type="button" data-seen="${now.fam ? '' : 1}">${now.fam ? '목사님께만 보이기' : '대가족과 함께 보기'}</button>` : ''}</div>` :
+    `${HomeWords.html()}${(HomeWords.now() || {}).hello ? '' : `<p class="s-say">${T.kind === 'class' ? '한 주 동안 아이들 챙기시느라 애쓰셨어요.' : '한 주 동안 섬기시느라 애쓰셨어요.'} 오늘은 선생님 이야기를 듣고 싶어요.</p>`}<div class="s-mood" role="group" aria-label="이번 주 안부">${MOOD.map(t => `<button type="button" data-mood="${t}"${D ? '' : ' disabled'}>${KidNotes.mood(t)}<span>${t}</span></button>`).join('')}</div><p class="s-ask">마음에 걸리는 일이나 기도가 필요한 일이 있으면 조금 더 들려주세요. 같이 기도할게요.</p><div class="s-b">${more}</div><p class="s-see">${fam}</p>`) + last + '</div></div>';
 }
 /* 얼굴로 만나기: 얼굴을 누르면 그 아이의 화면이 열린다. 출석도 이야기도 거기서 적는다 */
 const KID_ST = { full: '만났어요', partial: '부분 출석', absent: '못 만났어요' };

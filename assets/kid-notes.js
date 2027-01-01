@@ -37,7 +37,7 @@ window.KidNotes = (function () {
   function names(n, others) { var l = (n.prays || []).filter(function (x) { return !x.p; }).map(function (x) { return esc(x.n); }); return !l.length ? '선생님 ' + others + '명' : l.slice(0, 4).join(', ') + ' 선생님' + (l.length > 4 ? ' 외 ' + (l.length - 4) + '명' : ''); }
   /* 버튼 하나로 남기는 선생님의 안부와 그 그림 */
   var MOOD = { '잘 지냈어요': 'well', '조금 지쳤어요': 'tired', '기도가 필요해요': 'pray' };
-  function mood(t) { return MOOD[t] ? '<img class="kn-mood" src="assets/run/mood/' + MOOD[t] + '.webp" width="264" height="264" alt="">' : ''; }
+  function mood(t) { return MOOD[t] ? '<img class="kn-mood" src="assets/run/mood/teacher-' + MOOD[t] + '.webp" width="288" height="288" alt="">' : ''; }
   function tag(n) { return n.fam ? '대가족까지' : '목사님께만'; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
