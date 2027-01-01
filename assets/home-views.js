@@ -3,7 +3,7 @@
    받은 것만 그린다. 누가 무엇을 볼 수 있는지는 저장소가 정한다. 이름은 적지 않는다 */
 window.Views = (function () {
   const NAMES = { home: '홈', teachers: '선생님', students: '학생', calendar: '일정', journey: '돌아보기' }, root = document.getElementById('app-root'), $ = id => document.getElementById(id), E = s => KidNotes.esc(s);
-  const SEEN = 'nsdhs-hs-letters', NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  const SEEN = RunnersSeen, NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
   const HANDS = '<svg class="v-hands" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.5 2.6C10.3 2.5 9.7 3.4 9.5 4.5L8.5 10.3C8.3 11.4 7.8 12.2 7 13L4.4 15.4L8.3 20L10.6 17.8C11.2 17.2 11.5 16.6 11.5 15.7Z"/><path d="M12.5 2.6C13.7 2.5 14.3 3.4 14.5 4.5L15.5 10.3C15.7 11.4 16.2 12.2 17 13L19.6 15.4L15.7 20L13.4 17.8C12.8 17.2 12.5 16.6 12.5 15.7Z"/><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3.2 16.6L7.1 21.2"/><path d="M20.8 16.6L16.9 21.2"/></g></svg>';
   const line = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const MAIL = 'M3.5 6H20.5V18.5H3.5ZM4 6.5L12 13L20 6.5', CHECK = 'M5.5 12.5L10 17L18.5 7.5';
@@ -35,8 +35,7 @@ window.Views = (function () {
   const mine = w => KidNotes.mine('').filter(n => n.week === w);
   const prayers = w => { const m = new Map(); mine(w || at()).forEach(n => (n.prays || []).forEach(p => m.set(p.p ? '목사님' : p.n, p.p))); return m; };
   const letters = all => (all ? KidNotes.mine('') : mine(at())).flatMap(n => (n.replies || []).filter(r => !r.mine).map(r => Object.assign({ week: n.week }, r))).sort((a, b) => b.id - a.id);
-  const seen = () => { try { return (JSON.parse(localStorage.getItem(SEEN)) || {})[me()] || []; } catch (e) { return []; } }; // 이 기기에서 읽은 말의 번호
-  const isNew = r => !seen().includes(r.id), read = l => { const s = seen(), a = l.map(r => r.id).filter(i => !s.includes(i)); if (a.length) try { localStorage.setItem(SEEN, JSON.stringify({ [me()]: s.concat(a).slice(-300) })); } catch (e) {} };
+  const isNew = r => SEEN.ok() && !SEEN.has('letters', r.id), read = l => SEEN.mark('letters', l.map(r => r.id)); // 읽은 표시는 저장소에 사람마다 (runners-seen.js)
   const who = r => r.pastor ? '목사님' : r.by + ' 선생님', full = n => n === '목사님' ? n : n + ' 선생님';
   const noteOf = n => (KidNotes.data() || { list: [] }).list.find(x => !x.mine && !x.student && x.by === n && x.week === at());
   function around() { // 목사님, 같은 대가족 선생님들, 그리고 나를 위해 기도하거나 말을 남긴 분. 받은 말은 그 얼굴에서만 읽으므로 빠지면 안 된다
@@ -52,15 +51,14 @@ window.Views = (function () {
     const r = SERVE.find(r => /^\d+월 \d+일$/.test(r[1])) || SERVE.find(r => r[1] === '이번 달'), duty = r ? `${serveDay(r) ? on(serveDay(r)) : r[1]} ${r[2].replace('우리 반 ', '')}` : '';
     return [g.length ? on(g[0].date) + (duty || g.length > 1 ? `${g.length > 1 ? '부터' : ''} 생일 ${l.length}명` : ' ' + (g[0].short || g[0].title)) : '', duty].filter(Boolean).join(', ');
   }
-  /* 일정 줄의 숫자: 아직 보지 않은 나의 일정. 이레 안의 섬김, 이번 달 섬김, 봉사자를 챙길 것, 대신 맡는 일. 일정 화면을 열면 지운다 (이 기기에만) */
-  const PLAN = 'nsdhs-hs-plan', planSeen = () => { try { return (JSON.parse(localStorage.getItem(PLAN)) || {})[me()] || []; } catch (e) { return []; } }, planKey = r => [r[1], r[2], (r[4] || {}).kind || ''].join('|');
+  /* 일정 줄의 숫자: 아직 보지 않은 나의 일정. 이레 안의 섬김, 이번 달 섬김, 봉사자를 챙길 것, 대신 맡는 일. 일정 화면을 열면 지운다 */
+  const planKey = r => [r[1], r[2], (r[4] || {}).kind || ''].join('|');
   const inWeek = r => { const d = serveDay(r), t = ymdToday(); return !!d && d >= t && d <= add(t, 7); };
-  const myNew = () => { const s = planSeen(); return SERVE.filter(r => (r[5] || r[4] || r[1] === '이번 달' || inWeek(r)) && !s.includes(planKey(r))); };
-  function planRead() { const a = myNew().map(planKey); if (a.length) try { localStorage.setItem(PLAN, JSON.stringify({ [me()]: planSeen().concat(a).slice(-60) })); } catch (e) {} }
-  /* 새로 올라온 행사도 센다. 이 기기에서 처음 열 때 있던 일정은 본 것으로 치고, 그 뒤에 올라오거나 날짜가 바뀐 것만 새 일정이다 */
-  const EV = 'nsdhs-hs-events', evKey = s => s.date + '|' + s.title, evNow = () => SCHEDULE.filter(s => s.date >= ymdToday()), evSeen = () => { try { return (JSON.parse(localStorage.getItem(EV)) || {})[me()] || null; } catch (e) { return null; } };
-  const evSave = () => { if (SCHEDULE_OK && me()) try { localStorage.setItem(EV, JSON.stringify({ [me()]: evNow().map(evKey) })); } catch (e) {} };
-  const evNew = () => { if (!SCHEDULE_OK) return []; const s = evSeen(); if (!s) { evSave(); return []; } return evNow().filter(x => !s.includes(evKey(x))); };
+  const myPlan = () => SERVE.filter(r => r[5] || r[4] || r[1] === '이번 달' || inWeek(r)), myNew = () => SEEN.ok() ? myPlan().filter(r => !SEEN.has('plan', planKey(r))) : [], planRead = () => SEEN.mark('plan', myPlan().map(planKey));
+  /* 새로 올라온 행사도 센다. 처음 열 때 있던 일정은 본 것으로 치고, 그 뒤에 올라오거나 날짜가 바뀐 것만 새 일정이다 */
+  const evKey = s => s.date + '|' + s.title, evNow = () => SCHEDULE.filter(s => s.date >= ymdToday());
+  const evSave = () => { if (SCHEDULE_OK && me()) SEEN.mark('events', ['-', ...evNow().map(evKey)]); }; // '-': 일정이 없을 때 처음 연 것도 적어 둔다
+  const evNew = () => { if (!SCHEDULE_OK || !SEEN.ok()) return []; if (!SEEN.any('events')) { evSave(); return []; } return evNow().filter(x => !SEEN.has('events', evKey(x))); };
   function go() {
     const box = $('go'), T = term(), D = KidNotes.data(), out = [], row = (h, pic, t, sub, dot, url, todo) => out.push(`<a class="v-go${todo ? ' todo' : ''}" href="${url || '#' + h}">${pic}${dot ? `<em>${dot}</em>` : ''}<b>${t}${sub ? `<small>${sub}</small>` : ''}</b><i aria-hidden="true">›</i></a>`);
     box.hidden = !T || (T.pastor && T.kind === 'lead'); if (box.hidden) return; // 목사님 홈은 pastor-view.js가 그린다
@@ -104,8 +102,8 @@ window.Views = (function () {
   }
   /* 트랙 바로 아래에 늘 보이는 단추. 목사님 글에 안 읽은 것이 있으면 점. 포털은 모든 선생님께 보인다. '국장단 전용' 회의록은 저장소가 국장단에게만 내려 준다 */
   function three() {
-    const T = term(), box = $('three'); box.hidden = !T; if (!T) return; let s = []; try { s = JSON.parse(localStorage.getItem('nsdhs-hs-letters')) || []; } catch (e) {}
-    const n = ((POSTS && POSTS.list) || []).filter(x => !s.includes(x.id)).length, it = (href, pic, t, dot) => `<a href="${href}"><span>${pic}${dot ? '<em></em>' : ''}</span><b>${t}${dot ? `<span class="v-sr">, 새 메시지 ${n}개</span>` : ''}</b></a>`, ic = k => RunIcons.svg(k, 36);
+    const T = term(), box = $('three'); box.hidden = !T; if (!T) return;
+    const n = ((POSTS && POSTS.list) || []).filter(x => SEEN.ok() && !SEEN.has('posts', x.id)).length, it = (href, pic, t, dot) => `<a href="${href}"><span>${pic}${dot ? '<em></em>' : ''}</span><b>${t}${dot ? `<span class="v-sr">, 새 메시지 ${n}개</span>` : ''}</b></a>`, ic = k => RunIcons.svg(k, 36);
     const h = it('pastor-letters.html', '<img src="assets/run/pastor.webp" alt="">', '목사님 메시지', n) + it('lessons.html', ic('book'), '공과공부') + (T.pastor ? it('pastor.html', ic('podium'), '목회자 화면') : '') + it('council.html', ic('whistle'), '국장단 포털'); if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; }
   }
   function links() {
@@ -179,7 +177,7 @@ window.Views = (function () {
   function draw() { title(); if (view() === 'calendar') { planRead(); evSave(); calAdd(); } go(); ring(); journey(); links(); three(); letter1(); if (window.PastorView) PastorView.draw(); if (!sh.hidden) paint(); strip(); below(); }
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
     if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); draw(); scrollTo(0, 0); }
-  addEventListener('hashchange', show); KidNotes.on(draw); show();
+  addEventListener('hashchange', show); KidNotes.on(draw); SEEN.on(() => { if (sh.hidden) draw(); }); show();
   /* 얼굴을 누르면: 짧게 떨리고(안드로이드), 살짝 눌린 것이 보인 다음 열린다. 움직임을 줄인 휴대폰은 바로 연다 */
   function tap(el, go) {
     if (document.querySelector('.hit')) return; if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}

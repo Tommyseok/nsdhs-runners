@@ -246,6 +246,7 @@
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=31"></script>
+<script src="assets/runners-seen.js?v=1"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/runners-duty.js?v=3"></script>
 <script src="assets/runners-banner.js?v=7"></script>
@@ -689,10 +690,10 @@ const bdFull = b => b.cls ? `${b.cls} ${b.name}` : b.pastor ? '목사님' : `${b
 const bdGroups = L => [...L.reduce((m, b) => m.set(b.on, [...(m.get(b.on) || []), b]), new Map()).values()].map(g => ({ day: bdDay(g[0]), now: !g[0].left, who: g.map(bdFull).join(', '), what: g.every(b => b.pastor) ? '생신' : '생일' }));
 async function loadTeacherBirthdays() {
   let L = []; try { L = await (await RunnersNav.auth()).rpc('hs_birthdays') || []; } catch (e) { console.warn('birthdays', e); } if (!Array.isArray(L)) L = [];
-  BDAYS = L.filter(b => !b.me); renderSchedule(); renderBirthdays(window.CURRENT_ME || {}); showBirthdays(L.filter(b => !b.me || !b.left)); // 내 생일은 그날에만
+  BDAYS = L.filter(b => !b.me); renderSchedule(); renderBirthdays(window.CURRENT_ME || {}); await RunnersSeen.ready; showBirthdays(L.filter(b => !b.me || !b.left)); // 내 생일은 그날에만
 }
 function showBirthdays(L) {
-  const KEY = 'nsdhs-hs-bday-seen', id = b => b.on + [...(b.cls || '') + b.name].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36), /* 이름은 휴대폰에 남기지 않는다 */ seen = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } })(), fresh = L.filter(b => !seen.includes(id(b)));
+  const id = b => b.on + [...(b.cls || '') + b.name].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36), /* 이름은 적어 두지 않는다 */ fresh = L.filter(b => !RunnersSeen.has('bdays', id(b)));
   if (!fresh.length || document.getElementById('app-root').dataset.view !== 'home' || document.querySelector('.kn-ed:not([hidden]), .v-sh:not([hidden]), dialog[open]')) return; // 다른 것을 하고 있으면 다음에 열 때
   const me = fresh.find(b => b.me), d = document.createElement('dialog'); d.className = 'v-bday'; d.tabIndex = -1; d.setAttribute('aria-labelledby', 'bd-h');
   const rest = fresh.filter(b => !b.me), rows = fresh.length > 2; // 셋부터는 한 분에 한 줄. 글자는 줄이지 않고 그림을 줄인다
@@ -700,7 +701,7 @@ function showBirthdays(L) {
   const k = Math.round(Date.parse(fresh[0].on) / 86400000) % 3; d.classList.add('k' + k); if (list.length > 1) d.classList.add('many'); if (rows) d.classList.add('rows'); if (fresh.length > 5) d.classList.add('full'); // 날짜마다 세 카드를 돌아가며: 같은 생일은 모두에게 같은 카드
   d.innerHTML = bdCard(k, `<div class="b-tx" id="bd-h">${list.join('')}</div>`, '<button type="button">확인</button>');
   d.onclick = e => { if (e.target === d || e.target.tagName === 'BUTTON') d.close(); }; d.onclose = () => d.remove(); document.body.append(d); d.showModal(); d.focus();
-  try { const y = localDay(-7); localStorage.setItem(KEY, JSON.stringify([...seen.filter(x => x.slice(0, 10) >= y), ...fresh.map(id)])); } catch (e) {} // 띄운 뒤에만 적어 둔다
+  RunnersSeen.mark('bdays', fresh.map(id)); // 띄운 뒤에만 적어 둔다
 }
 /* 생일 카드 세 가지: 케이크 앞에 모인 아이들, 트랙을 달려오는 아이들, 봉투에서 나온 카드 */
 function bdCard(k, text, btn) {
@@ -1247,7 +1248,7 @@ function cumulativeAttRate(name) {
 if (RunnersIn.who() && !goNext()) showApp();
 </script>
 <script src="assets/teacher-faces.js?v=2"></script>
-<script src="assets/home-views.js?v=23"></script>
+<script src="assets/home-views.js?v=24"></script>
 <script src="assets/pastor-view.js?v=3"></script>
 
 

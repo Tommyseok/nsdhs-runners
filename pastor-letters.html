@@ -47,14 +47,15 @@ h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=31"></script>
+<script src="assets/runners-seen.js?v=1"></script>
 <script>
-/* 목사님이 선생님께 쓰는 게시판. 글과 댓글은 저장소(hs_pastor_posts 등)에만 있고, 쓰고 지우는 권한도 저장소가 정한다. 휴대폰에는 읽은 글의 번호만 둔다 */
-const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), M = $('m'), rpc = (f, a) => RunnersAuth.rpc(f, a), SEEN = 'nsdhs-hs-posts';
+/* 목사님이 선생님께 쓰는 게시판. 글과 댓글은 저장소(hs_pastor_posts 등)에만 있고, 쓰고 지우는 권한도 저장소가 정한다. 읽은 표시도 저장소에 사람마다 (runners-seen.js) */
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), M = $('m'), rpc = (f, a) => RunnersAuth.rpc(f, a), SEEN = RunnersSeen;
 const KIND = { say: '전하는 말씀', pray: '함께 기도해 주세요' }, FACE = '<img src="assets/run/pastor.webp" alt="">', BAD = '인터넷을 확인하고 다시 눌러 주세요.';
 const PEN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.2L16 4.8a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z M14 6.8l3.2 3.2"/></svg>', PIC = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 3.5 2.6L16 12l4.5 4"/></svg>';
 let D = null, P = null, W = null, said = '', Y = 0;
-const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN)) || []; } catch (e) { return []; } }, read = id => { const s = seen(); if (!s.includes(id)) try { localStorage.setItem(SEEN, JSON.stringify(s.concat(id).slice(-200))); } catch (e) {} };
-const day = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`, fresh = p => seen().includes(p.id) ? '' : '<span class="nw">새 글</span>', cnt = p => p.n ? `댓글 ${p.n}` : '';
+const read = id => SEEN.mark('posts', [id]);
+const day = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`, fresh = p => !SEEN.ok() || SEEN.has('posts', p.id) ? '' : '<span class="nw">새 글</span>', cnt = p => p.n ? `댓글 ${p.n}` : '';
 const at = () => location.hash.slice(1);
 
 function list() {
@@ -109,6 +110,7 @@ async function load() {
   catch (e) { console.warn('letters', e.code); M.innerHTML = `<h1>목사님 메시지</h1><p class="d" role="alert">불러오지 못했어요. ${BAD}</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>`; $('re').onclick = load; }
 }
 addEventListener('pageshow', e => { if (e.persisted) { M.innerHTML = ''; location.reload(); } });
+SEEN.on(() => { if (D && !at()) list(); });
 RunnersGate.ready.then(load);
 </script>
 </body>
