@@ -31,6 +31,8 @@ window.KidNotes = (function () {
   function look(kid, week) { return (L || []).filter(function (x) { return x.mine && x.student === kid && x.week === week; })[0]; }
   /* 출석과 어긋난 상태는 보이지 않는다 */
   function lookText(kid, week, st) { var x = look(kid, week); return x && kinds(st).indexOf(x.look) >= 0 ? LOOK[x.look] : ''; }
+  /* 대가족의 다른 반 아이 상태. 저장소가 함께 보기로 한 것만 준다 */
+  function famLook(kid, cls, week, st) { var x = (L || []).filter(function (y) { return !y.mine && y.fam && y.student === kid && y.cls === cls && y.week === week; })[0]; return x && kinds(st).indexOf(x.look) >= 0 ? LOOK[x.look] : ''; }
   function looks(kid, week, st) {
     if (!L || !st) return ''; var x = look(kid, week), away = st === 'absent';
     return '<div class="' + (away ? 'kl-w' : 'kl-g') + '" role="group" aria-label="' + esc(kid) + (away ? ' 못 온 이유' : ' 상태') + '">' + kinds(st).map(function (k) { return '<button type="button" data-look="' + k + '" aria-pressed="' + !!(x && x.look === k) + '">' + (away ? '' : '<img src="assets/run/mood/kid-' + k + '.webp" width="288" height="288" alt="">') + '<span>' + LOOK[k] + '</span></button>'; }).join('') + '</div>';
@@ -182,5 +184,5 @@ window.KidNotes = (function () {
     if (b.dataset.knDone) { b.disabled = true; return done(b.dataset.knDone, b.dataset.yes !== '0'); } if (b.dataset.knAgain) { b.disabled = true; return again(b.dataset.knAgain, b.dataset.week); }
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, call: call, justPrayed: justPrayed, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, famLook: famLook, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, call: call, justPrayed: justPrayed, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();

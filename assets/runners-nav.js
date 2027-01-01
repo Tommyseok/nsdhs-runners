@@ -67,8 +67,7 @@
     ] },
     { label: '학생', tab: 'students', items: [
       ['attendance.html', '출석 입력', 'check'],
-      ['students.html', '학생 정보', 'users'],
-      ['contacts.html', '학생 연락처', 'users'],
+      ['contacts.html', '학생 정보', 'users'],
       ['teachers.html', '셀편성', 'grid', keyQ],
       ['relations.html', '관계도', 'link', keyQ],
       ['attendance-overview.html', '전체 출석현황', 'chart'],
@@ -92,6 +91,7 @@
   function tabNow() {
     if (CUR === 'dashboard.html') { var h = location.hash.slice(1).split('/')[0]; if (h === 'journey') return 'teachers'; return TABS.some(function (t) { return t[0] === h; }) ? h : 'home'; }
     if (CAMP && CUR === CAMP.file) return 'calendar';
+    if (CUR === 'students.html') return 'students'; // 예전 상황 메모. 학생 정보 화면 아래에서 연다
     var g = GROUPS.filter(function (g) { return g.tab && g.items.some(function (it) { return it[0] === CUR; }); })[0]; return g ? g.tab : '';
   }
   function tabHref(t) { return CUR === 'dashboard.html' ? '#' + t[0] : BASE + 'dashboard.html' + (t[0] === 'home' ? '' : '#' + t[0]); }
@@ -121,7 +121,7 @@
     users: 'M9 11A3.5 3.5 0 1 0 9 4A3.5 3.5 0 1 0 9 11M3 20Q3 14 9 14Q15 14 15 20M16 4.5Q19.5 5 19.5 8Q19.5 11 16 11M21 20Q21 15.5 17.5 14.5',
     pray: 'M12 20Q4 15 4.5 9.5Q5 5 9 5Q11 5 12 7.5Q13 5 15 5Q19.5 5 19.5 9.5Q20 15 12 20Z', grid: 'M4 7H20M4 12H20M4 17H20'
   };
-  var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'horn', 'lessons.html': 'book', 'worship-duty.html': 'flag',
+  var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'lessons.html': 'book', 'worship-duty.html': 'flag',
     'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'my-info.html': 'shoe', 'serving-roster.html': 'table', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
     'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }

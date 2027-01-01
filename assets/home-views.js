@@ -95,13 +95,13 @@ window.Views = (function () {
   function links() {
     const T = term(), it = (href, ic, t, sub, x) => `<a class="v-l" href="${href}"${x || ''}><span>${ic ? RunIcons.svg(ic, 30) : HANDS}</span><b>${t}</b>${sub || ''}</a>`, key = '?key=' + encodeURIComponent(localStorage.getItem('access_pin') || '');
     $('links-teachers').innerHTML = (T && T.pastor ? it('pastor.html', 'podium', '목회자 화면') : '') + it('prayer.html', '', '함께 기도') + it('serving-roster.html', 'table', '편성표·섬김표') + it('council.html', 'whistle', '국장단 포털');
-    $('links-students').innerHTML = it('contacts.html', 'horn', '연락처') + it('students.html', 'shoe', '학생 정보') + (T && T.kind === 'class' ? `<button type="button" class="v-l" data-hist><span>${RunIcons.svg('watch', 30)}</span><b>지난 출석</b></button>` : it('attendance.html', 'watch', '출석 입력')) + it('relations.html' + key, 'link', '관계도');
+    $('links-students').innerHTML = it('contacts.html', 'shoe', T && T.kind === 'class' ? '우리 반<br>학생 정보' : '학생 정보') + (T && T.kind === 'class' ? `<button type="button" class="v-l" data-hist><span>${RunIcons.svg('watch', 30)}</span><b>지난 출석</b></button>` : it('attendance.html', 'watch', '출석 입력')) + it('relations.html' + key, 'link', '관계도');
   }
 
   /* ---------- 아래에서 올라오는 판 ---------- */
   const sh = document.createElement('div'); sh.className = 'v-sh'; sh.hidden = true; document.body.append(sh); let cur = null, from = null;
   function open(o) { from = document.activeElement; cur = o; sh.hidden = false; document.documentElement.classList.add('vs-on'); history.pushState({ vs: 1 }, ''); paint(true); sh.querySelector('.v-x').focus({ preventScroll: true }); }
-  function shut() { const f = from && (from.dataset.who ? `[data-who="${CSS.escape(from.dataset.who)}"]` : from.dataset.letter ? `[data-letter="${from.dataset.letter}"]` : from.hasAttribute('data-me') ? '[data-me]' : ''); sh.hidden = true; sh.innerHTML = ''; cur = null; document.documentElement.classList.remove('vs-on'); draw(); const b = f && $('ring').querySelector(f); if (b) b.focus({ preventScroll: true }); }
+  function shut() { const f = from && (from.dataset.fk ? `[data-fk="${CSS.escape(from.dataset.fk)}"]` : from.dataset.who ? `[data-who="${CSS.escape(from.dataset.who)}"]` : from.dataset.letter ? `[data-letter="${from.dataset.letter}"]` : from.hasAttribute('data-me') ? '[data-me]' : ''); sh.hidden = true; sh.innerHTML = ''; cur = null; document.documentElement.classList.remove('vs-on'); draw(); const b = f && (from.dataset.fk ? $('fam-go') : $('ring')).querySelector(f); if (b) b.focus({ preventScroll: true }); }
   const close = () => { if (history.state && history.state.vs) history.back(); else shut(); };
   addEventListener('popstate', e => { if (!sh.hidden && !(e.state && e.state.vs)) shut(); });
   const letter = r => `<div class="v-let"><p>${E(r.body)}</p><small>${E(who(r))}${r.at ? ', ' + E(r.at) : ''}${r.only ? '. 나에게만 온 말이에요' : ''}</small></div>`;
@@ -113,6 +113,12 @@ window.Views = (function () {
     } else if (cur.letter != null) {
       const r = L[cur.letter]; if (!r) return close(); read([r]); pic = r.pastor ? PASTOR : face(noteOf(r.by)); name = who(r);
       h = letter(r) + (L.length > 1 ? `<div class="v-pg"><button type="button" data-go="-1"${cur.letter ? '' : ' disabled'} aria-label="앞의 말">‹</button><span>${cur.letter + 1} / ${L.length}</span><button type="button" data-go="1"${cur.letter < L.length - 1 ? '' : ' disabled'} aria-label="다음 말">›</button></div>` : '');
+    } else if (cur.kid) { // 대가족의 다른 반 아이: 이번 주에 만났는지와 함께 보기로 한 기도제목
+      const T = term(), s = T && (T.cells[cur.cls] || []).find(x => x.name === cur.kid); if (!s) return close();
+      const w = week(), st = ((loadAttendanceFromStorage()[w] || {})[s.name] || {}).status || '', look = st ? KidNotes.famLook(s.name, cur.cls, w, st) : '', N = (KidNotes.data() || { list: [] }).list.filter(n => !n.mine && n.fam && n.student === s.name && n.cls === cur.cls && (!n.done || n.week === w)).slice(0, 3);
+      pic = Photos.avatarImg(s.name, s.gender || STUDENT_GENDER[s.name], 108); name = s.name;
+      h = `<p class="v-sub">${E(cur.cls)}${(T.teachers[cur.cls] || []).length ? ', ' + T.teachers[cur.cls].map(t => E(full(t))).join(', ') : ''}</p>${st ? `<p class="v-km ${st === 'absent' ? 'no' : ''}"><b>${KID_ST[st]}</b>${look ? E(look) : ''}</p>` : '<p class="v-sub">이번 주는 아직 적기 전이에요.</p>'}` +
+        (N.length ? '<h3>함께 기도해 주세요</h3>' + N.map(n => `<div class="v-let"><p>${E(n.body)}</p><small>${E(KidNotes.day(n.week))}, ${E(full(n.by))}</small></div>${KidNotes.answer(n)}<div class="v-kb"><button type="button" class="p" data-kn-pray="${n.id}" aria-pressed="${!!n.prayed}">${HANDS}${n.prayed ? '기도하고 있어요' : '기도할게요'}</button><button type="button" data-kn-reply="${n.id}">답 쓰기</button></div>`).join('') : '<p class="v-sub">함께 나눈 기도제목은 아직 없어요.</p>');
     } else {
       const n = cur.who === '목사님' ? null : noteOf(cur.who), T = term(), cell = T && T.order.find(c => (T.teachers[c] || []).includes(cur.who)), my = L.filter(r => who(r) === full(cur.who)); read(my);
       pic = cur.who === '목사님' ? PASTOR : face(n); name = full(cur.who);
@@ -129,7 +135,7 @@ window.Views = (function () {
     if (e.target.closest('[data-x]')) return close(); if (e.target.closest('[data-kid]')) return writeNote('');
     const g = e.target.closest('[data-go]'); if (g) { const d = +g.dataset.go; cur.letter += d; paint(); const b = sh.querySelector(`[data-go="${d}"]:not([disabled])`) || sh.querySelector('[data-go]:not([disabled])'); if (b) b.focus(); return; }
     const m = e.target.closest('[data-mood]'); if (m) return pickMood(m);
-    const p = e.target.closest('[data-kn-pray]'); if (p) setTimeout(() => { const b = sh.querySelector('[data-kn-pray]'); if (b) b.focus({ preventScroll: true }); });
+    const p = e.target.closest('[data-kn-pray]'); if (p) setTimeout(() => { const b = sh.querySelector(`[data-kn-pray="${p.dataset.knPray}"]`); if (b) b.focus({ preventScroll: true }); });
   });
   $('ring').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-me')) open({ me: 1 }); else if (b.dataset.letter) open({ letter: +b.dataset.letter }); else if (b.dataset.who) open({ who: b.dataset.who }); });
   $('links-students').addEventListener('click', e => { if (e.target.closest('[data-hist]')) Hist.open(); });
@@ -153,5 +159,5 @@ window.Views = (function () {
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
     if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); $('view-title').textContent = NAMES[v]; draw(); scrollTo(0, 0); }
   addEventListener('hashchange', show); KidNotes.on(draw); show();
-  return { below, draw, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
+  return { below, draw, kid(n, cls) { open({ kid: n, cls }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
 })();
