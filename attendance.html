@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=2">
-<link rel="stylesheet" href="assets/kid-notes.css?v=11">
+<link rel="stylesheet" href="assets/kid-notes.css?v=12">
 <style>
   /* 출석 입력 — 페이지 전용 (색은 runners.css · runners-run.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
@@ -117,9 +117,10 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-nav.js?v=19"></script>
 <script src="assets/runners-term.js?v=1"></script>
-<script src="assets/kid-notes.js?v=11"></script>
+<script src="assets/covers.js?v=1"></script>
+<script src="assets/kid-notes.js?v=12"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -281,7 +282,7 @@ Object.entries(CELL_STUDENTS).forEach(([c, arr]) => arr.forEach(n => { STUDENT_T
    TERM: undefined 불러오는 중, { wait } 발표 전, { fail } 확인 못 함 (assets/runners-term.js) */
 let TERM, SHOWN_TERM = null;
 const isTerm = week => (week || CURRENT_WEEK || '') >= RunnersTerm.START;
-const myCell = () => isTerm() ? (TERM && TERM.cell) || null : MY && CELL_STUDENTS[MY.cell] ? MY.cell : null;
+const myCell = () => isTerm() ? (TERM && (TERM.cell || Covers.cells(CURRENT_WEEK)[0])) || null : MY && CELL_STUDENTS[MY.cell] ? MY.cell : null;
 function infoOf(name) {
   const n = TERM && TERM.info && TERM.info[name], o = STUDENT_INFO[name];
   return isTerm() ? (n ? { g: n.grade, s: n.gender, la: n.la } : { g: '', s: '' }) : o || { g: '?', s: '?' };
@@ -511,7 +512,7 @@ function renderWeek() {
   const d = new Date(CURRENT_WEEK + 'T00:00:00'); OPEN = ''; ED = null;
   document.getElementById('week-label').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 주일`;
   document.getElementById('week-next').disabled = CURRENT_WEEK >= thisSunday();
-  if (SHOWN_TERM !== isTerm()) { SHOWN_TERM = isTerm(); SELECTED_CELL = myCell(); } // 학기가 바뀌는 주에서는 그 학기의 우리 반으로
+  if (SHOWN_TERM !== isTerm() || (isTerm() && TERM && !TERM.cell)) { SHOWN_TERM = isTerm(); SELECTED_CELL = myCell(); } // 학기가 바뀌는 주에서는 그 학기의 우리 반으로
   renderCellTabs();
   renderStudents();
 }
@@ -586,13 +587,13 @@ document.getElementById('student-list').addEventListener('input', e => { if (ED 
 
 /* 반 고르기: 우리 반만 보는 분께는 맨 아래에 작게, 맡은 반이 없거나 다른 반을 볼 때는 위에 */
 function renderCellTabs() {
-  const tabs = document.getElementById('cell-tabs'), more = document.getElementById('cell-more'), mine = myCell(), e = escapeHtml;
-  const tab = c => `<button type="button" class="cell-tab${c === SELECTED_CELL ? ' active' : ''}" aria-pressed="${c === SELECTED_CELL}" onclick="pickCell('${e(c)}')">${e(c)}${c === mine ? ' 우리 반' : ''}</button>`;
+  const tabs = document.getElementById('cell-tabs'), more = document.getElementById('cell-more'), mine = isTerm() ? TERM && TERM.cell : myCell(), e = escapeHtml;
+  const tab = c => `<button type="button" class="cell-tab${c === SELECTED_CELL ? ' active' : ''}" aria-pressed="${c === SELECTED_CELL}" onclick="pickCell('${e(c)}')">${e(c)}${c === mine ? ' 우리 반' : isTerm() && Covers.cells(CURRENT_WEEK).includes(c) ? (mine ? ' 함께' : ' 대신') : ''}</button>`;
   let top = '', low = '';
   if (isTerm()) {
     if (TERM && TERM.order && TERM.kind !== 'rest') {
-      const rest = TERM.order.filter(c => !TERM.mine.includes(c)), on = rest.includes(SELECTED_CELL), pick = `<select class="cell-pick${on ? ' on' : ''}" aria-label="다른 반 고르기" onchange="pickCell(this.value)"><option value="">${mine ? '다른 반 출석 적기' : '반 고르기'}</option>${rest.map(c => `<option value="${e(c)}"${c === SELECTED_CELL ? ' selected' : ''}>${e(c)} · ${e(TERM.teachers[c].join(', '))}</option>`).join('')}</select>`;
-      if (on || !mine) top = TERM.mine.map(tab).join('') + pick; else { low = pick; if (TERM.mine.length > 1) top = TERM.mine.map(tab).join(''); }
+      const own = [...TERM.mine, ...Covers.cells(CURRENT_WEEK).filter(c => !TERM.mine.includes(c))], rest = TERM.order.filter(c => !own.includes(c)), on = rest.includes(SELECTED_CELL), pick = `<select class="cell-pick${on ? ' on' : ''}" aria-label="다른 반 고르기" onchange="pickCell(this.value)"><option value="">${own.length ? '다른 반 출석 적기' : '반 고르기'}</option>${rest.map(c => `<option value="${e(c)}"${c === SELECTED_CELL ? ' selected' : ''}>${e(c)} · ${e(TERM.teachers[c].join(', '))}</option>`).join('')}</select>`;
+      if (on || !own.length) top = own.map(tab).join('') + pick; else { low = pick; if (own.length > 1) top = own.map(tab).join(''); }
     }
   } else if (mine) { // 26년: 내 반이 먼저, 그 다음 같은 대가족 다른 반
     const l = [mine, ...Object.keys(CELL_FAMILY_MAP).filter(c => c !== mine && CELL_FAMILY_MAP[c] === CELL_FAMILY_MAP[mine])]; if (l.length > 1) top = l.map(tab).join('');
@@ -623,7 +624,7 @@ async function showApp() {
   loadAttendance();
   CURRENT_WEEK = thisSunday(); { const w = location.hash.slice(1); if (/^\d{4}-\d\d-\d\d$/.test(w) && w < CURRENT_WEEK && new Date(w + 'T00:00:00').getDay() === 0) CURRENT_WEEK = w; } // 지난 기록에서 온 주
   renderWeek();
-  RunnersGate.ready.then(() => RunnersTerm.load()).then(T => { TERM = T || { wait: true }; }, e => { console.warn('term', e); TERM = { fail: true }; }).then(() => { if (isTerm()) { SHOWN_TERM = null; renderWeek(); } if (TERM && TERM.mine && TERM.mine.length) KidNotes.load(MY.name).catch(e => { console.warn('notes', e); NOTES_BAD = true; renderStudents(); }); });
+  RunnersGate.ready.then(() => Promise.all([RunnersTerm.load(), Covers.load()])).then(([T]) => { TERM = T || { wait: true }; }, e => { console.warn('term', e); TERM = { fail: true }; }).then(() => { if (isTerm()) { SHOWN_TERM = null; renderWeek(); } if (TERM && TERM.mine && TERM.mine.length) KidNotes.load(MY.name).catch(e => { console.warn('notes', e); NOTES_BAD = true; renderStudents(); }); });
   // Supabase 공유 출석 병합 (다른 선생님이 입력한 것도 반영) 후 재렌더
   try {
     const remote = await Hub.loadAttendance();

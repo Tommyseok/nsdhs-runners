@@ -52,43 +52,50 @@
 
   function keyQ() { try { return '?key=' + encodeURIComponent(localStorage.getItem('access_pin') || ''); } catch (e) { return ''; } }
 
-  // [파일, 이름, 아이콘, 붙일 쿼리 함수]
-  var TABS = [
-    ['dashboard.html', '홈', 'home'],
-    ['attendance.html', '출석', 'check'],
-    ['students.html', '학생', 'users'],
-    ['prayer.html', '기도', 'pray']
-  ];
+  /* 아래 메뉴: 홈, 선생님, 학생, 일정은 모두 dashboard.html 안의 화면이다 (assets/home-views.js) */
+  var TABS = [['home', '홈', 'home'], ['teachers', '선생님', 'users'], ['students', '학생', 'cap'], ['calendar', '일정', 'cal']];
+  // [파일, 이름, 아이콘, 붙일 쿼리 함수]. tab은 그 화면에 있을 때 아래에서 켜지는 칸
   var GROUPS = [
-    { label: '매주', items: [
+    { label: '선생님', tab: 'teachers', items: [
       ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
-      ['attendance.html', '출석 입력', 'check'],
+      ['serving-roster.html', '편성표·섬김표', 'table'],
       ['prayer.html', '함께 기도', 'pray'],
+      ['council.html', '국장단 포털', 'flag'],
+      ['serving.html', '담임·섬김', 'users'],
+      ['meeting-2027.html', '2027 교사총회', 'cal']
+    ] },
+    { label: '학생', tab: 'students', items: [
+      ['attendance.html', '출석 입력', 'check'],
       ['students.html', '학생 정보', 'users'],
       ['contacts.html', '학생 연락처', 'users'],
-      ['lessons.html', '공과공부', 'book'],
-      ['worship-duty.html', '예배위원', 'church']
-    ] },
-    { label: '운영', items: [
-      ['council.html', '국장단 포털', 'flag'],
-      ['meeting-2027.html', '2027 교사총회', 'cal'],
-      ['serving.html', '담임·섬김', 'users'],
-      ['serving-roster.html', '편성표·섬김표', 'table'],
-      ['retreat.html', '수련회 자료', 'flag'],
-      ['menu.html', '메뉴신청', 'cup'],
-      ['2027-1/lineup-studio.html', '2027 1학기 라인업', 'puzzle'],
-      ['lineup-studio.html', '2026 라인업 기록', 'puzzle'],
-      ['term3.html', '새학기 편성', 'vote']
-    ] },
-    { label: '자료', items: [
       ['teachers.html', '셀편성', 'grid', keyQ],
       ['relations.html', '관계도', 'link', keyQ],
       ['attendance-overview.html', '전체 출석현황', 'chart'],
-      ['photos.html', '사진 등록', 'camera'],
+      ['photos.html', '사진 등록', 'camera']
+    ] },
+    { label: '일정', tab: 'calendar', items: [
+      ['lessons.html', '공과공부', 'book'],
+      ['worship-duty.html', '예배위원', 'church'],
+      ['retreat.html', '수련회 자료', 'flag'],
       ['outings.html', '아웃팅', 'map'],
+      ['menu.html', '메뉴신청', 'cup']
+    ] },
+    { label: '지난 자료', items: [
+      ['2027-1/lineup-studio.html', '2027 1학기 라인업', 'puzzle'],
+      ['lineup-studio.html', '2026 라인업 기록', 'puzzle'],
+      ['term3.html', '새학기 편성', 'vote'],
       ['assignments.html', '공개용 편성표', 'table']
     ] }
   ];
+  /* 지금 어느 칸에 있는지 */
+  function tabNow() {
+    if (CUR === 'dashboard.html') { var h = location.hash.slice(1).split('/')[0]; if (h === 'journey') return 'teachers'; return TABS.some(function (t) { return t[0] === h; }) ? h : 'home'; }
+    if (CAMP && CUR === CAMP.file) return 'calendar';
+    var g = GROUPS.filter(function (g) { return g.tab && g.items.some(function (it) { return it[0] === CUR; }); })[0]; return g ? g.tab : '';
+  }
+  function tabHref(t) { return CUR === 'dashboard.html' ? '#' + t[0] : BASE + 'dashboard.html' + (t[0] === 'home' ? '' : '#' + t[0]); }
+  function mark() { var now = tabNow(); state.mount && state.mount.querySelectorAll('[data-tab]').forEach(function (a) { var y = a.getAttribute('data-tab') === now; a.classList.toggle('on', y); if (y) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+  window.addEventListener('hashchange', mark);
   /* 특별 메뉴: 전체 메뉴 맨 위에 크게. 행사가 끝나면 이 줄을 바꾸거나 null로 */
   var CAMP = { file: 'winter27.html', title: '27 겨울수련회', from: '2027-01-29', to: '2027-01-31' };
   function campCard() {
@@ -109,7 +116,7 @@
   var RUN = document.documentElement.getAttribute('data-theme') === 'run' && !!window.RunIcons;
   var RUN_LOGO = '<span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>';
   var RUN_TAB = {
-    home: 'M4 11L12 4.5L20 11V20H14.5V14H9.5V20H4Z', check: 'M5 5H19V19H5ZM8.5 12L11 14.5L16 9.5',
+    home: 'M4 11L12 4.5L20 11V20H14.5V14H9.5V20H4Z', cap: 'M2.5 9.5L12 5L21.5 9.5L12 14ZM6.5 11.5V16.5Q12 20 17.5 16.5V11.5M21.5 9.5V15', cal: 'M4.5 6H19.5V20H4.5ZM4.5 10.5H19.5M8.5 3.5V7.5M15.5 3.5V7.5', check: 'M5 5H19V19H5ZM8.5 12L11 14.5L16 9.5',
     users: 'M9 11A3.5 3.5 0 1 0 9 4A3.5 3.5 0 1 0 9 11M3 20Q3 14 9 14Q15 14 15 20M16 4.5Q19.5 5 19.5 8Q19.5 11 16 11M21 20Q21 15.5 17.5 14.5',
     pray: 'M12 20Q4 15 4.5 9.5Q5 5 9 5Q11 5 12 7.5Q13 5 15 5Q19.5 5 19.5 9.5Q20 15 12 20Z', grid: 'M4 7H20M4 12H20M4 17H20'
   };
@@ -117,7 +124,8 @@
     'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'serving-roster.html': 'table', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
     'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
-  function menuIc(it) { return RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
+  var HANDS = '<svg class="run-ic" width="28" height="28" viewBox="0 0 24 24" fill="#1F72A3" aria-hidden="true"><path d="M11.5 2.6C10.3 2.5 9.7 3.4 9.5 4.5L8.5 10.3C8.3 11.4 7.8 12.2 7 13L4.4 15.4L8.3 20L10.6 17.8C11.2 17.2 11.5 16.6 11.5 15.7Z"/><path d="M12.5 2.6C13.7 2.5 14.3 3.4 14.5 4.5L15.5 10.3C15.7 11.4 16.2 12.2 17 13L19.6 15.4L15.7 20L13.4 17.8C12.8 17.2 12.5 16.6 12.5 15.7Z"/><g fill="none" stroke="#1F72A3" stroke-width="1.9" stroke-linecap="round"><path d="M3.2 16.6L7.1 21.2"/><path d="M20.8 16.6L16.9 21.2"/></g></svg>';
+  function menuIc(it) { return RUN && it[0] === 'prayer.html' ? HANDS : RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
 
   var state = { disabled: {}, user: null, mount: null, tabsOnly: false };
 
@@ -180,14 +188,17 @@
     e.preventDefault(); if (!document.querySelector('.run-verse.verse-enter')) verse(a.href);
   });
   window.addEventListener('pageshow', function (e) { var v = e.persisted && document.querySelector('.run-verse.verse-enter'); if (v) { v.remove(); tint('#EFF5F8'); } }); // 뒤로 돌아왔을 때 남지 않게
-  function finRow() { // 입력하는 화면에는 넣지 않는다
-    if (!RUN || !readUser() || FIN_ON.indexOf(CUR) < 0) return '';
-    return '<div class="run-apps"><nav aria-label="프로그램 바꾸기"><b aria-current="true">경주자</b><a href="' + finHref('/') + '">데나리온</a></nav><a class="run-receipt" href="' + finHref('/receipts/new') + '">영수증 올리기</a></div>';
+  function brand() { // 왼쪽 위. 로그인한 선생님의 첫 화면들에는 두 이름을 나란히, 입력하는 화면에는 로고만
+    var home = '<a class="r-brand" href="' + BASE + 'dashboard.html"';
+    if (!RUN) return home + '><span class="r-lane"></span>Runners</a>';
+    if (!readUser() || FIN_ON.indexOf(CUR) < 0) return home + ' aria-label="내수동 교회 고등부 경주자 RUNNERS, 홈으로">' + RUN_LOGO + '</a>';
+    return '<div class="run-tg" role="group" aria-label="경주자와 데나리온"><a href="' + BASE + 'dashboard.html" aria-current="true" aria-label="RUNNERS 경주자, 홈으로">RUNNERS</a><a href="' + finHref('/') + '" aria-label="DENARION 데나리온으로 가기">DENARION</a></div>';
   }
-  function finGroup() {
+  function finGroup() { // 전체 메뉴의 맨 위: 영수증과 데나리온
     if (!readUser() || CUR.indexOf('2027-1/') === 0) return '';
-    var won = '<span aria-hidden="true" style="display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#5B2A9D;color:#fff;font-size:15px;font-weight:800">₩</span>';
-    return '<div class="r-sheet-g">데나리온 (회계)</div><div class="r-sheet-grid"><a href="' + finHref('/receipts/new') + '">' + won + '영수증 올리기</a><a href="' + finHref('/receipts') + '">' + won + '내 영수증</a></div>';
+    var rc = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5B2A9D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h14v17l-2.33-1.7-2.33 1.7L12 18.8l-2.34 1.7-2.33-1.7L5 20.5zM8.3 7.8l1.75 5.4L12 7.8l1.95 5.4L15.7 7.8M7.8 10.3h8.4"/></svg>',
+      won = '<span aria-hidden="true" style="display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#5B2A9D;color:#fff;font-size:15px;font-weight:800">₩</span>';
+    return '<div class="r-sheet-g">영수증과 회계</div><div class="r-sheet-grid"><a href="' + finHref('/receipts/new') + '">' + rc + '영수증 올리기</a><a href="' + finHref('/') + '">' + won + '데나리온</a></div>';
   }
   function setAlarm(n) {
     try { localStorage.setItem(ALARM, n || 0); } catch (e) {}
@@ -241,26 +252,22 @@
   function render() {
     var m = state.mount; if (!m) return;
     var u = readUser();
-    var tabOnMore = !TABS.some(function (t) { return on(t[0]); });
+    var now = tabNow(), link = function (t, h) { return '<a href="' + tabHref(t) + '" data-tab="' + t[0] + '"' + (t[0] === now ? ' class="on" aria-current="page"' : '') + '>' + h + '</a>'; }, tabOnMore = !now && !on('alarms.html');
 
     var top = state.tabsOnly ? '' :
       '<header class="r-top"><div class="r-wrap">' +
-        '<a class="r-brand" href="' + BASE + 'dashboard.html"' + (RUN ? ' aria-label="내수동 교회 고등부 경주자 RUNNERS, 홈으로">' + RUN_LOGO : '><span class="r-lane"></span>Runners') + '</a>' +
+        brand() +
         '<nav class="r-topnav" aria-label="주요 메뉴">' +
-          TABS.filter(function (t) { return !off(t); }).map(function (t) {
-            return '<a href="' + href(t) + '"' + (on(t[0]) ? ' class="on" aria-current="page"' : '') + '>' + t[1] + '</a>';
-          }).join('') +
+          TABS.map(function (t) { return link(t, t[1]); }).join('') +
           '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>전체 메뉴</button>' +
         '</nav>' +
-        '<div class="r-me">' + (RUN ? (u ? '<button type="button" class="run-me" data-r-open aria-label="전체 메뉴">' + (isPastor() ? '목사님' : esc(u.name) + ' 쌤') + '</button>' + bell() : '') + '</div>' : (u ? '<span class="r-me-name">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
+        '<div class="r-me">' + (RUN ? (u ? bell() : '') + '</div>' : (u ? '<span class="r-me-name">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
           '<button type="button" class="r-avatar" data-r-open aria-label="전체 메뉴">' + (u ? esc(u.name.charAt(0)) : ic('grid', 18)) + '</button></div>') +
-      '</div>' + finRow() + '</header>';
+      '</div></header>';
 
     var tabs = '<nav class="r-tabs" aria-label="하단 메뉴">' +
-      TABS.filter(function (t) { return !off(t); }).map(function (t) {
-        return '<a href="' + href(t) + '"' + (on(t[0]) ? ' class="on" aria-current="page"' : '') + '>' + tabIc(t[2]) + t[1] + '</a>';
-      }).join('') +
-      '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>' + tabIc('grid') + '전체</button>' +
+      TABS.map(function (t) { return link(t, '<em>' + tabIc(t[2]) + '</em>' + t[1]); }).join('') +
+      '<button type="button" data-r-open' + (tabOnMore ? ' class="on"' : '') + '>' + '<em>' + tabIc('grid') + '</em>전체</button>' +
     '</nav>';
 
     var groups = GROUPS.map(function (g) {
@@ -279,7 +286,7 @@
         '<div class="r-sheet-grip"></div>' +
         '<div class="r-sheet-head"><b>전체 메뉴</b>' + (u ? '<span class="r-sheet-who">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
           '<button type="button" class="r-sheet-close" data-r-close aria-label="닫기">' + ic('close', 18) + '</button></div>' +
-        campCard() + finGroup() + groups +
+        finGroup() + campCard() + groups +
         ((u || !STANDALONE) ? '<div class="r-sheet-foot r-sheet-foot-wrap">' +
           (STANDALONE ? '' : '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('phone', 18) + '홈 화면에 앱 추가</a>') +
           (u && state.push === 'ios' ? '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('bell', 18) + PUSH_LABEL.ios + '</a>' : '') +

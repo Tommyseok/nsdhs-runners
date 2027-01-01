@@ -13,7 +13,7 @@
 <title>Runners · 내 소개</title>
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
-<link rel="stylesheet" href="assets/runners-run.css?v=8">
+<link rel="stylesheet" href="assets/runners-run.css?v=9">
 <style>
   [hidden] { display: none !important; }
   .m-sub { margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: var(--r-muted); }
@@ -80,7 +80,7 @@
 </main>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=17"></script>
+<script src="assets/runners-nav.js?v=19"></script>
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-contact.js?v=2"></script>
@@ -126,7 +126,7 @@ function showContact(edit) {
   $('cal-l').textContent = b ? '양력·음력' : '생일이 양력인가요, 음력인가요?';
   $('birth').value = (ME.birthday || '').replace(/-/g, '.'); $('phone').value = C.phoneText(ME.phone);
   document.querySelectorAll('[name=cal]').forEach(x => { x.checked = x.value === ME.calendar; });
-  $('c-sub').textContent = '본인과 총무만 볼 수 있어요. ' + (edit ? '' : no.length === 3 || (!ME.birthday && !ME.phone) ? '적어 주세요.' : no.length ? '빠진 것만 채워 주세요.' : ME.checked ? '' : '다르면 고쳐 주세요.');
+  $('c-sub').textContent = '전화번호는 본인과 총무만 볼 수 있어요. 생일은 그 주에 선생님들 첫 화면에 날짜만 나와요. ' + (edit ? '' : no.length === 3 || (!ME.birthday && !ME.phone) ? '적어 주세요.' : no.length ? '빠진 것만 채워 주세요.' : ME.checked ? '' : '다르면 고쳐 주세요.');
 }
 $('c-edit').onclick = () => { msg('c-msg', ''); showContact(true); $('birth').focus(); };
 $('c-form').onsubmit = async e => {
