@@ -26,7 +26,7 @@ window.RunnersBanner = (function () {
     if (u) { a.href = u; if (/^https/.test(u)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } }
     a.style.background = t[1]; a.style.color = t[2];
     if (n) a.append(el('span', 'tg', n)); a.append(el('b', '', b.title)); if (b.sub) a.append(el('span', 'sb', b.sub)); if (b.starts) a.append(el('span', 'dt', when(b)));
-    if (b.more) a.append(el('span', 'sb ml', b.more)); var i = el('i'); i.setAttribute('aria-hidden', 'true'); p[1].forEach(function (x) { var m = el('img'); m.src = R + x + '.webp'; m.alt = ''; i.append(m); }); a.append(i); return a;
+    if (b.more) a.append(el('span', 'sb ml', b.more)); var i = el('i'); i.setAttribute('aria-hidden', 'true'); p[1].forEach(function (x) { var m = el('img'); if (/^ask\//.test(x)) m.srcset = R + x + '-s.webp 1x, ' + R + x + '.webp 2x'; m.src = R + x + '.webp'; m.alt = ''; i.append(m); }); a.append(i); return a;
   }
   function style() { if (document.getElementById('bn-css')) return; var s = el('style'); s.id = 'bn-css'; s.textContent = CSS; document.head.append(s); }
   /* 누르면 반응을 보여 주고 곧바로 연다. 돌아오거나 화면이 안 열리면 원래대로 */

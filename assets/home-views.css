@@ -182,3 +182,6 @@ dialog.v-bday { width: min(100% - 48px, 342px); max-height: calc(100% - 32px); b
 @media (max-width: 359px) { .v-bday .b-pp circle { display: none; } .v-bday li { gap: 8px; font-size: 18px; } .v-bday li span { min-width: 78px; } }
 /* 배너: 박스 표시(내 섬김, 남은 날)는 제목 위. 작은 폰에서는 세 줄이 홈 높이를 넘지 않게 좁힌다 */
 @media (max-width: 380px) { #app-root .bn-s { gap: 2px 7px; padding-top: 5px; padding-bottom: 5px; } #app-root .bn-s b { line-height: 1.2; } #app-root .bn-s .tg { line-height: 1.3; font-size: 11.5px; } #app-root .bn-s[href*="worship-duty.html?id="] .sb { padding: 3px 11px 3px 12px; line-height: 1.3; } }
+/* 선생님 화면의 나: 안 적었으면 적어 달라는 말, 적었으면 내용 보기 */
+.v-t.me { width: 116px; margin-left: -58px; } .v-t.me .nm { padding: 2px 11px 5px; border-radius: 14px; line-height: 1.25; } .v-t.me .nm:not(:has(small)) { padding: 2px 16px 3px; } .v-t.me small { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.3; letter-spacing: -.04em; white-space: nowrap; }
+.v-sh .s-ch { margin: 8px 0 12px; font-size: 14.5px; color: #43525B; } .v-sh .s-now { padding: 16px 18px; border-radius: 18px; background: #F0F3F5; text-align: left; white-space: pre-wrap; }

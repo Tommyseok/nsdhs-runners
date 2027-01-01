@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=9">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=2">
+<link rel="stylesheet" href="assets/home-views.css?v=3">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -276,7 +276,7 @@
 <script src="assets/runners-nav.js?v=19"></script>
 <script src="assets/runners-term.js?v=1"></script>
 <script src="assets/runners-duty.js?v=2"></script>
-<script src="assets/runners-banner.js?v=6"></script>
+<script src="assets/runners-banner.js?v=7"></script>
 <script src="assets/kid-notes.js?v=12"></script>
 <script src="assets/covers.js?v=1"></script>
 <script>
@@ -805,11 +805,11 @@ function localDay(n) { return new Date(Date.now() + 9 * 3600000 + n * 86400000).
 const isOther = n => !(KidNotes.data() || {}).pastor && !n.mine && !n.student && n.week === getRecentWeeks(1)[0];
 const EYE = k => `data-kid="${escapeHtml(k)}"`;
 /* 안부 고르기. 홈과 선생님 화면(나를 누르면)에서 함께 쓴다 */
-function selfHtml() {
+function selfHtml(sheet) { // sheet: 선생님 화면에서 '나'를 눌러 연 판
   const D = KidNotes.data(), week = getRecentWeeks(1)[0], now = KidNotes.mine('').find(n => n.week === week), d = KidNotes.draft('', week), f = D && KidNotes.famOf(D.self || CURRENT_ME.cell), fam = !!f && (now ? now.fam : !d || !!d.fam), mood = now && MOOD.includes(now.body);
-  const more = `<button type="button" ${EYE('')}>${d ? '쓰던 글 이어 쓰기' : mood ? MORE[now.body][1] : now ? '고치기' : '내 이야기 적기'}</button>`;
+  const more = `<button type="button" ${EYE('')}>${d ? '쓰던 글 이어 쓰기' : mood ? MORE[now.body][1] : now ? (sheet ? '내용 바꾸기' : '고치기') : '내 이야기 적기'}</button>`;
   const moods = `<div class="s-mood" role="group" aria-label="이번 주 안부">${MOOD.map(t => `<button type="button" data-mood="${t}" aria-pressed="${!!now && now.body === t}"${D ? '' : ' disabled'}>${KidNotes.mood(t)}<span>${t}</span></button>`).join('')}</div>`, see = `<p class="s-see">${now ? '' : '누르시면 '}${escapeHtml(KidNotes.seeText(f, fam))}.</p>`;
-  return !now ? `${moods}<div class="s-an no"><div class="s-tx">${see}</div>${d ? `<div class="s-b">${more}</div>` : ''}</div>` : mood ? `${moods}<div class="s-an"><div class="s-tx"><p>${MORE[now.body][0]}</p>${see}</div><div class="s-b">${more}</div></div>` : `<p class="s-now">${escapeHtml(now.body)}</p><div class="s-b">${more}</div>${see}`;
+  return !now ? `${moods}<div class="s-an no"><div class="s-tx">${see}</div>${d ? `<div class="s-b">${more}</div>` : ''}</div>` : mood ? `${moods}${sheet ? '<p class="s-ch">다른 얼굴을 누르시면 안부가 바뀌어요.</p>' : ''}<div class="s-an"><div class="s-tx"><p>${MORE[now.body][0]}</p>${see}</div><div class="s-b">${more}</div></div>` : `<p class="s-now">${escapeHtml(now.body)}</p><div class="s-b">${more}</div>${see}`;
 }
 function renderSelf() {
   const root = document.getElementById('app-root'), box = document.getElementById('self'), past = document.getElementById('past'), D = KidNotes.data(), T = TERM && TERM.order ? TERM : null, me = CURRENT_ME;
@@ -1372,7 +1372,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
 </script>
-<script src="assets/home-views.js?v=1"></script>
+<script src="assets/home-views.js?v=2"></script>
 
 
 </body>

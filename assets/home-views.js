@@ -13,7 +13,8 @@ window.Views = (function () {
   /* 홈의 줄에 겹쳐 놓는 얼굴 셋. 처음 보일 때만 왼쪽에서 하나씩 들어와 모인다. 도중에 다시 그려도 이어지게 지난 시간을 뺀다 */
   const CAME = {};
   function pile(key, faces) { const t = Date.now() - (CAME[key] = CAME[key] || Date.now()); return `<span class="v-st pl${t < 1500 ? ' in' : ''}" style="--e:${-t}ms">${faces.join('')}</span>`; }
-  const moodFaces = l => [...new Set([...l.map(n => KidNotes.mood(n.body) ? n.body : '기도가 필요해요'), '잘 지냈어요', '기도가 필요해요', '조금 지쳤어요'])].slice(0, 3).map(t => face({ body: t })), kidFaces = l => l.slice(0, 3).map(s => Photos.avatarImg(s.name, s.gender, 46));
+  const small = h => devicePixelRatio < 1.5 ? h.replace('.webp"', '-s.webp"') : h; // PC 화면의 작은 자리에는 미리 줄인 그림. 큰 그림을 그 자리에서 줄이면 선이 깨진다
+  const moodFaces = l => [...new Set([...l.map(n => KidNotes.mood(n.body) ? n.body : '기도가 필요해요'), '잘 지냈어요', '기도가 필요해요', '조금 지쳤어요'])].slice(0, 3).map(t => small(face({ body: t }))), kidFaces = l => l.slice(0, 3).map(s => Photos.avatarImg(s.name, s.gender, 46));
   const term = () => typeof TERM !== 'undefined' && TERM && TERM.order ? TERM : null, week = () => getRecentWeeks(1)[0];
   let W = ''; // 선생님 화면에서 보고 있는 주(주소에 적힌 주일). 비면 이번 주
   const at = () => W || week(), add = (w, n) => RunnersDuty.add(w, n), START = RunnersTerm.START;
@@ -70,7 +71,7 @@ window.Views = (function () {
     const spot = (n, i) => { // 목사님은 맨 위, 나머지는 양옆으로 내려간다. 한 분이 남으면 맨 아래
       const y = i ? 104 + Math.floor((i - 1) / 2) * 142 : 0, x = !i || (i === l.length - 1 && i % 2) ? 'c' : i % 2 ? 'l' : 'r', has = P.has(n), nu = L.some(r => isNew(r) && who(r) === full(n));
       return `<button type="button" class="v-t ${x}${has ? ' on' : ''}" style="top:${x === 'c' && i ? 104 + pairs * 142 : y}px" data-who="${E(n)}">${i ? face(noteOf(n)) : PASTOR}${has ? `<u>${HANDS}</u>` : ''}${nu ? `<s>${line(MAIL, 2)}<span class="v-sr">새로 온 말이 있어요</span></s>` : ''}<span class="nm">${has ? `<b>${E(full(n))}이</b> 나를 위해 기도하고 있어요` : `<b>${E(full(n))}</b>`}</span></button>`; };
-    box.innerHTML = `<div class="v-ring" style="height:${H}px"><i class="v-track" aria-hidden="true"></i><div class="v-wk"><b>${+w.slice(5, 7)}월 ${+w.slice(8)}일</b>${no > 0 ? `<span>${no}주차</span>` : ''}${W ? '<a href="#teachers">이번 주로</a>' : ''}</div><button type="button" class="v-t me" data-me>${face(my)}<span class="nm"><b>나</b></span></button>${l.map(spot).join('')}</div>` +
+    box.innerHTML = `<div class="v-ring" style="height:${H}px"><i class="v-track" aria-hidden="true"></i><div class="v-wk"><b>${+w.slice(5, 7)}월 ${+w.slice(8)}일</b>${no > 0 ? `<span>${no}주차</span>` : ''}${W ? '<a href="#teachers">이번 주로</a>' : ''}</div><button type="button" class="v-t me" data-me>${face(my)}<span class="nm"><b>나</b>${my ? '<small>내가 작성한<br>내용 보기</small>' : W ? '' : '<small>안부를 고르고<br>적어 주세요</small>'}</span></button>${l.map(spot).join('')}</div>` +
       (L.length ? `<h2 class="v-h2">나에게 온 말</h2><div class="v-ml">${L.map((r, i) => `<button type="button" data-letter="${i}" class="${isNew(r) ? 'new' : ''}">${line(MAIL, 1.6)}<b>${E(r.pastor ? '목사님' : r.by)}</b><small>${E(r.at || '')}</small></button>`).join('')}</div>` : '');
   }
   /* 지난 주 돌아보기: 맨 아래, 메뉴 바로 위. 다 읽은 뒤에 닿는다 */
@@ -103,8 +104,8 @@ window.Views = (function () {
   function paint(first) {
     if (!cur) return; const top = (sh.querySelector('.v-in') || {}).scrollTop || 0, L = letters(); let pic, name, h = '';
     if (cur.me) {
-      const my = mine(at())[0], P = [...prayers().keys()]; pic = face(my); name = W ? `${+W.slice(5, 7)}월 ${+W.slice(8)}일의 나` : '이번 주 어떠셨어요?';
-      h = `${W ? (my ? `<p class="v-mood txt">${E(my.body)}</p>` : '<p class="v-sub">이 주에 적은 안부가 없어요.</p>') : `<div class="v-self h-self"><div>${selfHtml()}</div></div>`}${P.length ? `<h3>나를 위해 기도하고 있는 분</h3><ul class="v-pr">${P.map(n => `<li>${HANDS}${E(full(n))}</li>`).join('')}</ul>` : ''}`;
+      const my = mine(at())[0], P = [...prayers().keys()]; pic = face(my); name = W ? `${+W.slice(5, 7)}월 ${+W.slice(8)}일의 나` : my ? '내가 작성한 내용' : '이번 주 어떠셨어요?';
+      h = `${W ? (my ? `<p class="v-mood txt">${E(my.body)}</p>` : '<p class="v-sub">이 주에 적은 안부가 없어요.</p>') : `<div class="v-self h-self"><div>${selfHtml(true)}</div></div>`}${P.length ? `<h3>나를 위해 기도하고 있는 분</h3><ul class="v-pr">${P.map(n => `<li>${HANDS}${E(full(n))}</li>`).join('')}</ul>` : ''}`;
     } else if (cur.letter != null) {
       const r = L[cur.letter]; if (!r) return close(); read([r]); pic = r.pastor ? PASTOR : face(noteOf(r.by)); name = who(r);
       h = letter(r) + (L.length > 1 ? `<div class="v-pg"><button type="button" data-go="-1"${cur.letter ? '' : ' disabled'} aria-label="앞의 말">‹</button><span>${cur.letter + 1} / ${L.length}</span><button type="button" data-go="1"${cur.letter < L.length - 1 ? '' : ' disabled'} aria-label="다음 말">›</button></div>` : '');
