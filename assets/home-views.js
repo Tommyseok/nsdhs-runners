@@ -108,7 +108,8 @@ window.Views = (function () {
   function links() {
     const T = term(), it = (href, ic, t, sub, x) => `<a class="v-l" href="${href}"${x || ''}><span>${ic ? RunIcons.svg(ic, 30) : HANDS}</span><b>${t}</b>${sub || ''}</a>`;
     $('links-teachers').innerHTML = (T && T.pastor ? it('pastor.html', 'podium', '목회자 화면') : '') + (T && T.admin ? it('council.html', 'whistle', '국장단 포털') : '');
-    $('links-students').innerHTML = it('contacts.html', 'shoe', T && T.kind === 'class' ? '우리 반<br>학생 정보' : '학생 정보') + it('members.html', 'cup', '전체 구성원'); // 지난 출석과 관계도는 전체 메뉴에
+    const pic = (href, k, t) => `<a class="v-l" href="${href}"><span>${RunnersNav.art(k, 38)}</span><b>${t}</b></a>`, fam = T && RunnersTerm.families(T.order, T.teachers).some(f => f.lead && f.lead === T.name && f.cells.length > 1);
+    $('links-students').innerHTML = (T && T.kind === 'class' ? pic('contacts.html', 'one', fam ? '우리 대가족<br>학생 정보' : '우리 반<br>학생 정보') : '') + pic('members.html', 'all', '전체 구성원'); // 반이 없는 분은 전체 구성원만. // 지난 출석과 관계도는 전체 메뉴에
     if (T) try { const c = me() + '|' + (T.kind === 'class' ? 1 : 0); if (localStorage.getItem('nav_class') !== c) { localStorage.setItem('nav_class', c); RunnersNav.refresh(); } } catch (e) {}
     if (T && hash()[1] === 'past' && view() === 'students') { history.replaceState(null, '', '#students'); if (T.kind === 'class') Hist.open(); } // 전체 메뉴의 지난 출석
   }

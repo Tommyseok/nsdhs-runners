@@ -56,6 +56,9 @@
   var TABS = [['home', '홈', 'home'], ['teachers', '선생님', 'users'], ['students', '학생', 'cap'], ['calendar', '일정', 'cal']];
   // [파일, 이름, 아이콘, 붙일 쿼리 함수]. tab은 그 화면에 있을 때 아래에서 켜지는 칸
   var GROUPS = [
+    { label: '내 정보', tab: 'teachers', items: [
+      ['my-info.html', '내 정보 수정하기', 'users']
+    ] },
     { label: '선생님', tab: 'teachers', items: [
       ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
       ['serving-roster.html', '편성표·섬김표', 'table'],
@@ -64,12 +67,11 @@
       ['prayer.html', '함께 기도', 'pray'],
       ['council.html', '국장단 포털', 'flag', null, 'staff'],
       ['serving.html', '담임·섬김', 'users'],
-      ['meeting-2027.html', '2027 교사총회', 'cal'],
-      ['my-info.html', '내 소개', 'users']
+      ['meeting-2027.html', '2027 교사총회', 'cal']
     ] },
     { label: '학생', tab: 'students', items: [
       ['attendance.html', '출석 입력', 'check'],
-      ['contacts.html', '학생 정보', 'users'],
+      ['contacts.html', '우리 반 학생 정보', 'users', null, 'class'],
       ['members.html', '전체 구성원', 'users'],
       ['dashboard.html#students/past', '지난 출석', 'cal', null, 'class'],
       ['attendance-overview.html', '전체 출석현황', 'chart']
@@ -130,7 +132,11 @@
     'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'dashboard.html#students/past': 'watch', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
   var HANDS = '<svg class="run-ic" width="28" height="28" viewBox="0 0 24 24" fill="#1F72A3" aria-hidden="true"><path d="M11.5 2.6C10.3 2.5 9.7 3.4 9.5 4.5L8.5 10.3C8.3 11.4 7.8 12.2 7 13L4.4 15.4L8.3 20L10.6 17.8C11.2 17.2 11.5 16.6 11.5 15.7Z"/><path d="M12.5 2.6C13.7 2.5 14.3 3.4 14.5 4.5L15.5 10.3C15.7 11.4 16.2 12.2 17 13L19.6 15.4L15.7 20L13.4 17.8C12.8 17.2 12.5 16.6 12.5 15.7Z"/><g fill="none" stroke="#1F72A3" stroke-width="1.9" stroke-linecap="round"><path d="M3.2 16.6L7.1 21.2"/><path d="M20.8 16.6L16.9 21.2"/></g></svg>';
-  function menuIc(it) { return RUN && it[0] === 'prayer.html' ? HANDS : RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
+  /* 우리 반은 학생 한 명, 전체 구성원은 여럿이 모인 그림 */
+  var P1 = function (x, y, k, top, hair) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')" stroke="#17171A" stroke-width="' + (2 / k).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round"><path d="M-19 27Q-19 9 0 9Q19 9 19 27Z" fill="' + top + '"/><path d="M-5 9L0 15L5 9Z" fill="#fff"/><circle cx="0" cy="-5" r="12" fill="#fff"/><path d="M-12 -5Q-13 -18 0 -18Q13 -18 12 -5Q7 -6 4 -11Q-2 -6 -12 -5Z" fill="' + hair + '"/></g>'; };
+  var ART = { one: P1(32, 29, 1.12, '#1F719F', '#17171A'), all: P1(17, 25, .74, '#fff', '#8A5A3C') + P1(47, 25, .74, '#E0483E', '#17171A') + P1(32, 38, .84, '#1F719F', '#17171A') };
+  function art(k, s) { return '<svg class="run-ic" width="' + s + '" height="' + s + '" viewBox="2 2 60 60" aria-hidden="true">' + ART[k] + '</svg>'; }
+  function menuIc(it) { if (RUN && it[0] === 'contacts.html') return art('one', 28); if (RUN && it[0] === 'members.html') return art('all', 28); return RUN && it[0] === 'prayer.html' ? HANDS : RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
 
   var state = { disabled: {}, user: null, mount: null, tabsOnly: false };
 
@@ -493,7 +499,7 @@
     setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) movePush().then(pushState); },
     auth: auth, setAlarm: setAlarm, readAlarm: function (what) { return alarmCall('hs_inbox_read', what); },
     back: function (name, go) { BACK = name ? [name, go] : null; backBar(); },
-    refresh: render, open: open, close: close, icon: ic, base: BASE, onLogout: null
+    art: art, refresh: render, open: open, close: close, icon: ic, base: BASE, onLogout: null
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();

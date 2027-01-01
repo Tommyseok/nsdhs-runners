@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <style>
+.hd .up.ro-ph{cursor:default}.hd .up.ro-ph img{display:block}
+.nt{margin:10px 0 14px;padding:13px 16px;border-radius:16px;background:#EEF4F8;font-size:15.5px;line-height:1.6;color:#33414A}.nt a{color:var(--r-accent-ink);font-weight:700}.ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.ch button{min-height:44px;padding:0 15px;border:0;border-radius:14px;background:#EEF3F5;color:#37444D;font:inherit;font-size:15.5px;font-weight:600;cursor:pointer}.ch button[aria-pressed=true]{background:#1F72A3;color:#fff}
 [hidden]{display:none!important}body{word-break:keep-all}#m{padding-top:14px;padding-bottom:40px;max-width:720px}
 h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:0 0 14px;font-size:15px;line-height:1.65;color:var(--r-muted)}
 .bk{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--r-accent-ink);cursor:pointer}
@@ -54,7 +56,7 @@ dl{margin:0}.at{margin:0 2px 16px;font-size:13.5px;color:var(--r-muted)}
 <main class="r-wrap" id="m"><p class="d">불러오는 중</p></main>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=24"></script>
+<script src="assets/runners-nav.js?v=25"></script>
 <script src="assets/runners-contact.js"></script>
 <script src="assets/contacts-sheet.js?v=2"></script>
 <script src="assets/contacts-old.js?v=1"></script>
@@ -69,6 +71,14 @@ const pic = s => { const v = VER[hex(s.name)]; return v ? RunnersAuth.client.sto
 const SV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, PEN = SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>'), CAM = SV('<path d="M4 8h3.5L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.200"/>');
 const face = s => `<img class="ph" src="${esc(pic(s))}" data-f="${esc(RunFaces.by(s.name, s.sex))}" alt="" loading="lazy">`;
 const miss = s => [['번호', s.phone], ['부모님', s.parents.length], ['학교', s.school], ['생일', s.birthday], ['주소', s.address], ['사진', VER[hex(s.name)]]].filter(x => !x[1]).map(x => x[0]); // 비어 있는 칸
+/* 보이는 범위: 반을 맡은 분은 맡은 반(총무도), 대가족장은 대가족 모든 반, 반이 없는 목사님과 부장집사님은 전체. 무엇을 볼 수 있는지는 저장소가 정한다 */
+const mine = () => D.mine || [], lead = () => (D.lead || []).length > 1, every = () => D.all && !mine().length, seen = () => D.all && mine().length ? D.list.filter(s => mine().includes(s.cls)) : D.list, can = s => s.edit !== false;
+const span = l => { const n = l.filter(c => /^\d+반$/.test(c)), x = l.filter(c => !/^\d+반$/.test(c)), a = n.map(c => parseInt(c)), run = a.length > 1 && a.every((v, i) => !i || v === a[i - 1] + 1); return [run ? `${n[0]}부터 ${n[n.length - 1]}까지` : n.join(', '), x.join(', ')].filter(Boolean).join(', '); };
+function notice() {
+  if (!D.me || every()) return '';
+  const t = `<b>${esc(D.me)} 선생님</b>은 `;
+  return `<p class="nt">${lead() ? `${t}대가족장이어서 ${esc(span(D.cls))} 학생 정보를 보실 수 있습니다. ${mine().some(c => D.cls.includes(c)) ? '고치기는 맡은 반만 할 수 있어요.' : '고치기는 그 반 담임 선생님이 하십니다.'}` : `${t}${esc(mine().join(', '))} 담임이어서 우리 반 학생 정보를 보실 수 있습니다.${D.all ? ' 전체 학생은 <a href="members.html">전체 구성원</a>에서 보세요.' : ''}`}</p>`;
+}
 const has = s => !!(s.phone || s.parents.some(p => p.phone)), sub = s => [s.grade, s.school].filter(Boolean).join(' · ');
 const WHY = e => e.code === '42501' ? '이 학생의 연락처를 고칠 수 없습니다. 맡은 반이 바뀌었는지 확인해 주세요.' : e.message === 'lineup_open' ? '편성표 잠금을 마친 뒤부터 저장할 수 있습니다. 총무에게 알려 주세요.' : e.code === '23514' ? '저장하지 못했습니다. 번호와 생일을 다시 확인해 주세요.' : '저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요. 적은 내용은 그대로 있습니다.';
 
@@ -78,33 +88,35 @@ const quick = s => s.phone ? `<div class="qk">${['tel', 'sms'].map(k => `<a href
 const row = s => `<div class="ro"><button type="button" class="st" data-i="${D.list.indexOf(s)}">${face(s)}<span class="w"><b>${esc(s.name)}</b>${sub(s) ? `<span>${esc(sub(s))}</span>` : ''}${miss(s).length ? `<span class="${has(s) ? 'mi' : 'no'}">${miss(s).length > 5 ? '아직 적은 것이 없어요' : miss(s).join(', ') + (/[님일진]$/.test(miss(s).join()) ? '이' : '가') + ' 비어 있어요'}</span>` : ''}<span class="mo">자세히 보기 ›</span></span></button>${quick(s)}</div>`;
 const hit = s => (!F.cls || s.cls === F.cls) && (!F.grade || s.grade === F.grade) && (!F.none || !has(s)) && (!F.q || [s.name, s.school, ...s.parents.map(p => p.name)].some(x => (x || '').replace(/\s/g, '').includes(F.q.replace(/\s/g, ''))));
 function rows() {
-  const l = D.all ? D.list.filter(hit) : D.list, cs = D.cls.filter(c => l.some(s => s.cls === c));
+  const l = every() ? D.list.filter(hit) : lead() && F.cls ? seen().filter(s => s.cls === F.cls) : seen(), cs = D.cls.filter(c => l.some(s => s.cls === c));
   $('ls').innerHTML = cs.map(c => { const x = l.filter(s => s.cls === c); return `<h2 class="g">${esc(c)} <small>${x.length}명</small></h2><div class="box li">${x.map(row).join('')}</div>`; }).join('') || '<p class="d" style="padding:14px 2px">맞는 학생이 없습니다.</p>';
   if ($('n')) $('n').textContent = l.length + '명';
 }
 function list() {
   dirty = false;
   const none = D.list.filter(s => !has(s)).length;
-  const head = `<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>${D.all ? '학생 정보' : '우리 반 학생 정보'}</h1></div>`;
-  if (!D.list.length) { M.innerHTML = head + `<p class="d">${D.wait ? '아직 준비하고 있습니다. 준비를 마치면 맡은 반 학생의 정보가 여기에 열립니다.' : '맡은 반이 없습니다. 반을 맡은 선생님께 그 반 학생의 정보가 보이는 화면입니다.'}</p>`; return; }
-  M.innerHTML = head + (D.all ? '' : '<p class="d" style="margin:6px 2px 0">학생을 누르면 정보를 넣거나 수정할 수 있어요.</p>') + (D.all ? `<div class="fl"><input class="r-input" id="q" type="search" placeholder="학생, 보호자, 학교 이름" aria-label="찾기" autocomplete="off" value="${esc(F.q)}"><div><select class="r-select" id="fc" aria-label="반"><option value="">모든 반</option>${D.cls.map(c => `<option${c === F.cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><select class="r-select" id="fg" aria-label="학년"><option value="">모든 학년</option>${['고1', '고2', '고3'].map(g => `<option${g === F.grade ? ' selected' : ''}>${g}</option>`).join('')}</select></div><label class="ck"><input type="checkbox" id="fn"${F.none ? ' checked' : ''}>연락처 없는 학생만 (${none}명)</label></div><p class="at" style="margin:0 2px" id="n" role="status"></p>` : '')
-    + '<div id="ls"></div>' + (D.put ? '<div class="bs"><button type="button" class="r-btn r-btn-soft r-btn-block" id="od">예전 교적부에서 가져오기</button><button type="button" class="r-btn r-btn-soft r-btn-block" id="sh">시트에서 넣기</button></div>' : '') + (D.all ? '' : '<p class="at" style="margin-top:14px">맡은 반 학생만 보입니다. 다른 분께 전하거나 캡처해서 올리지 말아 주세요.</p>') + '<a class="old" href="students.html">예전 상황 메모 보기 ›</a>';
+  const head = `<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>${every() ? '학생 정보' : lead() ? '우리 대가족 학생 정보' : '우리 반 학생 정보'}</h1></div>`;
+  if (!seen().length) { M.innerHTML = head + `<p class="d">${D.wait ? '아직 준비하고 있습니다. 준비를 마치면 맡은 반 학생의 정보가 여기에 열립니다.' : '맡은 반이 없습니다. 반을 맡은 선생님께 그 반 학생의 정보가 보이는 화면입니다.'}</p>`; return; }
+  M.innerHTML = head + notice() + (every() || lead() ? '' : '<p class="d" style="margin:6px 2px 0">학생을 누르면 정보를 넣거나 수정할 수 있어요.</p>') + (lead() ? `<div class="ch" role="group" aria-label="반 고르기">${['', ...D.cls].map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c === F.cls}">${esc(c || '전체')}</button>`).join('')}</div>` : '') + (every() ? `<div class="fl"><input class="r-input" id="q" type="search" placeholder="학생, 보호자, 학교 이름" aria-label="찾기" autocomplete="off" value="${esc(F.q)}"><div><select class="r-select" id="fc" aria-label="반"><option value="">모든 반</option>${D.cls.map(c => `<option${c === F.cls ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select><select class="r-select" id="fg" aria-label="학년"><option value="">모든 학년</option>${['고1', '고2', '고3'].map(g => `<option${g === F.grade ? ' selected' : ''}>${g}</option>`).join('')}</select></div><label class="ck"><input type="checkbox" id="fn"${F.none ? ' checked' : ''}>연락처 없는 학생만 (${none}명)</label></div><p class="at" style="margin:0 2px" id="n" role="status"></p>` : '')
+    + '<div id="ls"></div>' + (D.put ? '<div class="bs"><button type="button" class="r-btn r-btn-soft r-btn-block" id="od">예전 교적부에서 가져오기</button><button type="button" class="r-btn r-btn-soft r-btn-block" id="sh">시트에서 넣기</button></div>' : '') + (every() ? '' : '<p class="at" style="margin-top:14px">다른 분께 전하거나 캡처해서 올리지 말아 주세요.</p>') + '<a class="old" href="students.html">예전 상황 메모 보기 ›</a>';
   rows();
-  if (D.all) { $('q').oninput = e => { F.q = e.target.value.trim(); rows(); }; $('fc').onchange = e => { F.cls = e.target.value; rows(); }; $('fg').onchange = e => { F.grade = e.target.value; rows(); }; $('fn').onchange = e => { F.none = e.target.checked; rows(); }; }
+  M.querySelectorAll('.ch button').forEach(b => { b.onclick = () => { F.cls = b.dataset.c; M.querySelectorAll('.ch button').forEach(x => x.setAttribute('aria-pressed', x === b)); rows(); }; });
+  if (every()) { $('q').oninput = e => { F.q = e.target.value.trim(); rows(); }; $('fc').onchange = e => { F.cls = e.target.value; rows(); }; $('fg').onchange = e => { F.grade = e.target.value; rows(); }; $('fn').onchange = e => { F.none = e.target.checked; rows(); }; }
   if (D.put) { $('sh').onclick = () => go({ v: 'sheet' }); $('od').onclick = () => go({ v: 'old' }); }
 }
 
 /* ---- 자세한 화면 ---- */
-const item = (t, v, more = '', k = '') => `<div class="it${v ? '' : ' em'}"><dt>${esc(t)}</dt><dd${v ? '' : ' class="e"'}>${v || '아직 없음'}</dd>${!v && k ? `<button type="button" class="pu" data-put="${k}" aria-label="${esc(t)} 넣기">넣기</button>` : ''}${more}</div>`;
+const item = (t, v, more = '', k = '') => `<div class="it${v ? '' : ' em'}"><dt>${esc(t)}</dt><dd${v ? '' : ' class="e"'}>${v || '아직 없음'}</dd>${!v && k && can(D.list[at.i]) ? `<button type="button" class="pu" data-put="${k}" aria-label="${esc(t)} 넣기">넣기</button>` : ''}${more}</div>`;
 const call = (n, who) => n ? `<div class="act"><a href="tel:${esc(n)}" aria-label="${esc(who)} 전화">전화</a><a href="sms:${esc(n)}" aria-label="${esc(who)} 문자">문자</a></div>` : '';
 function one(i) {
   dirty = false; const s = D.list[i]; if (!s) return list();
   const ps = s.parents.length ? s.parents.map(p => item(p.rel || '보호자', [esc(p.name), p.phone ? esc(C.phoneText(p.phone)) : '<small>번호 없음</small>'].filter(Boolean).join(' · '), call(p.phone, p.rel || '보호자'))).join('') : item('보호자', '', '', 'parents');
-  M.innerHTML = `<div class="hd"><label class="up">${face(s)}<span>${CAM}${VER[hex(s.name)] ? '바꾸기' : '넣기'}</span><input type="file" accept="image/*" aria-label="${esc(s.name)} 사진 고르기"></label><div><div class="nm"><h1>${esc(s.name)}</h1><button type="button" id="ed" aria-label="${esc(s.name)} 정보 수정하기">${PEN}정보 수정하기</button></div><p>${esc([s.cls, s.grade].filter(Boolean).join(' · '))}</p></div></div><p class="at" id="ps-say" role="status"></p>
+  M.innerHTML = `<div class="hd">${can(s) ? `<label class="up">${face(s)}<span>${CAM}${VER[hex(s.name)] ? '바꾸기' : '넣기'}</span><input type="file" accept="image/*" aria-label="${esc(s.name)} 사진 고르기"></label>` : `<span class="up ro-ph">${face(s)}</span>`}<div><div class="nm"><h1>${esc(s.name)}</h1>${can(s) ? `<button type="button" id="ed" aria-label="${esc(s.name)} 정보 수정하기">${PEN}정보 수정하기</button>` : ''}</div><p>${esc([s.cls, s.grade].filter(Boolean).join(' · '))}</p></div></div><p class="at" id="ps-say" role="status"></p>
   <dl class="box">${item('학생 전화번호', esc(C.phoneText(s.phone)), call(s.phone, '학생'), 'phone')}</dl>
   <dl class="box" id="pa">${ps}</dl>
   <dl class="box">${item('학교', esc(s.school), '', 'school')}${item('생일', esc(C.birthText(s.birthday, s.calendar)), '', 'birthday')}${item('주소', esc(s.address), s.address ? `<div class="act"><a href="https://map.kakao.com/link/search/${encodeURIComponent(s.address)}" target="_blank" rel="noopener noreferrer">지도 열기</a></div><p class="at" style="margin:8px 0 0">누르면 주소가 카카오맵으로 전달됩니다.</p>` : '', 'address')}</dl>
   ${s.at ? `<p class="at">마지막 수정 ${esc(s.at)}${s.by ? ' · ' + esc(s.by) : ''}</p>` : ''}`;
+  if (!can(s)) return;
   $('ed').onclick = () => go({ v: 'edit', i });
   M.querySelectorAll('[data-put]').forEach(b => { b.onclick = () => { go({ v: 'edit', i }); const e = b.dataset.put === 'parents' ? M.querySelector('#ps [data-k=name]') : $('e-' + b.dataset.put); if (e) { e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } }; });
   M.querySelector('.up input').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) photo(s, f); };
@@ -124,7 +136,7 @@ async function photo(s, file) {
 const REL = ['아버지', '어머니', '보호자'];
 const pa = p => `<div class="pa"><select class="r-select" data-k="rel" aria-label="관계">${[...new Set([...REL, p.rel || '보호자'])].map(r => `<option${r === (p.rel || '보호자') ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select><input class="r-input" data-k="name" maxlength="30" placeholder="성함" aria-label="보호자 성함" autocomplete="off" value="${esc(p.name)}"><input class="r-input" data-k="phone" type="tel" inputmode="tel" placeholder="전화번호" aria-label="보호자 전화번호" autocomplete="off" value="${esc(C.phoneText(p.phone))}"></div>`;
 function edit(i) {
-  const s = D.list[i]; if (!s) return list(); dirty = false;
+  const s = D.list[i]; if (!s || !can(s)) return list(); dirty = false;
   const ps = s.parents.length ? s.parents : [{ rel: '아버지' }, { rel: '어머니' }], f = (k, t, v, x = '') => `<div class="r-field"><label for="e-${k}">${t}</label><input class="r-input" id="e-${k}" autocomplete="off" value="${esc(v)}" ${x}></div>`;
   M.innerHTML = `<h1>${esc(s.name)} 정보 수정</h1><form class="box fm" id="f" novalidate autocomplete="off">${f('phone', '학생 전화번호', C.phoneText(s.phone), 'type="tel" inputmode="tel"')}
   <fieldset><legend>보호자</legend><div id="ps">${ps.map(pa).join('')}</div><button type="button" class="r-btn r-btn-soft" id="ad" style="margin-bottom:16px">보호자 추가</button></fieldset>

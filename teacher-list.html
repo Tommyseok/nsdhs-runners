@@ -34,7 +34,7 @@ h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font
 <main class="r-wrap" id="m"><p class="d">불러오는 중</p></main>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=24"></script>
+<script src="assets/runners-nav.js?v=25"></script>
 <script src="assets/runners-contact.js"></script>
 <script src="assets/runners-term.js?v=3"></script>
 <script>
@@ -47,7 +47,7 @@ const row = t => `<div class="t"><div><b>${esc(t.name)}<small>${esc([t.pastor ? 
 function draw(msg) {
   const me = L.find(t => t.me), lead = L.filter(t => t.pastor || LEAD.test(t.role || '')), home = L.filter(t => !lead.includes(t) && cls(t).length).sort((a, b) => T.order.indexOf(cls(a)[0]) - T.order.indexOf(cls(b)[0])), rest = L.filter(t => !lead.includes(t) && !home.includes(t));
   M.innerHTML = `<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>선생님 명단</h1></div><p class="d">함께 섬기는 분 ${L.length}명. 전화번호는 보여 주기로 하신 분만 나와요.</p>`
-    + (me ? `<div class="my">${!me.phone ? '<b>내 번호가 아직 없어요</b><p>내 소개에서 전화번호를 적으면 여기에서 보여 줄 수 있어요.</p><a class="r-btn r-btn-accent r-btn-block" href="my-info.html">번호 적기</a>' : me.share ? '<b>내 번호를 선생님들께 보여 주고 있어요</b><p>원하시면 언제든 다시 가릴 수 있어요.</p><button type="button" class="r-btn r-btn-soft r-btn-block" id="sw">번호 가리기</button>' : '<b>내 번호도 보여 줄까요?</b><p>지금은 나와 총무만 볼 수 있어요. 보여 주기를 누르면 로그인한 선생님들이 볼 수 있어요.</p><button type="button" class="r-btn r-btn-accent r-btn-block" id="sw">내 번호 보여 주기</button>'}${msg ? `<p class="er" role="alert">${msg}</p>` : ''}</div>` : '')
+    + (me ? `<div class="my">${!me.phone ? '<b>내 번호가 아직 없어요</b><p>내 정보 수정하기에서 전화번호를 적으면 여기에서 보여 줄 수 있어요.</p><a class="r-btn r-btn-accent r-btn-block" href="my-info.html">번호 적기</a>' : me.share ? '<b>내 번호를 선생님들께 보여 주고 있어요</b><p>원하시면 언제든 다시 가릴 수 있어요.</p><button type="button" class="r-btn r-btn-soft r-btn-block" id="sw">번호 가리기</button>' : '<b>내 번호도 보여 줄까요?</b><p>지금은 나와 총무만 볼 수 있어요. 보여 주기를 누르면 로그인한 선생님들이 볼 수 있어요.</p><button type="button" class="r-btn r-btn-accent r-btn-block" id="sw">내 번호 보여 주기</button>'}${msg ? `<p class="er" role="alert">${msg}</p>` : ''}</div>` : '')
     + [['목사님과 국장단', lead], ['담임 선생님', home], ['섬김 선생님', rest]].filter(x => x[1].length).map(x => `<h2 class="g">${x[0]}</h2>${x[1].map(row).join('')}`).join('');
   if ($('sw')) $('sw').onclick = async e => { const on = !me.share; e.target.disabled = true; try { await RunnersAuth.rpc('hs_phone_share', { share: on }); me.share = on; draw(); $('sw').focus(); } catch (x) { console.warn('share', x.code); draw('바꾸지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); } };
 }
