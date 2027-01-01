@@ -215,7 +215,7 @@ const Hub = (function () {
         if (!res.ok) break;
         const part = await res.json();
         rows.push.apply(rows, part);
-        if (part.length < 1000) break;
+        if (part.length < 1000) { if (rows.length) Object.defineProperty(map, 'full', { value: true }); break; }
       }
       rows.forEach(function (r) {
         if (!map[r.week]) map[r.week] = {};
@@ -438,6 +438,15 @@ function loadAttendance() {
     ATTENDANCE = JSON.parse(localStorage.getItem('attendance_data') || '{}');
   } catch { ATTENDANCE = {}; }
 }
+/* 이번 학기 출석은 저장소가 기준이다. 다 받아 왔을 때만(full) 이 기기에 남은 옛 사본에서 저장소에 없는 것을 지운다. keep: 방금 눌러 보내는 중인 것('주|이름') */
+function trimLocal(got, keep) {
+  if (!got.full) return;
+  try {
+    const l = JSON.parse(localStorage.getItem('attendance_data') || '{}');
+    Object.keys(l).filter(w => w >= RunnersTerm.START).forEach(w => { Object.keys(l[w]).forEach(n => { if (!(got[w] || {})[n] && !(keep || []).includes(w + '|' + n)) delete l[w][n]; }); if (!Object.keys(l[w]).length) delete l[w]; });
+    localStorage.setItem('attendance_data', JSON.stringify(l));
+  } catch (e) {}
+}
 function persistAttendance() {
   localStorage.setItem('attendance_data', JSON.stringify(ATTENDANCE));
 }
@@ -628,6 +637,7 @@ async function showApp() {
   // Supabase 공유 출석 병합 (다른 선생님이 입력한 것도 반영) 후 재렌더
   try {
     const remote = await Hub.loadAttendance();
+    if (remote.full) { trimLocal(remote, Object.keys(TAP)); loadAttendance(); }
     Object.keys(remote).forEach(w => { ATTENDANCE[w] = Object.assign(ATTENDANCE[w] || {}, remote[w]); });
     Object.keys(TAP).forEach(k => { const i = k.indexOf('|'); (ATTENDANCE[k.slice(0, i)] = ATTENDANCE[k.slice(0, i)] || {})[k.slice(i + 1)] = TAP[k]; });
     if (!ED) renderStudents();

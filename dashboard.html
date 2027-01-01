@@ -373,7 +373,7 @@ const Hub = (function () {
         if (!res.ok) break;
         const part = await res.json();
         rows.push.apply(rows, part);
-        if (part.length < 1000) break;
+        if (part.length < 1000) { if (rows.length) Object.defineProperty(map, 'full', { value: true }); break; }
       }
       rows.forEach(function (r) {
         if (!map[r.week]) map[r.week] = {};
@@ -641,7 +641,7 @@ function showApp() {
   // 접속 기록 + Supabase 공유 출석 병합 후 다시 그리기
   Hub.logAccess(me.name, 'dashboard');
   if (login) loadTerm(base);
-  (async () => { try { REMOTE_ATT = await Hub.loadAttendance(); renderMyClass(CURRENT_ME); renderHero(CURRENT_ME); renderKids(CURRENT_ME); } catch (e) { console.warn(e); } })();
+  (async () => { try { const got = await Hub.loadAttendance(), w = getRecentWeeks(1)[0], was = REMOTE_ATT[w] || {}, now = Object.keys(ATT_Q).filter(n => was[n]); now.forEach(n => { (got[w] = got[w] || {})[n] = was[n]; }); REMOTE_ATT = got; trimLocal(got, now.map(n => w + '|' + n)); renderMyClass(CURRENT_ME); renderHero(CURRENT_ME); renderKids(CURRENT_ME); if (window.Views) Views.draw(); } catch (e) { console.warn(e); } })();
 
   // 시트에서 최신 데이터 가져와 다시 렌더 (성공 시)
   refreshFromSheet();
@@ -1293,6 +1293,15 @@ function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+/* 이번 학기 출석은 저장소가 기준이다. 다 받아 왔을 때만(full) 이 기기에 남은 옛 사본에서 저장소에 없는 것을 지운다. keep: 방금 눌러 보내는 중인 것('주|이름') */
+function trimLocal(got, keep) {
+  if (!got.full) return;
+  try {
+    const l = JSON.parse(localStorage.getItem('attendance_data') || '{}');
+    Object.keys(l).filter(w => w >= RunnersTerm.START).forEach(w => { Object.keys(l[w]).forEach(n => { if (!(got[w] || {})[n] && !(keep || []).includes(w + '|' + n)) delete l[w][n]; }); if (!Object.keys(l[w]).length) delete l[w]; });
+    localStorage.setItem('attendance_data', JSON.stringify(l));
+  } catch (e) {}
+}
 function loadAttendanceFromStorage() {
   let local = {};
   try { local = JSON.parse(localStorage.getItem('attendance_data') || '{}'); } catch (e) {}

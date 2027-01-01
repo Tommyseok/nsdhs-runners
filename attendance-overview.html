@@ -395,7 +395,7 @@ const Hub = (function () {
         if (!res.ok) break;
         const part = await res.json();
         rows.push.apply(rows, part);
-        if (part.length < 1000) break;
+        if (part.length < 1000) { if (rows.length) Object.defineProperty(map, 'full', { value: true }); break; }
       }
       rows.forEach(function (r) {
         if (!map[r.week]) map[r.week] = {};
@@ -467,6 +467,15 @@ function login() {
 }
 
 /* ===== 출석 데이터 헬퍼 (localStorage + Supabase 공유 병합) ===== */
+/* 이번 학기 출석은 저장소가 기준이다. 다 받아 왔을 때만(full) 이 기기에 남은 옛 사본에서 저장소에 없는 것을 지운다. keep: 방금 눌러 보내는 중인 것('주|이름') */
+function trimLocal(got, keep) {
+  if (!got.full) return;
+  try {
+    const l = JSON.parse(localStorage.getItem('attendance_data') || '{}');
+    Object.keys(l).filter(w => w >= RunnersTerm.START).forEach(w => { Object.keys(l[w]).forEach(n => { if (!(got[w] || {})[n] && !(keep || []).includes(w + '|' + n)) delete l[w][n]; }); if (!Object.keys(l[w]).length) delete l[w]; });
+    localStorage.setItem('attendance_data', JSON.stringify(l));
+  } catch (e) {}
+}
 function userAtt() {
   let local = {};
   try { local = JSON.parse(localStorage.getItem('attendance_data') || '{}'); } catch (e) {}
@@ -1082,7 +1091,7 @@ async function showApp() {
   // 전 선생님이 입력한 출석과 이번 학기 반을 함께 받는다
   try {
     const got = await Promise.all([RunnersGate.ready.then(() => RunnersTerm.load()), Hub.loadAttendance()]);
-    REMOTE_ATT = got[1];
+    REMOTE_ATT = got[1]; trimLocal(got[1]);
     if (!got[0] || !got[0].order) return say('새 학기 반을 준비하고 있어요');
     TERM = got[0]; box.innerHTML = ''; tops.forEach(e => { e.style.display = ''; }); renderAll();
   } catch (e) { console.warn(e); say('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'); }
