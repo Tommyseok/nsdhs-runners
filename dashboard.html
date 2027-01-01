@@ -267,7 +267,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=23"></script>
+<script src="assets/runners-nav.js?v=24"></script>
 <script src="assets/runners-term.js?v=3"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=7"></script>
@@ -936,7 +936,7 @@ const Hist = (() => {
       <div class="kh-b">${bad ? '<div class="d-alert">지난 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : ''}${who && got.length ? `<p class="kh-t">${got.length}주 중 <b>${got.filter(s => s !== 'absent').length}주</b> 출석했어요</p>` : ''}${W.map(w => week(w, kids, all)).join('') || '<div class="empty">아직 지난 기록이 없어요.</div>'}</div>`;
     box.querySelector('.kh-b').scrollTop = top; box.querySelector('.kh-c').scrollLeft = left;
   }
-  const shut = () => { box.hidden = true; box.innerHTML = ''; document.documentElement.classList.remove('kn-on'); if (from) try { (document.querySelector('[data-hist]') || from).focus({ preventScroll: true }); } catch (e) {} };
+  const shut = () => { box.hidden = true; box.innerHTML = ''; document.documentElement.classList.remove('kn-on'); if (from) try { from.focus({ preventScroll: true }); } catch (e) {} };
   const close = () => { if (history.state && history.state.kh) history.back(); else shut(); };
   addEventListener('popstate', () => { if (!box.hidden) shut(); });
   box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
@@ -1346,7 +1346,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
 </script>
-<script src="assets/home-views.js?v=7"></script>
+<script src="assets/home-views.js?v=8"></script>
 
 
 </body>

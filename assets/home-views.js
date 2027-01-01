@@ -106,9 +106,11 @@ window.Views = (function () {
     box.hidden = false; box.innerHTML = `<a class="les" href="lessons.html"><span class="ic">${RunIcons.svg('book', 36)}</span><span><small>공과공부${p ? `, ${+p.week.slice(5, 7)}월 ${+p.week.slice(8)}일 주일` : ''}</small><b>${p ? E(p.title || '제목 없음') : '올해는 매일성경으로 함께해요'}</b><em${s ? ' class="tx"' : ''}>${p ? E(s.slice(0, 120)) || '눌러서 자세히 보기' : '공과가 올라오면 여기에서 바로 볼 수 있어요'}</em></span><i aria-hidden="true">›</i></a>`;
   }
   function links() {
-    const T = term(), it = (href, ic, t, sub, x) => `<a class="v-l" href="${href}"${x || ''}><span>${ic ? RunIcons.svg(ic, 30) : HANDS}</span><b>${t}</b>${sub || ''}</a>`, key = '?key=' + encodeURIComponent(localStorage.getItem('access_pin') || '');
+    const T = term(), it = (href, ic, t, sub, x) => `<a class="v-l" href="${href}"${x || ''}><span>${ic ? RunIcons.svg(ic, 30) : HANDS}</span><b>${t}</b>${sub || ''}</a>`;
     $('links-teachers').innerHTML = (T && T.pastor ? it('pastor.html', 'podium', '목회자 화면') : '') + (T && T.admin ? it('council.html', 'whistle', '국장단 포털') : '');
-    $('links-students').innerHTML = it('contacts.html', 'shoe', T && T.kind === 'class' ? '우리 반<br>학생 정보' : '학생 정보') + it('members.html', 'cup', '전체 구성원') + (T && T.kind === 'class' ? `<button type="button" class="v-l" data-hist><span>${RunIcons.svg('watch', 30)}</span><b>지난 출석</b></button>` : it('attendance.html', 'watch', '출석 입력')) + it('relations.html' + key, 'link', '관계도');
+    $('links-students').innerHTML = it('contacts.html', 'shoe', T && T.kind === 'class' ? '우리 반<br>학생 정보' : '학생 정보') + it('members.html', 'cup', '전체 구성원'); // 지난 출석과 관계도는 전체 메뉴에
+    if (T) try { const c = me() + '|' + (T.kind === 'class' ? 1 : 0); if (localStorage.getItem('nav_class') !== c) { localStorage.setItem('nav_class', c); RunnersNav.refresh(); } } catch (e) {}
+    if (T && hash()[1] === 'past' && view() === 'students') { history.replaceState(null, '', '#students'); if (T.kind === 'class') Hist.open(); } // 전체 메뉴의 지난 출석
   }
 
   /* ---------- 아래에서 올라오는 판 ---------- */
@@ -151,7 +153,6 @@ window.Views = (function () {
     const p = e.target.closest('[data-kn-pray]'); if (p) setTimeout(() => { const b = sh.querySelector(`[data-kn-pray="${p.dataset.knPray}"]`); if (b) b.focus({ preventScroll: true }); });
   });
   $('ring').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-me')) open({ me: 1 }); else if (b.dataset.letter) open({ letter: +b.dataset.letter }); else if (b.dataset.who) open({ who: b.dataset.who }); });
-  $('links-students').addEventListener('click', e => { if (e.target.closest('[data-hist]')) Hist.open(); });
 
   /* 오늘부터 이레의 띠: 생일, 일정, 내 섬김이 있는 날에 색점. 누르면 그날 것만 또렷하게, 다시 누르면 모두 */
   let DAY = '';

@@ -71,10 +71,8 @@
       ['attendance.html', '출석 입력', 'check'],
       ['contacts.html', '학생 정보', 'users'],
       ['members.html', '전체 구성원', 'users'],
-      ['teachers.html', '셀편성', 'grid', keyQ],
-      ['relations.html', '관계도', 'link', keyQ],
-      ['attendance-overview.html', '전체 출석현황', 'chart'],
-      ['photos.html', '사진 등록', 'camera']
+      ['dashboard.html#students/past', '지난 출석', 'cal', null, 'class'],
+      ['attendance-overview.html', '전체 출석현황', 'chart']
     ] },
     { label: '일정', tab: 'calendar', items: [
       ['lessons.html', '공과공부', 'book'],
@@ -83,7 +81,10 @@
       ['outings.html', '아웃팅', 'map'],
       ['menu.html', '메뉴신청', 'cup']
     ] },
-    { label: '지난 자료', items: [
+    { label: '그 밖의 자료', items: [
+      ['relations.html', '관계도', 'link', keyQ],
+      ['teachers.html', '셀편성', 'grid', keyQ],
+      ['photos.html', '사진 등록', 'camera'],
       ['2027-1/lineup-studio.html', '2027 1학기 라인업', 'puzzle'],
       ['lineup-studio.html', '2026 라인업 기록', 'puzzle'],
       ['term3.html', '새학기 편성', 'vote'],
@@ -94,7 +95,7 @@
   function tabNow() {
     if (CUR === 'dashboard.html') { var h = location.hash.slice(1).split('/')[0]; if (h === 'journey') return 'teachers'; return TABS.some(function (t) { return t[0] === h; }) ? h : 'home'; }
     if (CAMP && CUR === CAMP.file) return 'calendar';
-    if (CUR === 'students.html') return 'students'; // 예전 상황 메모. 학생 정보 화면 아래에서 연다
+    if (/^(students|relations|teachers|photos)\.html$/.test(CUR)) return 'students'; // 예전 상황 메모(학생 정보 화면 아래에서 연다), 관계도, 셀편성, 사진
     var g = GROUPS.filter(function (g) { return g.tab && g.items.some(function (it) { return it[0] === CUR; }); })[0]; return g ? g.tab : '';
   }
   function tabHref(t) { return CUR === 'dashboard.html' ? '#' + t[0] : BASE + 'dashboard.html' + (t[0] === 'home' ? '' : '#' + t[0]); }
@@ -126,7 +127,7 @@
   };
   var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'members.html': 'cup', 'teacher-list.html': 'bib', 'pastor-letters.html': 'podium', 'lessons.html': 'book', 'worship-duty.html': 'flag',
     'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'my-info.html': 'shoe', 'serving-roster.html': 'table', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
-    'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
+    'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'dashboard.html#students/past': 'watch', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
   var HANDS = '<svg class="run-ic" width="28" height="28" viewBox="0 0 24 24" fill="#1F72A3" aria-hidden="true"><path d="M11.5 2.6C10.3 2.5 9.7 3.4 9.5 4.5L8.5 10.3C8.3 11.4 7.8 12.2 7 13L4.4 15.4L8.3 20L10.6 17.8C11.2 17.2 11.5 16.6 11.5 15.7Z"/><path d="M12.5 2.6C13.7 2.5 14.3 3.4 14.5 4.5L15.5 10.3C15.7 11.4 16.2 12.2 17 13L19.6 15.4L15.7 20L13.4 17.8C12.8 17.2 12.5 16.6 12.5 15.7Z"/><g fill="none" stroke="#1F72A3" stroke-width="1.9" stroke-linecap="round"><path d="M3.2 16.6L7.1 21.2"/><path d="M20.8 16.6L16.9 21.2"/></g></svg>';
   function menuIc(it) { return RUN && it[0] === 'prayer.html' ? HANDS : RUN ? RunIcons.svg(RUN_ICON[it[0]] || 'flag', 28) : '<span class="r-sq">' + ic(it[2]) + '</span>'; }
@@ -154,6 +155,7 @@
     return v === u.name + '|1';
   }
   /* 국장단, 목사님, 총무: 첫 화면이 저장소에서 확인해 적어 둔 값(runners-term.js). 단추만 가리는 것이고 국장단 자료는 저장소가 막는다 */
+  function isClass() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_class') || ''; } catch (e) {} return !!u && v === u.name + '|1'; } // 반을 맡은 분
   function isStaff() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_admin') || ''; } catch (e) {} return !!u && v === u.name + '|1'; }
   function href(it) { return BASE + it[0] + (it[3] ? it[3]() : ''); }
   function on(file) { return CUR === file; }
@@ -277,7 +279,7 @@
     '</nav>';
 
     var groups = GROUPS.map(function (g) {
-      var items = g.items.filter(function (it) { return !off(it) && (it[4] !== 'pastor' || isPastor()) && (it[4] !== 'staff' || isStaff()); });
+      var items = g.items.filter(function (it) { return !off(it) && (it[4] !== 'pastor' || isPastor()) && (it[4] !== 'staff' || isStaff()) && (it[4] !== 'class' || isClass()); });
       if (!items.length) return '';
       return '<div class="r-sheet-g">' + g.label + '</div><div class="r-sheet-grid">' +
         items.map(function (it) {
@@ -329,6 +331,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
     if (t.closest('[data-r-open]')) { e.preventDefault(); open(); }
+    else if (t.closest('.r-sheet a')) close(); // 같은 화면 안에서 옮겨 갈 때
     else if (t.closest('[data-r-close]')) { e.preventDefault(); close(); }
     else if (t.closest('[data-r-push]')) { e.preventDefault(); togglePush(); }
     else if (t.closest('[data-r-logout]')) { e.preventDefault(); if (window.RunnersNav.onLogout) window.RunnersNav.onLogout(); else logout(); close(); }
