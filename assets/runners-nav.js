@@ -59,6 +59,8 @@
     { label: '선생님', tab: 'teachers', items: [
       ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
       ['serving-roster.html', '편성표·섬김표', 'table'],
+      ['pastor-letters.html', '목사님이 선생님께', 'users'],
+      ['teacher-list.html', '선생님 명단', 'users'],
       ['prayer.html', '함께 기도', 'pray'],
       ['council.html', '국장단 포털', 'flag', null, 'staff'],
       ['serving.html', '담임·섬김', 'users'],
