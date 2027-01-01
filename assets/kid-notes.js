@@ -18,7 +18,7 @@ window.KidNotes = (function () {
   function fresh() { if (!D) return []; var d = new Date(Date.now() + 9 * 3600000); d.setUTCDate(d.getUTCDate() - 14); var from = d.toISOString().slice(0, 10); return D.list.filter(function (n) { return !n.mine && !n.prayed && n.week >= from; }); }
   var LAST = 0;
   /* 새 글 몇 개와, 방금 기도했어요를 누른 글. 누르자마자 사라지면 답을 쓸 수 없어서 그 자리에 둔다 */
-  function justPrayed(list, max) { var a = list.slice(0, max), n = LAST && one(LAST); return n && n.prayed && a.indexOf(n) < 0 ? [n].concat(a) : a; }
+  function justPrayed(list, max, not) { var a = list.slice(0, max), n = LAST && one(LAST); return n && n.prayed && !(not && not(n)) && a.indexOf(n) < 0 ? [n].concat(a) : a; }
   function famOf(cls) { return D && D.fams.filter(function (f) { return f.cells.indexOf(cls) >= 0; })[0]; }
   function range(f) { var a = f.cells.filter(function (c) { return /^\d+반$/.test(c); }), b = f.cells.filter(function (c) { return !/^\d+반$/.test(c); }); return (a.length > 1 ? a[0].replace('반', '') + '~' + a[a.length - 1] : a.join('')) + (b.length ? ', ' + b.join(', ') : ''); }
 
@@ -86,7 +86,7 @@ window.KidNotes = (function () {
   function seen(n) { var x = n.student && (L || []).filter(function (y) { return y.student === n.student && y.week === n.week && y.by === n.by; })[0]; return x ? '<em class="kl-t">' + LOOK[x.look] + '</em>' : ''; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
-    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
+    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : MOOD[n.body] ? ' · 선생님 안부' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
       (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도했어요' : '기도했어요') + '</button>' + (n.prayed ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>') + '</div>';
   }
