@@ -20,10 +20,11 @@
 [hidden]{display:none!important}body{word-break:keep-all}#m{padding-top:14px;padding-bottom:48px;max-width:720px}
 h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font-size:15px;line-height:1.65;color:#55616A}
 .ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.ch button{min-height:44px;padding:0 16px;border:0;border-radius:14px;background:#EEF3F5;color:#37444D;font:inherit;font-size:15.5px;font-weight:600;cursor:pointer}.ch button[aria-pressed=true]{background:#1F72A3;color:#fff}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 12px;padding:4px;border-radius:16px;background:#E6EDF1}.sg button{min-height:44px;border:0;border-radius:12px;background:none;color:#55616A;font:inherit;font-size:16px;font-weight:600;cursor:pointer}.sg button[aria-pressed=true]{background:#fff;color:#175C86;font-weight:700}
 .rm{padding:22px 0 20px}.rm+.rm{border-top:1px solid var(--r-line)}.rm h2{display:flex;align-items:baseline;gap:9px;margin:0 0 14px;font-size:20px;letter-spacing:-.03em}.rm h2 span{font-size:15.5px;font-weight:600;color:#37444D}.rm h2 small{margin-left:auto;font-size:14px;font-weight:600;color:#55616A;white-space:nowrap}
 .gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}
 .k{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;padding:0 0 2px;border:0;background:none;font:inherit;color:inherit;cursor:pointer}.k img{width:100%;max-width:84px;aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--r-sunken)}.k b{margin-top:7px;font-size:16px;letter-spacing:-.02em}.k span{font-size:13.5px;line-height:1.45;color:#55616A}.k .wk4{line-height:1}
-.k:focus-visible,.ch button:focus-visible{outline:2px solid var(--r-accent);outline-offset:3px;border-radius:14px}
+.k:focus-visible,.ch button:focus-visible,.sg button:focus-visible{outline:2px solid var(--r-accent);outline-offset:3px;border-radius:14px}
 .sh{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center}.sh .bg{position:absolute;inset:0;background:rgba(20,30,38,.46)}
 .in{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:26px 22px calc(26px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#fff;text-align:center;animation:up .26s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}
 .in>img{width:min(64vw,248px);aspect-ratio:1;border-radius:50%;object-fit:cover;background:var(--r-sunken)}.in h2{margin:14px 0 0;font-size:25px;letter-spacing:-.03em}.in>p{margin:3px 0 0;font-size:15.5px;color:#55616A}
@@ -50,24 +51,34 @@ h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font
 /* 전체 구성원. 이 파일에는 이름이 없다. 반과 이름은 hs_serve_roster, 학교와 생일(월, 일)은 hs_student_cards, 출석은 attendance가 로그인한 선생님에게만 준다.
    번호, 보호자, 주소는 목사님·부장집사님·총무에게만 저장소(hs_student_contacts)가 준다. 받은 것은 화면에만 두고 휴대폰에 저장하지 않는다 */
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), M = $('m');
-let T = null, FAM = [], CARD = null, INFO = null, ATT = {}, WKS = [], VER = {}, F = -1, from = null;
+let T = null, FAM = [], CARD = null, INFO = null, ATT = {}, WKS = [], VER = {}, F = -1, G = '', BY = 'c', from = null; // BY: c 반별, g 학년별. F는 고른 대가족, G는 고른 학년
 const hex = n => [...new TextEncoder().encode(n)].map(b => b.toString(16).padStart(2, '0')).join('');
 const img = (s, z) => { const a = RunFaces.by(s.name, s.gender), v = VER[hex(s.name)]; return `<img src="${esc(v ? RunnersAuth.client.storage.from('student-photos').getPublicUrl(hex(s.name) + '.jpg').data.publicUrl + '?v=' + encodeURIComponent(v) : a)}" data-f="${esc(a)}" alt=""${z ? '' : ' loading="lazy"'}>`; };
 const met = x => x === 'full' || x === 'partial', rate = n => { const l = WKS.map(w => (ATT[n] || {})[w]).filter(Boolean); return l.length ? [l.filter(met).length, l.length] : null; }, pct = r => Math.round(r[0] / r[1] * 100);
 const dots = n => WKS.length ? `<span class="wk4">${WKS.map(w => { const x = (ATT[n] || {})[w]; return `<i class="${met(x) ? 'c' : x ? 'a' : ''}"></i>`; }).join('')}<span class="v-sr">최근 ${WKS.length}주 ${WKS.map(w => { const x = (ATT[n] || {})[w]; return `${+w.slice(5, 7)}월 ${+w.slice(8)}일 ${met(x) ? '만남' : x ? '못 만남' : '기록 없음'}`; }).join(', ')}</span></span>` : '';
 const who = c => (T.teachers[c] || []).map(t => t + ' 선생님').join(', ');
 
+const all = () => T.order.flatMap(c => T.cells[c].map(s => ({ s, c }))), gname = g => g ? '고' + g : '학년 모름';
+const grades = () => [...new Set(all().map(x => String(x.s.grade || '')))].sort((a, b) => (a || '9').localeCompare(b || '9'));
+/* 한 묶음. l은 [{ s: 학생, c: 반 }], sub는 이름 아래에 적을 것 */
+function part(t, side, l, sub) {
+  const R = l.map(x => rate(x.s.name)).filter(Boolean), a = R.reduce((x, r) => x + r[0], 0), b = R.reduce((x, r) => x + r[1], 0);
+  return `<section class="rm"><h2>${esc(t)}${side ? `<span>${esc(side)}</span>` : ''}${b ? `<small>출석 ${pct([a, b])}%</small>` : ''}</h2><div class="gr">${l.map(({ s, c }) => { const u = sub(s, c); return `<button type="button" class="k" data-n="${esc(s.name)}" data-c="${esc(c)}">${img(s)}<b>${esc(s.name)}</b>${u ? `<span>${esc(u)}</span>` : ''}${dots(s.name)}</button>`; }).join('')}</div></section>`;
+}
 function rows() {
-  $('ls').innerHTML = (F < 0 ? T.order : FAM[F].cells).filter(c => T.cells[c].length).map(c => {
-    const R = T.cells[c].map(s => rate(s.name)).filter(Boolean), a = R.reduce((x, r) => x + r[0], 0), b = R.reduce((x, r) => x + r[1], 0);
-    return `<section class="rm"><h2>${esc(c)}${who(c) ? `<span>${esc(who(c))}</span>` : ''}${b ? `<small>출석 ${pct([a, b])}%</small>` : ''}</h2><div class="gr">${T.cells[c].map(s => { return `<button type="button" class="k" data-n="${esc(s.name)}" data-c="${esc(c)}">${img(s)}<b>${esc(s.name)}</b>${s.grade ? `<span>고${s.grade}</span>` : ''}${dots(s.name)}</button>`; }).join('')}</div></section>`;
-  }).join('');
+  $('ls').innerHTML = BY === 'g'
+    ? grades().filter(g => !G || g === G).map(g => { const l = all().filter(x => String(x.s.grade || '') === g).sort((a, b) => a.s.name.localeCompare(b.s.name, 'ko')); return part(gname(g), l.length + '명', l, (s, c) => c); }).join('')
+    : (F < 0 ? T.order : FAM[F].cells).filter(c => T.cells[c].length).map(c => part(c, who(c), T.cells[c].map(s => ({ s, c })), s => s.grade ? '고' + s.grade : '')).join('');
+}
+function picks() { // 반별이면 대가족, 학년별이면 학년
+  const g = BY === 'g', l = g ? [['', '전체'], ...grades().filter(Boolean).map(x => [x, gname(x)])] : FAM.length > 1 ? [[-1, '전체'], ...FAM.map((f, i) => [i, f.name])] : [], on = g ? G : F;
+  $('ch').hidden = l.length < 2; $('ch').setAttribute('aria-label', g ? '학년 고르기' : '대가족 고르기'); $('ch').innerHTML = l.map(([v, t]) => `<button type="button" data-i="${esc(v)}" aria-pressed="${v === on}">${esc(t)}</button>`).join('');
 }
 function list() {
   const n = T.order.reduce((a, c) => a + T.cells[c].length, 0), day = w => `${+w.slice(5, 7)}/${+w.slice(8)}`;
   M.innerHTML = `<div class="r-hello"><div class="r-hello-sub">2027년 1학기</div><h1>전체 구성원</h1></div><p class="d">학생 ${n}명. 얼굴을 누르면 크게 볼 수 있어요.${WKS.length ? `` : ''}</p>${WKS.length ? `<p class="wk4-k" style="margin:-6px 2px 14px">최근 ${WKS.length}주 출석(${day(WKS[0])}~${day(WKS[WKS.length - 1])}) <span><span class="wk4"><i class="c"></i></span>만남</span><span><span class="wk4"><i class="a"></i></span>못 만남</span></p>` : ''}`
-    + (FAM.length > 1 ? `<div class="ch" role="group" aria-label="대가족 고르기">${['전체', ...FAM.map(f => f.name)].map((x, i) => `<button type="button" data-i="${i - 1}" aria-pressed="${i - 1 === F}">${esc(x)}</button>`).join('')}</div>` : '') + '<div id="ls"></div>';
-  rows();
+    + `<div class="sg" role="group" aria-label="보는 방법">${[['c', '반별'], ['g', '학년별']].map(([v, t]) => `<button type="button" data-by="${v}" aria-pressed="${v === BY}">${t}</button>`).join('')}</div><div class="ch" id="ch" role="group"></div><div id="ls"></div>`;
+  picks(); rows();
 }
 /* 전체 정보를 볼 수 있는 세 분께만 */
 function more(n) {
@@ -82,7 +93,7 @@ function open(n, c) {
 function shut() { const b = document.querySelector('.sh'); if (!b) return; b.remove(); document.documentElement.style.overflow = ''; const f = [...M.querySelectorAll('.k')].find(x => x.dataset.n === from); if (f) f.focus({ preventScroll: true }); }
 addEventListener('popstate', shut);
 document.addEventListener('keydown', e => { if (!document.querySelector('.sh')) return; if (e.key === 'Escape') history.back(); else if (e.key === 'Tab') { const f = [...document.querySelectorAll('.sh button, .sh a')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } });
-document.addEventListener('click', e => { if (e.target.closest('[data-x]')) return history.back(); const d = e.target.closest('[data-ed]'); if (d) { try { sessionStorage.setItem('contact_open', d.dataset.ed); } catch (x) {} location.href = 'contacts.html'; return; } const k = e.target.closest('.k'); if (k) return open(k.dataset.n, k.dataset.c); const i = e.target.closest('.ch button'); if (i) { F = +i.dataset.i; M.querySelectorAll('.ch button').forEach(b => b.setAttribute('aria-pressed', b === i)); rows(); } });
+document.addEventListener('click', e => { if (e.target.closest('[data-x]')) return history.back(); const d = e.target.closest('[data-ed]'); if (d) { try { sessionStorage.setItem('contact_open', d.dataset.ed); } catch (x) {} location.href = 'contacts.html'; return; } const k = e.target.closest('.k'); if (k) return open(k.dataset.n, k.dataset.c); const i = e.target.closest('.ch button'); if (i) { if (BY === 'g') G = i.dataset.i; else F = +i.dataset.i; M.querySelectorAll('.ch button').forEach(b => b.setAttribute('aria-pressed', b === i)); return rows(); } const y = e.target.closest('.sg button'); if (y && y.dataset.by !== BY) { BY = y.dataset.by; M.querySelectorAll('.sg button').forEach(b => b.setAttribute('aria-pressed', b === y)); picks(); rows(); } });
 document.addEventListener('error', e => { const i = e.target; if (i.dataset && i.dataset.f) { const f = i.dataset.f; delete i.dataset.f; i.src = f; } }, true);
 
 async function att() { // 기록이 있는 가장 가까운 네 주일
