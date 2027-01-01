@@ -99,12 +99,14 @@ window.KidNotes = (function () {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.fam) { cur.fam = b.dataset.fam === '1'; paint(); stash(); } else if (b.className === 'kn-x') close(); else if (b.className === 'kn-sv') send();
     });
-    box.addEventListener('input', stash);
+    box.addEventListener('input', function () { grow(); stash(); });
   }
+  /* 적는 칸은 다섯 줄로 시작해 적는 만큼 늘어난다. 화면보다 길어지면 칸 안에서 움직인다 */
+  function grow() { var t = box.querySelector('textarea'); t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight, 144) + 'px'; }
   function stash() { if (cur.reply) return; var t = box.querySelector('textarea').value; keep(cur.key, t.trim() && (t !== cur.was || cur.fam !== cur.wasFam) ? { body: t, fam: cur.fam } : null); }
   function paint() {
     var f = famOf(cur.cls); box.querySelectorAll('[data-fam]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.fam === '1') === cur.fam)); });
-    var w = box.querySelector('.kn-w'); if (w) w.innerHTML = cur.fam && f ? '<b>목사님과 ' + esc(who(f)) + '</b>이 함께 봐요' : '<b>목사님만</b> 보실 수 있어요';
+    var w = box.querySelector('.kn-w'); if (w) w.innerHTML = cur.fam && f ? '<b>목사님과 ' + esc(who(f)) + '</b>이 함께 봐요. 다른 선생님들께는 보이지 않아요.' : '<b>목사님만</b> 보실 수 있어요.' + (!f ? '' : cur.kid ? ' 대가족 선생님들께는 보이지 않아요.' : ' 대가족 선생님들께는 안부도 보이지 않아요.'); // 안부와 글은 한 줄에 저장되어 함께 가려진다
   }
   /* 누가 볼지: 둘을 나란히 두고 고른다 */
   function seg(f, fam) { var b = function (v, t) { return '<button type="button" data-fam="' + v + '" aria-pressed="' + ((v === '1') === !!fam) + '">' + t + '</button>'; }; return '<span class="kn-sg" role="group" aria-label="누가 볼까요">' + (f ? b('1', '대가족까지') : '') + b('0', '목사님께만') + '</span>'; }
@@ -124,10 +126,10 @@ window.KidNotes = (function () {
     box.setAttribute('aria-label', o.reply ? '답 쓰기' : (o.kid || '내') + ' 상황과 기도제목');
     box.innerHTML = '<div class="kn-eh">' + head + '<button type="button" class="kn-x">닫기</button></div>' + last +
       '<label class="kn-ta"><small>' + (o.reply ? '답' : o.kid ? '요즘 상황과 기도제목' : '선생님의 기도제목') + '</small><textarea maxlength="' + (o.reply ? 500 : 1000) + '" placeholder="' + (o.reply ? '선생님께 전할 말을 적어 주세요' : o.kid ? '학교, 가정, 건강, 기도제목 등 요즘 상황을 적어 주세요' : '함께 기도하고 싶은 것을 적어 주세요') + '"></textarea></label>' +
-      '<div class="kn-bar"><p class="kn-e" role="alert" hidden></p>' + (o.reply ? '<p>' + (n.fam ? '이 글을 보는 <b>대가족 선생님들</b>도 함께 봐요' : '<b>' + esc(n.by) + ' 선생님과 목사님만</b> 봐요') + '</p>' : '<p class="kn-w"></p>') +
+      '<div class="kn-bar"><p class="kn-e" role="alert" hidden></p>' + (o.reply ? '<p>' + (n.fam ? '이 글을 보는 <b>대가족 선생님들</b>도 함께 봐요' : '<b>' + esc(n.by) + ' 선생님과 목사님만</b> 봐요') + '</p>' : (f ? '<h3 class="kn-q">나누신 이야기를 어디까지 공유할까요?</h3>' : '') + '<p class="kn-w"></p>') +
       '<div>' + (o.reply ? '' : seg(f)) + '<button type="button" class="kn-sv">' + (o.reply ? '보내기' : '저장') + '</button></div></div>';
     var t = box.querySelector('textarea'); t.value = val; if (!o.reply) paint();
-    box.hidden = false; document.documentElement.classList.add('kn-on'); history.pushState({ kn: 1 }, ''); fit(); cur.from = document.activeElement;
+    box.hidden = false; document.documentElement.classList.add('kn-on'); history.pushState({ kn: 1 }, ''); grow(); fit(); cur.from = document.activeElement;
     t.focus(); t.setSelectionRange(val.length, val.length); // 누른 그 순간에 불러야 아이폰에서도 키보드가 올라온다
   }
   function shut() { box.hidden = true; box.innerHTML = ''; document.documentElement.classList.remove('kn-on'); var f = cur && cur.from; cur = null; if (f && f.focus) try { f.focus({ preventScroll: true }); } catch (e) {} tell(); }
