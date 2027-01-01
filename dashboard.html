@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=8">
-<link rel="stylesheet" href="assets/kid-notes.css?v=8">
+<link rel="stylesheet" href="assets/kid-notes.css?v=9">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -72,8 +72,7 @@
   .has-self .h-hero.h-hero { height: auto; } .has-self .h-hero-in { height: auto; padding-bottom: 18px; } .has-self .h-hero img { display: none; } .has-self .h-hero h1 { font-size: 23px; } .has-self .h-hero #hello-sub { margin-top: 2px; font-size: 14.5px; }
   .has-self .h-hero-in { padding-top: 12px; } .has-self.has-bn .h-hero-in { padding-bottom: 62px; } .has-self #banner { position: relative; margin-top: -50px; margin-bottom: 0; }
   .has-self .h-self { background: none; padding: 18px 0 0; } .h-self .s-q { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -.04em; } .h-self .s-say { margin: 2px 0 10px; font-size: 14.5px; } .h-self .s-b > * { background: var(--r-accent-soft); } .h-self .s-hi { margin-bottom: 20px; } .h-self .kn-a { margin-bottom: 14px; }
-  .m-ask .m-sub + div { border-top: 0; }
-  .m-ask .k-n em { display: block; font-style: normal; font-size: 14px; color: var(--r-muted); }
+  .m-r { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 68px; padding: 9px 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .m-r > span:not(.stu-photo) { flex: 1; min-width: 0; } .m-r b { display: block; font-size: 16.5px; font-weight: 700; line-height: 1.4; } .m-r small { display: block; font-size: 14.5px; line-height: 1.45; color: var(--r-muted); } .m-r i { flex: none; font-style: normal; font-size: 24px; line-height: 1; color: var(--r-muted); } .m-r:active { opacity: .6; } .m-r:focus-visible { outline: 3px solid var(--r-ink); outline-offset: 2px; border-radius: 12px; }
   .h-words { max-width: 1120px; margin: 12px auto 0; } .h-words[hidden] { display: none; } .h-words > div { display: flex; align-items: flex-start; gap: 14px; margin: 0 20px; } .h-words > div > :first-child { flex: 1; min-width: 0; } .h-words .r-more { flex: none; margin: -10px 0; padding: 10px 0; font-size: 14.5px; line-height: 24px; font-weight: 600; color: var(--r-accent-ink); text-decoration: none; } .w-no { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--r-ink2); word-break: keep-all; }
  
   .s-an { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px 10px 14px; border-radius: 16px; background: var(--run-sky); word-break: keep-all; } .s-an b { display: block; font-size: 15px; } .s-an p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.45; color: var(--r-ink2); } .s-an .s-b { flex: none; margin: 0; } .h-self .s-an .s-b > * { background: #fff; }
@@ -162,7 +161,19 @@
   @media (min-width: 880px) { .k-tile { padding-left: 20px; padding-right: 20px; }
     .k-class .h-one { display: none; } .k-class .d-lesson { grid-column: 1; grid-row: 1; }
     .h-duty { max-width: 1080px; margin: 16px auto 0; box-sizing: border-box; }
-    .h-up { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 20px; } .has-self #kids { border-top: 0; } .has-self .h-hero h1 { font-size: 30px; } .has-self.has-bn .h-hero-in { padding-bottom: 76px; } .has-self #banner { margin-top: -58px; } }
+    .has-self .h-hero h1 { font-size: 30px; } .has-self.has-bn .h-hero-in { padding-bottom: 76px; } .has-self #banner { margin-top: -58px; } }
+  /* PC: 왼쪽은 적고 기도하는 칸, 오른쪽은 이번 주에 볼 것(섬김, 일정, 생일). 아래 두 칸도 같은 너비로 맞춘다 */
+  @media (min-width: 880px) {
+    main.r-wrap { display: grid; grid-template-columns: minmax(20px, 1fr) minmax(0, 688px) minmax(300px, 392px) minmax(20px, 1fr); grid-template-rows: repeat(12, auto) 1fr auto; }
+    main.r-wrap > * { grid-column: 2; min-width: 0; } main.r-wrap > :is(.h-hero, .bn) { grid-column: 1 / -1; } main.r-wrap > .r-foot { grid-column: 2 / 4; }
+    .h-hero { grid-row: 1; } #banner { grid-row: 2; width: 100%; box-sizing: border-box; } #words { grid-row: 3; } #self { grid-row: 4; } #duty-todo { grid-row: 5; } #serve-todo { grid-row: 6; } #apart-todo { grid-row: 7; } #kids { grid-row: 8; } #fam-tile { grid-row: 9; } #notices-area { grid-row: 10; } #ask-tile { grid-row: 11; } .h-grid { grid-row: 12; } main.r-wrap > .r-foot { grid-row: 14; width: 100%; padding-left: 0; padding-right: 0; box-sizing: border-box; }
+    main.r-wrap > #up { grid-column: 3; grid-row: 3 / 14; position: sticky; top: 20px; align-self: start; margin: 26px 0 0 32px; padding: 0 0 8px 28px; border: 0; border-left: 1px solid var(--r-line); } #up .r-tile { padding: 0 0 26px; } #up .r-tile:last-child { padding-bottom: 0; } #up .r-tile-h { margin-bottom: 8px; font-size: 17px; }
+    main.r-wrap > :is(#words, #self, .k-tile, .h-duty) { width: 100%; max-width: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; box-sizing: border-box; } main.r-wrap > .h-duty { padding: 14px 16px; } .h-words > div { margin-left: 0; margin-right: 0; } #words { margin-top: 26px; } .has-self .h-self { padding-top: 26px; }
+    main.r-wrap > #kids { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--r-line); } #kids .m-g, #kids .m-g.many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    main.r-wrap > .h-grid { display: flex; flex-direction: column; align-items: stretch; width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box; } .h-grid > :is(.h-one, .h-new) { order: 1; } .h-grid > .h-wk { order: 2; } .h-grid > .d-cls { order: 3; } .h-grid > .d-lesson { order: 4; } .h-grid .r-tile { padding-left: 0; padding-right: 0; } .h-grid .h-week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .k-rest main.r-wrap > #up { grid-column: 2 / 4; margin-left: 0; padding-left: 0; border-left: 0; }
+    main.r-wrap > #self > * { padding-left: 0; padding-right: 0; max-width: none; }
+  }
 </style>
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
 (function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
@@ -281,7 +292,7 @@
 <script src="assets/runners-term.js?v=1"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
-<script src="assets/kid-notes.js?v=8"></script>
+<script src="assets/kid-notes.js?v=9"></script>
 <script src="assets/home-words.js?v=2"></script>
 <script>
 /* ============================================================
@@ -799,7 +810,7 @@ function renderKids(me) {
     `<div class="m-g${kids.length > 4 ? ' many' : ''}">${kids.map(s => { const st = (day[s.name] || {}).status || '', k = s.la ? 0 : kidStreak(s.name), wrote = KidNotes.mine(s.name).some(n => n.week === week);
       return `<button type="button" data-open="${E(s.name)}" class="${st === 'full' || st === 'partial' ? 'met' : st}">${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 108)}<b>${E(s.name)}</b><small>${k > 1 ? k + '주째 못 만났어요' : KidNotes.lookText(s.name, week, st) || KID_ST[st] || (s.la ? '장결' : s.grade ? '고' + s.grade : '학생')}</small>${wrote ? '<small>이야기를 적었어요</small>' : ''}</button>`; }).join('')}</div>` +
     (left && left < kids.length ? `<button type="button" class="m-all" data-rest>남은 ${left}명은 못 만났어요</button>` : '') +
-    (ask.length ? `<div class="m-ask"><h3>이번 주에 안부를 물어봐 주세요</h3><p class="m-sub">${[ask.some(a => a.k > 1) && '2주 이상 못 만난 아이', ask.some(a => a.old) && '지난번에 이야기를 적어 둔 아이'].filter(Boolean).join(', ')}예요. 들은 이야기를 적어 두시면 다음 주에 다시 보여 드려요.</p>${ask.slice(0, 5).map(({ s, k, old }) => `<div><div class="k-top">${kidFace(s.name)}<span class="k-n"><b>${E(s.name)}</b>${k > 1 ? `<span>${k}주째 못 만났어요</span>` : ''}${old ? `<span><em>${+old.week.slice(5, 7)}월 ${+old.week.slice(8)}일에 적은 이야기</em>${E(old.body)}</span>` : ''}</span></div><div class="s-b">${k > 1 ? `<a href="contacts.html" data-contact="${E(s.name)}">전화나 문자 하기</a>` : ''}<button type="button" ${EYE(s.name)}>${old ? '그 뒤 이야기 적기' : '들은 이야기 적기'}</button>${old ? `<button type="button" data-kn-done="${old.id}">기도가 응답됐어요</button>` : ''}</div></div>`).join('')}</div>` : '') +
+    (ask.length ? `<div class="m-ask"><h3>이번 주에 안부를 물어봐 주세요</h3><p class="m-sub">아이를 누르면 연락하고, 들은 이야기를 적을 수 있어요.</p>${ask.slice(0, 5).map(({ s, k, old }) => `<button type="button" class="m-r" data-open="${E(s.name)}">${kidFace(s.name)}<span><b>${E(s.name)}</b>${k > 1 ? `<small>${k}주째 못 만났어요</small>` : ''}${old ? `<small>${+old.week.slice(5, 7)}월 ${+old.week.slice(8)}일에 적은 이야기가 있어요</small>` : ''}</span><i aria-hidden="true">›</i></button>`).join('')}</div>` : '') +
     `<div class="k-links"><button type="button" data-hist>지난 출석·기도제목</button><a href="contacts.html">연락처</a></div>`;
 }
 /* 대가족(목사님은 전체)의 새 글. 아직 기도 표시를 하지 않은 것만 */
@@ -807,7 +818,7 @@ function renderFam() {
   const box = document.getElementById('fam-tile'), D = KidNotes.data(), mini = document.getElementById('mini-pray'), rank = n => n.student ? 1 : n.body === MOOD[0] ? 2 : 0, list = KidNotes.fresh().slice().sort((a, b) => rank(a) - rank(b)), can = D && (D.pastor || D.fams.length);
   mini.textContent = !D ? (TERM && TERM.order && !NOTES_BAD ? '불러오는 중' : '함께 기도해요') : list.length ? `새 글 ${list.length}개` : '함께 기도해요';
   box.hidden = !can || (!list.length && !D.list.some(n => !n.mine)); if (box.hidden) return;
-  box.innerHTML = `<h2 class="r-tile-h">${D.pastor ? '선생님들이 적은 글' : escapeHtml(D.fams[0].name) + ' 함께 기도'} <small>${list.length ? '새 글 ' + list.length + '개' : '모두 기도했어요'}</small><a class="r-more" href="prayer.html">모두 보기</a></h2><div>${list.slice(0, D.pastor ? 5 : 2).map(n => KidNotes.card(n, kidFace, SLIM && !D.pastor)).join('')}</div>` + (list.length > (D.pastor ? 5 : 2) ? `<a class="r-btn r-btn-soft r-btn-block" href="prayer.html">${list.length - (D.pastor ? 5 : 2)}개 더 보기</a>` : '');
+  box.innerHTML = `<h2 class="r-tile-h">${D.pastor ? '선생님들이 적은 글' : escapeHtml(D.fams[0].name) + ' 함께 기도'} <small>${list.length ? '새 글 ' + list.length + '개' : '모두 기도했어요'}</small><a class="r-more" href="prayer.html">모두 보기</a></h2><div>${KidNotes.justPrayed(list, D.pastor ? 5 : 2).map(n => KidNotes.card(n, kidFace, SLIM && !D.pastor)).join('')}</div>` + (list.length > (D.pastor ? 5 : 2) ? `<a class="r-btn r-btn-soft r-btn-block" href="prayer.html">${list.length - (D.pastor ? 5 : 2)}개 더 보기</a>` : '');
 }
 const ATT_Q = {}; // 빠르게 여러 번 눌러도 마지막 것이 남도록 학생마다 차례로 보낸다
 function setAtt(name, v) {
@@ -853,11 +864,11 @@ const KidStory = (() => {
     const week = getRecentWeeks(1)[0], all = loadAttendanceFromStorage(), cur = st(all, week), mine = KidNotes.mine(who), now = mine.find(n => n.week === week), d = KidNotes.draft(who, week), top = (box.querySelector('.ks-b') || {}).scrollTop || 0, b = BIRTHDAYS[who];
     const today = new Date(week + 'T00:00:00').toDateString() === new Date().toDateString(), past = getRecentWeeks(Math.max(12, Math.round((new Date(week) - new Date(RunnersTerm.START)) / 6048e5) + 9)).reverse().filter(w => w < week && (st(all, w) || mine.some(n => n.week === w)));
     box.setAttribute('aria-label', who + '의 이야기');
-    box.innerHTML = `<div class="ks-h">${Photos.avatarImg(who, STUDENT_GENDER[who], 72)}<span><b>${E(who)}</b><small>${[s.grade ? '고' + s.grade : '', b ? `생일 ${+b.slice(0, 2)}월 ${+b.slice(3)}일` : ''].filter(Boolean).join(', ')}</small></span><button type="button" class="kn-x">닫기</button></div>
+    box.innerHTML = `<div class="ks-h">${Photos.avatarImg(who, STUDENT_GENDER[who], 72)}<span><b>${E(who)}</b><small>${[s.grade ? '고' + s.grade : '', b ? `생일 ${+b.slice(0, 2)}월 ${+b.slice(3)}일` : ''].filter(Boolean).join(', ')}</small></span><div class="ks-r"><button type="button" class="kn-x">닫기</button>${KidNotes.call(PHONE[who], who) || `<a class="ks-n" href="contacts.html" data-contact="${E(who)}">연락처</a>`}</div></div>
       <div class="ks-b"><h3>${today ? '오늘' : KidNotes.day(week) + ' 주일'}</h3><div class="ks-st two" role="group" aria-label="출석">${['full', 'absent'].map(v => `<button type="button" data-st="${v}" aria-pressed="${cur === v || (v === 'full' && cur === 'partial')}">${v === 'full' && cur === 'partial' ? KID_ST.partial : KID_ST[v]}</button>`).join('')}</div>${KidNotes.looks(who, week, cur)}
-        <div class="ks-now">${now ? told(now) : KidNotes.writeBtn(cur, d ? '쓰던 글 이어 쓰기' : '')}<div class="s-b">${now ? `<button type="button" class="ks-w" data-write>${d ? '이어 쓰기' : '고치기'}</button>` : ''}${now && !now.done ? `<button type="button" data-kn-done="${now.id}">응답받았어요</button>` : ''}<a href="contacts.html" data-contact="${E(who)}">안부 전하기</a></div></div>
+        <div class="ks-now">${now ? told(now) : KidNotes.writeBtn(cur, d ? '쓰던 글 이어 쓰기' : '')}<div class="s-b">${now ? `<button type="button" class="ks-w" data-write>${d ? '이어 쓰기' : '고치기'}</button>` : ''}${now && !now.done ? `<button type="button" data-kn-done="${now.id}">응답받았어요</button>` : ''}</div></div>
         ${bad ? '<div class="d-alert">지난 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : ''}
-        ${past.length ? `<h3 class="ks-p">지난 이야기</h3><ol class="ks-t">${past.map(w => { const v = st(all, w), n = mine.find(x => x.week === w); return `<li class="${v === 'full' || v === 'partial' ? 'met' : ''}"><b class="w">${+w.slice(5, 7)}월 ${+w.slice(8)}일</b><span>${[KID_ST[v], KidNotes.lookText(who, w, v)].filter(Boolean).join(', ')}</span>${n ? told(n) + (n.done ? '' : `<div class="s-b"><button type="button" data-kn-done="${n.id}">응답받았어요</button></div>`) : ''}</li>`; }).join('')}</ol>` : ''}</div>`;
+        ${past.length ? `<h3 class="ks-p">지난 이야기</h3><ol class="ks-t">${past.map(w => { const v = st(all, w), n = mine.find(x => x.week === w); return `<li class="${v === 'full' || v === 'partial' ? 'met' : ''}"><b class="w">${+w.slice(5, 7)}월 ${+w.slice(8)}일</b><span>${[KID_ST[v], KidNotes.lookText(who, w, v)].filter(Boolean).join(', ')}</span>${n ? told(n) + (n.done ? '' : `<div class="s-b"><button type="button" data-kn-done="${n.id}">응답받았어요</button></div>`) : ''}</li>`; }).join('')}</ol>` : ''}<a class="ks-c" href="contacts.html" data-contact="${E(who)}">부모님 연락처와 주소 보기</a></div>`;
     box.querySelector('.ks-b').scrollTop = top;
   }
   const shut = () => { const n = who; box.hidden = true; box.innerHTML = ''; document.documentElement.classList.remove('kn-on'); const f = [...document.querySelectorAll('#kids [data-open]')].find(x => x.dataset.open === n); if (f) f.focus({ preventScroll: true }); };
@@ -1043,12 +1054,13 @@ document.getElementById('schedule-more').onclick = () => { SCHEDULE_EXPANDED = !
 /* ===== 생일 ===== */
 let BIRTHDAY_EXPANDED = false;
 /* 새 학생의 생일은 학생 연락처에서 이름과 날짜만 꺼내 쓴다. 저장소가 담임에게는 자기 반만 준다. 휴대폰에 저장하지 않는다 */
+const PHONE = {}; // 아이 화면의 전화와 문자. 이 기기에 저장하지 않는다
 async function loadClassBirthdays() {
   if (!TERM || !TERM.order || !['class', 'lead'].includes(TERM.kind)) return;
   try {
     const d = await (await RunnersNav.auth()).rpc('hs_student_contacts');
-    (d && d.list || []).forEach(s => { const b = /(\d\d)-(\d\d)$/.exec(s.birthday || ''); if (b && s.calendar !== 'lunar') BIRTHDAYS[s.name] = b[1] + '-' + b[2]; });
-    renderBirthdays(CURRENT_ME);
+    (d && d.list || []).forEach(s => { if (s.phone) PHONE[s.name] = s.phone; const b = /(\d\d)-(\d\d)$/.exec(s.birthday || ''); if (b && s.calendar !== 'lunar') BIRTHDAYS[s.name] = b[1] + '-' + b[2]; });
+    renderBirthdays(CURRENT_ME); KidStory.draw();
   } catch (e) { console.warn('birthdays', e.code); } // 못 불러오면 전부터 있던 생일만 보인다
 }
 function renderBirthdays(me) {

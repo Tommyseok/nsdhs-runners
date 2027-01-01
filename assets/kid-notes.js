@@ -16,6 +16,9 @@ window.KidNotes = (function () {
   function mine(kid) { return D ? D.list.filter(function (n) { return n.mine && (n.student || '') === (kid || ''); }) : []; }
   /* 내가 아직 기도 표시를 하지 않은 남의 글. 최근 두 주 */
   function fresh() { if (!D) return []; var d = new Date(Date.now() + 9 * 3600000); d.setUTCDate(d.getUTCDate() - 14); var from = d.toISOString().slice(0, 10); return D.list.filter(function (n) { return !n.mine && !n.prayed && n.week >= from; }); }
+  var LAST = 0;
+  /* 새 글 몇 개와, 방금 기도했어요를 누른 글. 누르자마자 사라지면 답을 쓸 수 없어서 그 자리에 둔다 */
+  function justPrayed(list, max) { var a = list.slice(0, max), n = LAST && one(LAST); return n && n.prayed && a.indexOf(n) < 0 ? [n].concat(a) : a; }
   function famOf(cls) { return D && D.fams.filter(function (f) { return f.cells.indexOf(cls) >= 0; })[0]; }
   function range(f) { var a = f.cells.filter(function (c) { return /^\d+반$/.test(c); }), b = f.cells.filter(function (c) { return !/^\d+반$/.test(c); }); return (a.length > 1 ? a[0].replace('반', '') + '~' + a[a.length - 1] : a.join('')) + (b.length ? ', ' + b.join(', ') : ''); }
 
@@ -52,7 +55,13 @@ window.KidNotes = (function () {
   }
   var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5"/></svg>';
   /* 더 적기: 안 적어도 된다는 것이 보이게 권한다 */
-  function writeBtn(st, t) { return '<button type="button" class="kl-b" data-write><i>' + PEN + '</i><span><b>' + (t || '자세한 내용 적기') + '</b><small>더 적고 싶으시면 ' + (st === 'absent' ? '들은 소식이나' : '나눈 이야기나') + ' 기도제목을 남겨 주셔도 좋아요</small></span></button>'; }
+  function writeBtn(st, t) { return '<button type="button" class="kl-b" data-write><i>' + PEN + '</i><span><b>' + (t || '이야기 적기') + '</b></span></button>'; }
+  /* 연락: 어디서나 전화와 문자 그림 */
+  function call(no, name) {
+    var t = String(no || '').replace(/[^\d+]/g, ''); if (!t) return '';
+    return '<div class="kn-call"><a href="tel:' + t + '" aria-label="' + esc(name) + ' 전화">' + ico('M5 4h3.6l1.7 4.4-2.1 1.5a11 11 0 0 0 5.9 5.9l1.5-2.1L20 15.4V19a1.6 1.6 0 0 1-1.7 1.6A15.7 15.7 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z') + '</a><a href="sms:' + t + '" aria-label="' + esc(name) + ' 문자">' + ico('M4 5h16v11.5h-8.5L7 20.5v-4H4z') + '</a></div>';
+  }
+  function ico(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   /* 화면 안에서 바로 적을 때 쓰는 저장 (attendance.html) */
   async function save(o) { var x = look(o.kid, o.week); if (o.txt || o.had) await rpc('hs_note_save', { kid: o.kid, wk: o.week, txt: o.txt, to_fam: !!o.fam }); if (x && x.fam !== !!o.fam) await setLook(o.kid, x.cls, o.week, x.look, !!o.fam); keep(me + '|' + o.week + '|' + o.kid, null); await load().catch(function (e) { console.warn(e); }); }
   function keepDraft(kid, week, v) { keep(me + '|' + week + '|' + kid, v); }
@@ -79,7 +88,7 @@ window.KidNotes = (function () {
   function card(n, face, slim) {
     return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
-      (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도했어요' : '기도했어요') + '</button>' + (slim ? '' : '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>') + '</div>') + '</div>';
+      (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도했어요' : '기도했어요') + '</button>' + (n.prayed ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>') + '</div>';
   }
 
   /* ---------- 쓰던 글: 저장하지 않고 닫아도 이 기기에 남는다 (2주) ---------- */
@@ -150,7 +159,7 @@ window.KidNotes = (function () {
     load().catch(function (e) { console.warn(e); toast('저장했어요. 화면을 다시 열면 보여요'); });
   }
   async function pray(id) {
-    var n = one(id); if (!n || n.busy) return; var was = n.prayed; n.busy = 1; set(!was);
+    var n = one(id); if (!n || n.busy) return; var was = n.prayed; LAST = was ? 0 : n.id; n.busy = 1; set(!was);
     try { await rpc('hs_note_pray', { note: n.id, yes: !was }); } catch (e) { console.warn(e); set(was); toast('표시하지 못했어요. 다시 눌러 주세요'); }
     delete n.busy;
     function set(v) { n.pray += v === n.prayed ? 0 : v ? 1 : -1; n.prayed = v; if (D.pastor) n.pastor = v; n.prays = (n.prays || []).filter(function (x) { return x.n !== me; }).concat(v ? [{ n: me, p: D.pastor }] : []); tell(); }
@@ -171,5 +180,5 @@ window.KidNotes = (function () {
     if (b.dataset.knDone) { b.disabled = true; return done(b.dataset.knDone, b.dataset.yes !== '0'); } if (b.dataset.knAgain) { b.disabled = true; return again(b.dataset.knAgain, b.dataset.week); }
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, call: call, justPrayed: justPrayed, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();
