@@ -787,6 +787,7 @@ async function renderLogin(){
     <h3 class="lg-h">승인 기다림 ${LG_REQ.list.length}명</h3>${reqs?'<div class="sub">별명이나 사진으로 누구인지 모르겠으면 선생님께 물어본 뒤 승인해 주세요.</div>'+reqs:'<div class="sub">새 신청이 없어요.</div>'}${lgNotiRow()}
     <h3 class="lg-h">단톡방 링크</h3><div class="sub">선생님 단톡방에만 올려 주세요. 이름 목록에는 아직 연결되지 않은 선생님만 나오고, 안식 선생님은 빠져요.</div>${join}
     <h3 class="lg-h">생일·전화번호 확인</h3><div id="lg-ct">${ctHtml()}</div>
+    <h3 class="lg-h">선생님 사진</h3><a class="r-btn r-btn-soft r-btn-block" href="teacher-faces.html">사진 고르고 맞추기</a>
     <h3 class="lg-h">명단</h3>${rows}<div class="lg-row">${LG_EDIT===0?form(null):'<button class="r-btn r-btn-soft r-btn-block" onclick="lgEdit(0)">선생님 추가</button>'}</div>`;
   if(location.hash==='#login-card'){ history.replaceState(null,'',location.pathname); el.scrollIntoView(); } // 알림을 눌러 들어온 경우
 }

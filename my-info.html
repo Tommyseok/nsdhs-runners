@@ -64,6 +64,11 @@
       </form>
       <p class="m-msg" id="c-msg" role="status"></p>
     </section>
+    <section class="r-tile m-body" id="face" hidden>
+      <h2 class="r-tile-h">얼굴 사진</h2>
+      <p class="m-sub" id="fa-s"></p>
+      <div class="m-ph"><img class="pic" id="fa-p" alt="" style="border-radius:50%;aspect-ratio:1;object-fit:cover"><div class="act"><button class="r-btn r-btn-soft" type="button" id="fa-b">바꾸기</button></div></div>
+    </section>
     <section class="r-tile m-body">
       <h2 class="r-tile-h">자기소개</h2>
       <p class="m-sub">모아 두었다가 나중에 선생님들께 함께 공개해요. 그 전에는 총무만 볼 수 있어요.</p>
@@ -85,6 +90,7 @@
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-contact.js?v=2"></script>
 <script src="assets/run/crew.js?v=3"></script>
+<script src="assets/face-crop.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id), A = window.RunnersAuth, C = window.RunnersContact;
 let ME = null, PHOTO = null;
@@ -196,8 +202,17 @@ async function start() {
     console.warn(e); $('retry').hidden = false; return msg('load', '불러오지 못했어요. 인터넷을 확인해 주세요.', 1);
   }
   $('who').textContent = call(ME); $('load').hidden = true; $('page').hidden = false;
-  $('intro').value = ME.intro; $('heart').value = ME.heart; PHOTO = ME.photo; SAVED = !!(ME.intro || ME.heart); CHEERED = !C.missing(ME).length && SAVED; showPhoto(); showContact(false); done();
+  $('intro').value = ME.intro; $('heart').value = ME.heart; PHOTO = ME.photo; SAVED = !!(ME.intro || ME.heart); CHEERED = !C.missing(ME).length && SAVED; showPhoto(); showContact(false); done(); loadFace();
 }
+/* 선생님 화면과 명단에 나오는 얼굴. 본인이 고르면 총무도 바꾸지 못한다 */
+let FACE = null;
+function showFace() {
+  $('face').hidden = !FACE; if (!FACE) return;
+  $('fa-p').src = isPhoto(FACE.img) ? FACE.img : 'assets/run/mood/teacher-well-s.webp'; $('fa-b').textContent = FACE.img ? '바꾸기' : '사진 고르기';
+  $('fa-s').textContent = '선생님 화면과 명단에 나오는 얼굴이에요. ' + (FACE.open ? '로그인한 선생님들이 볼 수 있어요.' : '아직은 본인과 총무만 볼 수 있어요.') + ' 사진 대신 일러스트로 두어도 돼요.';
+}
+$('fa-b').onclick = () => FaceCrop.open({ name: call(ME), kakao: FACE.kakao, photo: FACE.photo, save: async v => { await A.rpc('hs_face_save', { img: v }); FACE.img = v; showFace(); } });
+async function loadFace() { try { FACE = await A.rpc('hs_face_mine'); } catch (e) { console.warn('face', e.code); } showFace(); }
 $('retry').onclick = start; start();
 </script>
 </body>

@@ -37,7 +37,7 @@ window.PastorView = (function () {
     if (!D) h = typeof NOTES_BAD !== 'undefined' && NOTES_BAD ? FAIL : WAIT;
     else {
       const g = teachers(), a = asks(), come = [...g.pray, ...g.tired, ...g.well], say = [g.pray.length ? `${PRAY} ${g.pray.length}명` : '', g.tired.length ? `${TIRED} ${g.tired.length}명` : ''].filter(Boolean).join(', ');
-      h = card('#teachers', '선생님', `<b>${come.length ? `${g.total}명 중 ${come.length}명이 안부를 남겼어요` : '아직 안부를 남긴 선생님이 없어요'}</b>${come.length ? `<span class="pv-f">${come.slice(0, 7).map(x => Views.face(x.n)).join('')}</span>` : ''}${say ? `<em>${say}</em>` : ''}`) +
+      h = card('#teachers', '선생님', `<b>${come.length ? `${g.total}명 중 ${come.length}명이 안부를 남겼어요` : '아직 안부를 남긴 선생님이 없어요'}</b>${come.length ? `<span class="pv-f">${come.slice(0, 7).map(x => Views.shot(x.t, x.n, 1)).join('')}</span>` : ''}${say ? `<em>${say}</em>` : ''}`) +
         card('prayer.html', '이번 주 기도제목', `<span class="pv-2"><span class="t"><b>${a.t.length}개</b>선생님 기도제목</span><span class="s"><b>${a.s.length}개</b>학생 기도제목</span></span>`);
     }
     return h + card('#students', '학생', k.met + k.miss ? `<b>선생님들이 ${k.total}명 중 ${k.met}명을 만났어요</b>${bar([[k.met, 'a'], [k.miss, 'b'], [k.left, 'c']])}<em>못 만남 ${k.miss}명, 아직 안 적음 ${k.left}명${p ? `<br>${md(p[0])}에는 ${p[1]}명을 만났어요` : ''}</em>` : `<b>${md(week())} 출석은 아직 적기 전이에요</b><em>학생 ${k.total}명</em>`);
@@ -46,9 +46,9 @@ window.PastorView = (function () {
   /* ---------- 선생님 ---------- */
   function folks() {
     const D = KidNotes.data(); if (!D) return typeof NOTES_BAD !== 'undefined' && NOTES_BAD ? FAIL : WAIT;
-    const g = teachers(), faces = l => `<div class="pv-g">${l.map(x => `<button type="button" data-pw="${E(x.t)}">${Views.face(x.n)}<span>${E(x.t)}</span></button>`).join('')}</div>`, sec = (t, l, h) => l.length ? `<h2 class="pv-h">${t} <small>${l.length}명</small></h2>${h(l)}` : '';
+    const g = teachers(), faces = l => `<div class="pv-g">${l.map(x => `<button type="button" data-pw="${E(x.t)}">${Views.shot(x.t, x.n, 1)}<span>${E(x.t)}</span></button>`).join('')}</div>`, sec = (t, l, h) => l.length ? `<h2 class="pv-h">${t} <small>${l.length}명</small></h2>${h(l)}` : '';
     return `<p class="pv-s">${md(week())} 주, 선생님 ${g.total}명</p>` + nums([[g.pray.length, 'b', '기도가<br>필요해요'], [g.tired.length, 'd', '조금<br>지쳤어요'], [g.well.length, 'a', '잘<br>지냈어요'], [g.none.length, 'c', '아직<br>안 남김']]) + bar([[g.pray.length, 'b'], [g.tired.length, 'd'], [g.well.length, 'a'], [g.none.length, 'c']]) +
-      sec(PRAY, g.pray, l => l.map(x => `<div class="pv-r"><button type="button" class="w" data-pw="${E(x.t)}">${Views.face(x.n)}<span><b>${E(x.t)} 선생님<small>${E(x.c)}</small></b><em>${x.n.body === PRAY ? '따로 적은 글은 없어요' : E(x.n.body)}</em></span></button><button type="button" class="p" data-kn-pray="${x.n.id}" aria-pressed="${!!x.n.prayed}">${x.n.prayed ? '기도하고<br>있어요' : '기도할게요'}</button></div>`).join('')) +
+      sec(PRAY, g.pray, l => l.map(x => `<div class="pv-r"><button type="button" class="w" data-pw="${E(x.t)}">${Views.shot(x.t, x.n, 1)}<span><b>${E(x.t)} 선생님<small>${E(x.c)}</small></b><em>${x.n.body === PRAY ? '따로 적은 글은 없어요' : E(x.n.body)}</em></span></button><button type="button" class="p" data-kn-pray="${x.n.id}" aria-pressed="${!!x.n.prayed}">${x.n.prayed ? '기도하고<br>있어요' : '기도할게요'}</button></div>`).join('')) +
       sec(TIRED, g.tired, faces) + sec(WELL, g.well, faces) +
       (g.none.length ? `<button type="button" class="pv-o" data-pn aria-expanded="${names}"><span>아직 안 남기신 분 ${g.none.length}명</span><i aria-hidden="true">${names ? '⌃' : '⌄'}</i></button>${names ? `<p class="pv-w">${g.none.map(x => E(x.t)).join(', ')}</p>` : ''}` : '') +
       `<a class="pv-o" href="prayer.html"><span>기도제목 모두 보기</span><i aria-hidden="true">›</i></a>`;

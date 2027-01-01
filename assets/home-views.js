@@ -8,8 +8,11 @@ window.Views = (function () {
   const line = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.7}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const MAIL = 'M3.5 6H20.5V18.5H3.5ZM4 6.5L12 13L20 6.5', CHECK = 'M5.5 12.5L10 17L18.5 7.5';
   /* 안부를 나누지 않은 선생님: 얼굴 없는 그림. 안 적은 것인지 목사님께만 나눈 것인지는 드러내지 않는다 */
-  const BLANK = '<svg class="v-f" viewBox="0 0 76 76" aria-hidden="true"><rect width="76" height="76" fill="#E4EBEF"/><circle cx="38" cy="30" r="13" fill="#B3C3CC"/><path d="M12 76Q12 48 38 48Q64 48 64 76Z" fill="#B3C3CC"/></svg>', PASTOR = '<span class="v-f v-ps"></span>';
+  const BLANK = '<svg class="v-f" viewBox="0 0 76 76" aria-hidden="true"><rect width="76" height="76" fill="#E4EBEF"/><circle cx="38" cy="30" r="13" fill="#B3C3CC"/><path d="M12 76Q12 48 38 48Q64 48 64 76Z" fill="#B3C3CC"/></svg>', DRAWN = '<span class="v-f v-ps"></span>';
   const face = n => !n ? BLANK : (KidNotes.mood(n.body) || KidNotes.mood('기도가 필요해요')).replace('class="kn-mood"', 'class="v-f"'); // 직접 적은 글은 기도제목이다
+  const pastor = () => { const s = window.TeacherFaces ? TeacherFaces.pastor() : ''; return s ? `<img class="v-f" src="${s}" alt="">` : DRAWN; }; // 목사님 사진이 있으면 사진, 없으면 그림
+  /* 선생님 자리의 얼굴: 사진이 있으면 사진, 그 주의 안부는 옆에 작은 표정으로. 없으면 표정 그림 그대로 */
+  const shot = (t, n, bare) => { const s = window.TeacherFaces ? TeacherFaces.of(t) : ''; return s ? `<img class="v-f" src="${s}" alt="">${n && !bare ? `<q class="v-md">${face(n)}</q>` : ''}` : face(n); };
   /* 홈의 줄에 겹쳐 놓는 얼굴 셋. 처음 보일 때만 왼쪽에서 하나씩 들어와 모인다. 도중에 다시 그려도 이어지게 지난 시간을 뺀다 */
   const CAME = {};
   function pile(key, faces) { const t = Date.now() - (CAME[key] = CAME[key] || Date.now()); return `<span class="v-st pl${t < 1500 ? ' in' : ''}" style="--e:${-t}ms">${faces.join('')}</span>`; }
@@ -74,8 +77,8 @@ window.Views = (function () {
     const P = prayers(), L = letters(), l = around(), pairs = Math.max(Math.floor((l.length - 1) / 2), 2), w = at(), my = mine(w)[0], no = Math.round((new Date(w) - new Date(START)) / 6048e5) + 1, H = 104 + pairs * 142 + ((l.length - 1) % 2 ? 128 : 12);
     const spot = (n, i) => { // 목사님은 맨 위, 나머지는 양옆으로 내려간다. 한 분이 남으면 맨 아래
       const y = i ? 104 + Math.floor((i - 1) / 2) * 142 : 0, x = !i || (i === l.length - 1 && i % 2) ? 'c' : i % 2 ? 'l' : 'r', has = P.has(n), nu = L.some(r => isNew(r) && who(r) === full(n));
-      return `<button type="button" class="v-t ${x}${has ? ' on' : ''}" style="top:${x === 'c' && i ? 104 + pairs * 142 : y}px" data-who="${E(n)}">${i ? face(noteOf(n)) : PASTOR}${has ? `<u>${HANDS}</u>` : ''}${nu ? `<s>${line(MAIL, 2)}<span class="v-sr">새로 온 말이 있어요</span></s>` : ''}<span class="nm">${has ? `<b>${E(full(n))}이</b> 나를 위해 기도하고 있어요` : `<b>${E(full(n))}</b>`}</span></button>`; };
-    box.innerHTML = `<div class="v-ring" style="height:${H}px"><i class="v-track" aria-hidden="true"></i><div class="v-wk"><b>${+w.slice(5, 7)}월 ${+w.slice(8)}일</b>${no > 0 ? `<span>${no}주차</span>` : ''}${W ? '<a href="#teachers">이번 주로</a>' : ''}</div><button type="button" class="v-t me" data-me>${face(my)}<span class="nm"><b>나</b>${my ? '<small>내가 작성한<br>내용 보기</small>' : W ? '' : '<small>안부를 고르고<br>적어 주세요</small>'}</span></button>${l.map(spot).join('')}</div>` +
+      return `<button type="button" class="v-t ${x}${has ? ' on' : ''}" style="top:${x === 'c' && i ? 104 + pairs * 142 : y}px" data-who="${E(n)}">${i ? shot(n, noteOf(n)) : pastor()}${has ? `<u>${HANDS}</u>` : ''}${nu ? `<s>${line(MAIL, 2)}<span class="v-sr">새로 온 말이 있어요</span></s>` : ''}<span class="nm">${has ? `<b>${E(full(n))}이</b> 나를 위해 기도하고 있어요` : `<b>${E(full(n))}</b>`}</span></button>`; };
+    box.innerHTML = `<div class="v-ring" style="height:${H}px"><i class="v-track" aria-hidden="true"></i><div class="v-wk"><b>${+w.slice(5, 7)}월 ${+w.slice(8)}일</b>${no > 0 ? `<span>${no}주차</span>` : ''}${W ? '<a href="#teachers">이번 주로</a>' : ''}</div><button type="button" class="v-t me" data-me>${shot(me(), my)}<span class="nm"><b>나</b>${my ? '<small>내가 작성한<br>내용 보기</small>' : W ? '' : '<small>안부를 고르고<br>적어 주세요</small>'}</span></button>${l.map(spot).join('')}</div>` +
       (L.length ? `<h2 class="v-h2">나에게 온 말</h2><div class="v-ml">${L.map((r, i) => `<button type="button" data-letter="${i}" class="${isNew(r) ? 'new' : ''}">${line(MAIL, 1.6)}<b>${E(r.pastor ? '목사님' : r.by)}</b><small>${E(r.at || '')}</small></button>`).join('')}</div>` : '');
   }
   /* 지난 주 돌아보기: 맨 아래, 메뉴 바로 위. 다 읽은 뒤에 닿는다 */
@@ -127,7 +130,7 @@ window.Views = (function () {
       const my = mine(at())[0], P = [...prayers().keys()]; pic = face(my); name = W ? `${+W.slice(5, 7)}월 ${+W.slice(8)}일의 나` : my ? '내가 작성한 내용' : '이번 주 어떠셨어요?';
       h = `${W ? (my ? `<p class="v-mood txt">${E(my.body)}</p>` : '<p class="v-sub">이 주에 적은 안부가 없어요.</p>') : `<div class="v-self h-self"><div>${selfHtml(true)}</div></div>`}${P.length ? `<h3>나를 위해 기도하고 있는 분</h3><ul class="v-pr">${P.map(n => `<li>${HANDS}${E(full(n))}</li>`).join('')}</ul>` : ''}`;
     } else if (cur.letter != null) {
-      const r = L[cur.letter]; if (!r) return close(); read([r]); pic = r.pastor ? PASTOR : face(noteOf(r.by)); name = who(r);
+      const r = L[cur.letter]; if (!r) return close(); read([r]); pic = r.pastor ? pastor() : shot(r.by); name = who(r);
       h = letter(r) + (L.length > 1 ? `<div class="v-pg"><button type="button" data-go="-1"${cur.letter ? '' : ' disabled'} aria-label="앞의 말">‹</button><span>${cur.letter + 1} / ${L.length}</span><button type="button" data-go="1"${cur.letter < L.length - 1 ? '' : ' disabled'} aria-label="다음 말">›</button></div>` : '');
     } else if (cur.kid) { // 대가족의 다른 반 아이: 이번 주에 만났는지와 함께 보기로 한 기도제목
       const T = term(), s = T && (T.cells[cur.cls] || []).find(x => x.name === cur.kid); if (!s) return close();
@@ -137,7 +140,7 @@ window.Views = (function () {
         (N.length ? '<h3>함께 기도해 주세요</h3>' + N.map(n => `<div class="v-let"><p>${E(n.body)}</p><small>${E(KidNotes.day(n.week))}, ${E(full(n.by))}</small></div>${KidNotes.answer(n)}<div class="v-kb"><button type="button" class="p" data-kn-pray="${n.id}" aria-pressed="${!!n.prayed}">${HANDS}${n.prayed ? '기도하고 있어요' : '기도할게요'}</button><button type="button" data-kn-reply="${n.id}">답 쓰기</button></div>`).join('') : '<p class="v-sub">함께 나눈 기도제목은 아직 없어요.</p>');
     } else {
       const n = cur.who === '목사님' ? null : noteOf(cur.who), T = term(), cell = T && T.order.find(c => (T.teachers[c] || []).includes(cur.who)), my = L.filter(r => who(r) === full(cur.who)); read(my);
-      pic = cur.who === '목사님' ? PASTOR : face(n); name = full(cur.who);
+      pic = cur.who === '목사님' ? pastor() : shot(cur.who, n); name = full(cur.who);
       h = (cell ? `<p class="v-sub">${E(cell)}</p>` : '') + (prayers().has(cur.who) ? `<p class="v-for">${HANDS}나를 위해 기도하고 있어요</p>` : '') + (n ? `<p class="v-mood${KidNotes.moods.includes(n.body) ? '' : ' txt'}">${E(n.body)}</p>` : cur.who === '목사님' ? '' : '<p class="v-sub">' + (W ? '이 주에 나눈 안부가 없어요.' : '이번 주에 나눈 안부가 아직 없어요.') + '</p>');
       if (n) h += `<div class="v-ac"><button type="button" class="p" data-kn-pray="${n.id}" aria-pressed="${!!n.prayed}"><span>${HANDS}</span>${n.prayed ? '기도하고 있어요' : '기도할게요'}</button><button type="button" data-kn-reply="${n.id}"><span>${line(MAIL)}</span>${T && T.pastor ? '답 쓰기' : '한마디'}</button></div><p class="v-sub">${T && T.pastor ? '(답은 이 글을 함께 보는 분들께도 보여요)' : '(한마디는 선생님께만 전달됩니다)'}</p>` +
         n.replies.filter(r => r.mine).map(r => `<div class="v-let out"><p>${E(r.body)}</p><small>내가 전한 말${r.at ? ', ' + E(r.at) : ''} <button type="button" data-kn-del="${r.id}">지우기</button></small></div>`).join('');
@@ -180,5 +183,5 @@ window.Views = (function () {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
     el.classList.add('hit'); setTimeout(() => { go(); el.classList.remove('hit'); }, 130);
   }
-  return { below, draw, lesson, tap, face, kid(n, cls) { open({ kid: n, cls }); }, teacher(n) { open({ who: n }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
+  return { below, draw, lesson, tap, face, shot, kid(n, cls) { open({ kid: n, cls }); }, teacher(n) { open({ who: n }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
 })();

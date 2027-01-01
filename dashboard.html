@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=8">
+<link rel="stylesheet" href="assets/home-views.css?v=9">
 <link rel="stylesheet" href="assets/pastor-view.css?v=1">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
@@ -633,7 +633,7 @@ function showApp() {
   renderSchedule();
   loadBanner();
   loadApart(me);
-  loadTeacherBirthdays(); loadDutyPreview(); Covers.load().then(() => { renderServe(); Views.draw(); });
+  loadTeacherBirthdays(); loadDutyPreview(); Covers.load().then(viewsReady).then(() => { renderServe(); Views.draw(); });
   loadLessons();
 
   // 접속 기록 + Supabase 공유 출석 병합 후 다시 그리기
@@ -749,8 +749,12 @@ function renderNewcomer(me) {
 /* ===== 우리 반: 출석을 누르고 그 자리에서 상황과 기도제목을 적는다 (assets/kid-notes.js) ===== */
 let NOTES_BAD = false; 
 KidNotes.on(() => { renderSelf(); renderKids(CURRENT_ME); renderFam(); });
+/* 화면을 그리는 파일(home-views.js 등)은 아래쪽에서 온다. 인터넷이 느려 자료가 먼저 오면 기다린다 */
+const viewsReady = () => window.Views || document.readyState !== 'loading' ? Promise.resolve() : new Promise(f => addEventListener('DOMContentLoaded', () => f(), { once: true }));
+const loadFaces = () => viewsReady().then(() => TeacherFaces.load()).then(() => Views.draw());
 async function loadNotes(me) {
   if (!TERM || !TERM.order) return;
+  loadFaces();
   try { await KidNotes.load(me.name); NOTES_BAD = false; } catch (e) { console.warn('notes', e); NOTES_BAD = true; renderSelf(); renderKids(CURRENT_ME); renderFam(); }
 }
 const kidFace = n => Photos.avatarImg(n, STUDENT_GENDER[n], 42);
@@ -1127,7 +1131,7 @@ function fmtLessonMD(dateStr) {
 async function loadLessons() {
   const mini = document.getElementById('mini-lesson'); let lessons = [];
   try { lessons = await Hub.select('lessons?select=week,label,title,body,attachments&active=eq.true&order=week.asc'); } catch (e) { console.warn(e); }
-  Views.lesson(lessons); const cur = currentLessonWeek(), hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
+  await viewsReady(); Views.lesson(lessons); const cur = currentLessonWeek(), hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
   mini.textContent = hit ? `${hit.label || fmtLessonMD(hit.week)}${hit.title ? ' ' + hit.title : ''}` : lessons.length ? '매일성경 준비 중' : '불러오지 못했어요';
 }
 
@@ -1351,8 +1355,9 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
 </script>
-<script src="assets/home-views.js?v=10"></script>
-<script src="assets/pastor-view.js?v=1"></script>
+<script src="assets/teacher-faces.js?v=1"></script>
+<script src="assets/home-views.js?v=11"></script>
+<script src="assets/pastor-view.js?v=2"></script>
 
 
 </body>

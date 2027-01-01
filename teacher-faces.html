@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko" data-theme="run" data-page="teacher-faces" class="rg-on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https://k.kakaocdn.net https://img1.kakaocdn.net https://hycwzggbgnimuuhporwf.supabase.co; connect-src 'self' https://hycwzggbgnimuuhporwf.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 선생님 사진</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=10">
+<style>
+[hidden]{display:none!important}body{word-break:keep-all}#m{padding-top:14px;padding-bottom:48px;max-width:720px}
+h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font-size:15.5px;line-height:1.65;color:#55616A}
+.op{margin:0 0 20px;padding:16px 18px;border-radius:18px;background:#EEF4F8}.op b{font-size:17px;letter-spacing:-.03em}.op p{margin:4px 0 12px;font-size:15.5px;line-height:1.6;color:#33414A}.op .er{margin:10px 0 0;color:#A33A1E}
+.g{margin:22px 2px 12px;font-size:18px;letter-spacing:-.03em}.g small{margin-left:6px;font-size:15px;font-weight:600;color:#55616A}
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}.k{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}.k[disabled]{cursor:default}.k img{flex:none;aspect-ratio:1;width:88px;height:88px;border-radius:50%;object-fit:cover;background:#E4EBEF}.k b{margin-top:7px;font-size:16.5px;letter-spacing:-.02em}.k span{font-size:14px;line-height:1.45;color:#55616A}.k:active img{transform:scale(.94)}
+.k:focus-visible{outline:2px solid var(--r-accent);outline-offset:3px;border-radius:14px}@media(min-width:640px){.gr{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=3"></script>
+<div data-r-nav></div>
+<main class="r-wrap" id="m"><p class="d">불러오는 중</p></main>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=25"></script>
+<script src="assets/face-crop.js?v=1"></script>
+<script>
+/* 선생님 사진 고르기(총무만). 이름과 사진은 저장소(hs_face_list)가 총무에게만 준다. 공개를 켜기 전에는 다른 선생님께 보이지 않는다. 휴대폰에 저장하지 않는다 */
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), M = $('m'), ILL = 'assets/run/mood/teacher-well-s.webp'; let D = null;
+const full = t => t.name + (t.pastor ? ' 목사님' : ' 선생님');
+const say = t => t.own ? (t.img ? '본인이 고름' : '본인이 일러스트로') : t.set ? (t.img ? '사진' : '일러스트') : [t.kakao ? '카카오' : '', t.photo ? '소개' : ''].filter(Boolean).join(', ') + (t.kakao || t.photo ? ' 사진 있음' : '사진 없음');
+const cell = t => `<button type="button" class="k" data-id="${t.id}"${t.own && !t.me ? ' disabled' : ''}><img src="${esc(t.img || ILL)}" alt=""><b>${esc(t.name)}</b><span>${say(t)}</span></button>`;
+function draw(er) {
+  const todo = D.list.filter(t => !t.set && (t.kakao || t.photo)), no = D.list.filter(t => !t.set && !t.kakao && !t.photo), done = D.list.filter(t => t.set), sec = (h, l) => l.length ? `<h2 class="g">${h}<small>${l.length}명</small></h2><div class="gr">${l.map(cell).join('')}</div>` : '';
+  M.innerHTML = `<div class="r-hello"><h1>선생님 사진</h1></div><p class="d">얼굴을 눌러 사진을 고르고 얼굴이 크게 오게 맞춰 주세요. 마땅한 사진이 없으면 일러스트로 두시면 돼요.</p><div class="op"><b>${D.open ? '선생님들께 공개하고 있어요' : '아직 총무만 볼 수 있어요'}</b><p>${D.open ? '선생님 화면과 명단에 사진이 나와요. 본인은 내 정보 수정하기에서 바꿀 수 있어요.' : '사진을 쓴다고 선생님들께 먼저 알린 뒤에 공개해 주세요. 총무 화면에는 지금도 미리 보여요.'}</p><button type="button" class="r-btn ${D.open ? 'r-btn-soft' : 'r-btn-accent'} r-btn-block" id="op">${D.open ? '다시 가리기' : '선생님들께 공개하기'}</button>${er ? `<p class="er" role="alert">${er}</p>` : ''}</div>` + sec('고를 분', todo) + sec('정한 분', done) + sec('사진이 없는 분', no);
+  $('op').onclick = async e => { const y = !D.open; if (y && !confirm('선생님들께 미리 알리셨나요? 확인을 누르면 로그인한 모든 선생님께 사진이 보여요.')) return; e.target.disabled = true; try { await RunnersAuth.rpc('hs_face_open', { yes: y }); D.open = y; draw(); } catch (x) { console.warn('open', x.code); draw('바꾸지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); } };
+}
+M.addEventListener('click', e => { const b = e.target.closest('.k'), t = b && D.list.find(x => x.id === +b.dataset.id); if (t) FaceCrop.open({ name: full(t), kakao: t.kakao, photo: t.photo, save: async v => { await RunnersAuth.rpc('hs_face_save', { img: v, who: t.id }); t.img = v; t.set = true; t.own = t.me; const y = scrollY; draw(); scrollTo(0, y); } }); });
+async function load() {
+  try { D = await RunnersAuth.rpc('hs_face_list'); draw(); }
+  catch (e) { console.warn('faces', e.code); M.innerHTML = e.code === '42501' ? '<h1>선생님 사진</h1><p class="d">총무만 볼 수 있는 화면이에요.</p>' : '<h1>선생님 사진</h1><p class="d" role="alert">불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>'; if ($('re')) $('re').onclick = load; }
+}
+RunnersNav.onLogout = async () => { D = null; M.innerHTML = ''; try { localStorage.removeItem('mock_teacher'); } catch (e) {} try { await RunnersAuth.signOut(); } catch (e) { console.warn('logout'); } location.replace('dashboard.html'); };
+addEventListener('pageshow', e => { if (e.persisted) { M.innerHTML = ''; location.reload(); } });
+RunnersGate.ready.then(load);
+</script>
+</body>
+</html>
