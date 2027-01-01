@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=8">
-<link rel="stylesheet" href="assets/kid-notes.css?v=6">
+<link rel="stylesheet" href="assets/kid-notes.css?v=7">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -69,7 +69,25 @@
   main.r-wrap { padding: 0; max-width: none; }
   .k-tile { max-width: 1120px; margin-left: auto; margin-right: auto; } .k-tile[hidden] { display: none; } .k-tile .r-tile-h small { font-weight: 500; }
   .k-class .h-att, .k-class .d-cls { display: none; }
-  .has-self .h-hero.h-hero { height: auto; } .has-self .h-hero-in { height: auto; padding-bottom: 12px; } .has-self .h-hero :is(img, #hello-sub) { display: none; }
+  .has-self .h-hero.h-hero { height: auto; } .has-self .h-hero-in { height: auto; padding-bottom: 18px; } .has-self .h-hero img { display: none; } .has-self .h-hero h1 { font-size: 23px; } .has-self .h-hero #hello-sub { margin-top: 2px; font-size: 14.5px; }
+  .has-self .h-hero-in { padding-top: 12px; } .has-self.has-bn .h-hero-in { padding-bottom: 62px; } .has-self #banner { position: relative; margin-top: -50px; margin-bottom: 0; }
+  .has-self .h-self { background: none; padding: 18px 0 0; } .h-self .s-q { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -.04em; } .h-self .s-say { margin: 2px 0 10px; font-size: 14.5px; } .h-self .s-b > * { background: var(--r-accent-soft); } .h-self .s-seg .kn-sg { background: var(--r-sunken); } .h-self .s-hi { margin-bottom: 20px; } .h-self .kn-a { margin-bottom: 14px; }
+  .m-ask .k-n em { display: block; font-style: normal; font-size: 14px; color: var(--r-muted); }
+  .h-words { max-width: 1120px; margin: 12px auto 0; } .h-words[hidden] { display: none; } .h-words > div { display: flex; align-items: flex-start; gap: 14px; margin: 0 20px; } .h-words > div > :first-child { flex: 1; min-width: 0; } .h-words .r-more { flex: none; margin: -10px 0; padding: 10px 0; font-size: 14.5px; line-height: 24px; font-weight: 600; color: var(--r-accent-ink); text-decoration: none; } .w-no { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--r-ink2); word-break: keep-all; }
+  .m-ask .m-sub + div { border-top: 0; }
+  .s-an { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px 10px 14px; border-radius: 16px; background: var(--run-sky); word-break: keep-all; } .s-an b { display: block; font-size: 15px; } .s-an p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.45; color: var(--r-ink2); } .s-an .s-b { flex: none; margin: 0; } .s-an + .s-seg { margin-top: 10px; } .h-self .s-an .s-b > * { background: #fff; }
+  /* 내 섬김, 일정, 생일: 날짜와 이름만 */
+  .h-up { max-width: 1120px; margin: 20px auto 0; padding-bottom: 2px; } .has-self .h-up, .has-self #kids { border-top: 8px solid var(--r-sunken); } .has-self #kids { margin-top: 18px; padding-top: 18px; } .h-up .r-tile { padding-top: 15px; } .h-up .r-tile-h { margin-bottom: 3px; font-size: 16.5px; } #kids > .r-tile-h { margin-bottom: 2px; font-size: 19px; letter-spacing: -.04em; }
+  button.r-more { padding: 0; border: 0; background: none; font: inherit; font-size: 14.5px; cursor: pointer; } .h-up .r-more { font-size: 14.5px; } #schedule-edit:not([hidden]) + button.r-more { margin-left: 16px; } .r-more[hidden] { display: none; } .h-up button.r-more:focus-visible { outline: 3px solid var(--r-ink); outline-offset: 4px; }
+  .u-r { display: flex; gap: 8px; padding: 4px 0; word-break: keep-all; } .u-r > time { flex: 0 0 66px; font-size: 14.5px; font-weight: 600; line-height: 24px; color: var(--r-accent-ink); } .u-r > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; } .u-r b { font-size: 15.5px; font-weight: 600; line-height: 24px; } .u-r small { font-size: 13.5px; line-height: 1.5; color: var(--r-muted); } .u-r a { position: relative; font-size: 14px; font-weight: 600; line-height: 24px; color: var(--r-accent-ink); text-decoration: underline; text-underline-offset: 3px; } .u-r a::after { content: ""; position: absolute; inset: -10px -8px; }
+  .u-bd { display: flex; flex-wrap: wrap; gap: 8px 18px; } .u-bd > div { display: flex; align-items: center; gap: 8px; min-width: 0; } .u-bd span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; } .u-bd b { font-size: 15.5px; font-weight: 600; } .u-bd small { font-size: 13.5px; color: var(--r-muted); word-break: keep-all; } .u-bd .hot { color: var(--r-accent-ink); font-weight: 600; }
+  /* 짧게 */
+  @media (max-width: 879px) {
+    .has-self .bn-s { height: 124px; padding: 12px 16px; } .has-self .bn-s .tg { margin-bottom: 4px; } .has-self .bn-s b { font-size: 18.5px; } .has-self .bn-s img { height: 98px; } .has-self .bn-n { height: 20px; margin-top: 0; } .has-self .bn-n button { height: 20px; }
+    .h-self .s-mood .kn-mood { width: 72px; } .h-self .s-mood button { gap: 7px; padding: 5px 2px 2px; font-size: 14.5px; }
+    .k-class .m-g, .k-class .m-g.many { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 4px; } .k-class .m-g img { width: 68px !important; height: 68px !important; } .k-class .m-g b { font-size: 15px; } .k-class .m-g small { font-size: 12.5px; line-height: 1.35; word-break: keep-all; }
+  }
+  .s-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 12px; } .s-row .s-seg { flex: 1 1 200px; max-width: 340px; margin: 0; } .s-row .s-b { margin: 0; } .s-row .s-b > * { min-height: 48px; }
   .h-ask { box-shadow: inset 0 0 0 1px var(--r-line); }
   .h-hero { position: relative; height: 208px; background: var(--run-sky); overflow: hidden; }
   .h-hero-in { position: relative; height: 100%; max-width: 1120px; margin: 0 auto; padding: 20px 20px 0; }
@@ -124,10 +142,9 @@
   .r-body img.stu-photo { border-radius: 50% !important; }
 
   /* 맡은 자리에 따라 보이는 칸이 다르다: class 담임, serve 반 없이 섬김, lead 목사님·국장단, rest 쉬는 분, none 로그인 전 */
-  .h-one { display: flex; flex-direction: column; min-width: 0; } .k-serve .h-srv { order: -1; }
+  .h-one { display: flex; flex-direction: column; min-width: 0; }
   .h-srv, .is-new .h-one { display: none; } .k-class .h-srv, .k-serve .h-srv { display: block; }
   .k-serve .d-cls, .k-none .d-cls { display: none; } .k-rest :is(.h-one, .h-wk, .d-cls, .d-bd, .d-lesson) { display: none; }
-  .h-srv .r-dd { white-space: nowrap; } .h-srv .r-row-s { word-break: keep-all; line-height: 1.5; } .h-srv .r-row { align-items: flex-start; }
   .h-say { margin: 0; color: var(--r-ink2); font-size: 15px; line-height: 1.6; word-break: keep-all; }
   .h-left { margin: 12px 0 0; color: var(--r-ink2); font-size: 14px; line-height: 1.6; word-break: keep-all; } .h-left b { font-weight: 600; }
   .d-pv-row .c { width: 62px; }
@@ -135,14 +152,16 @@
     .r-foot { max-width: 1120px; margin: 0 auto; }
     .h-hero, .is-new .h-hero, .has-bn .h-hero, .has-bn.is-new .h-hero { height: 236px; } .has-bn .h-hero img { width: 268px; } .is-new .h-hero p { font-size: 17px; } .h-hero h1 { font-size: 32px; } .h-hero-in { padding-top: 34px; } .h-hero img { width: 268px; right: 60px; bottom: 14px; }
     .h-grid { display: grid; grid-template-columns: 7fr 5fr; column-gap: 48px; grid-template-rows: auto auto auto auto 1fr; align-items: start; }
-    .h-att, .d-cls, .d-pray { grid-column: 1; } .h-wk, .d-sch, .d-bd, .d-lesson { grid-column: 2; }
-    .h-new { grid-column: 1; grid-row: 1 / span 4; } .is-new .d-sch { grid-row: 1; }
-    .h-att, .h-wk { grid-row: 1; } .d-cls { grid-row: 2 / span 3; } .d-sch { grid-row: 2; } .d-bd { grid-row: 3; } .d-lesson { grid-row: 4; } .d-pray { grid-row: 5; }
+    .h-att, .d-cls, .d-pray { grid-column: 1; } .h-wk, .d-lesson { grid-column: 2; }
+    .h-new { grid-column: 1; grid-row: 1 / span 4; }
+    .h-att, .h-wk { grid-row: 1; } .d-cls { grid-row: 2 / span 3; } .d-lesson { grid-row: 2; } .d-pray { grid-row: 5; }
     .h-one { grid-column: 1; grid-row: 1; }
-    :is(.k-class, .k-serve) .h-one { grid-row: 1 / span 2; } .k-class .d-cls { grid-row: 3 / span 2; } .k-serve .d-pray { grid-row: 3 / span 3; } .k-none .d-pray { grid-row: 2 / span 4; } .k-rest .d-pray { grid-row: 1 / span 5; } .k-rest .d-sch { grid-row: 1; }
+    :is(.k-class, .k-serve) .h-one { grid-row: 1 / span 2; } .k-class .d-cls { grid-row: 3 / span 2; } .k-serve .d-pray { grid-row: 3 / span 3; } .k-none .d-pray { grid-row: 2 / span 4; } .k-rest .d-pray { grid-row: 1 / span 5; }
   }
   @media (min-width: 880px) { .k-tile { padding-left: 20px; padding-right: 20px; }
-    :is(.k-serve, .k-none, .k-rest) .d-lesson { grid-column: 1; grid-row: 3 / span 3; } .k-class .d-lesson { grid-column: 1; grid-row: 3 / span 3; } }
+    .k-class .h-one { display: none; } .k-class .d-lesson { grid-column: 1; grid-row: 1; }
+    .h-duty { max-width: 1080px; margin: 16px auto 0; box-sizing: border-box; }
+    .h-up { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 20px; } .has-self #kids { border-top: 0; } .has-self .h-hero h1 { font-size: 30px; } .has-self.has-bn .h-hero-in { padding-bottom: 76px; } .has-self #banner { margin-top: -58px; } }
 </style>
 <script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
 (function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
@@ -194,23 +213,38 @@
       <img src="assets/run/pair.webp" width="694" height="504" alt="">
     </div></div>
 
-    <section class="h-self" id="self" aria-label="내 기도제목" hidden></section>
-    <section class="r-tile k-tile" id="fam-tile" hidden></section>
-    <section class="r-tile k-tile" id="kids" hidden></section>
-
-    <div class="d-notices" id="notices-area"></div>
-
-    <a class="h-duty" id="duty-todo" href="worship-duty.html" hidden><span data-run-ic="flag"></span><span><b>예배위원</b><span id="duty-todo-text"></span></span></a>
-
     <section class="bn" id="banner" aria-label="주요 행사와 소식" hidden></section>
 
+    <section class="h-words" id="words" aria-label="목사님 말씀과 메시지" hidden></section>
+
+    <section class="h-self" id="self" aria-label="내 안부와 기도제목" hidden></section>
+
+    <a class="h-duty" id="duty-todo" href="worship-duty.html" hidden><span data-run-ic="flag"></span><span><b>예배위원</b><span id="duty-todo-text"></span></span></a>
     <a class="h-duty" id="serve-todo" href="serving.html" hidden><span data-run-ic="flag"></span><span><b>담임 · 섬김</b><span id="serve-todo-text"></span></span></a>
     <a class="h-duty" id="apart-todo" href="keep-apart.html" hidden><span data-run-ic="key"></span><span><b>학생 반 편성 알림</b><span>목사님과 총무만 볼 수 있어요. 눌러서 확인해 주세요.</span></span></a>
+
+    <!-- 내 섬김, 다가오는 일정, 다가오는 생일. 목사님과 국장단은 선생님들 글 아래에 둔다(paint) -->
+    <div class="h-up" id="up">
+      <section class="r-tile h-srv" id="serve-tile"></section>
+      <section class="r-tile d-sch">
+        <h2 class="r-tile-h">다가오는 일정 <a class="r-more" id="schedule-edit" href="admin.html#schedule" hidden>고치기</a><button type="button" class="r-more" id="schedule-more" hidden></button></h2>
+        <div id="schedule-list"></div>
+      </section>
+      <section class="r-tile d-bd">
+        <h2 class="r-tile-h">다가오는 생일 <button type="button" class="r-more" id="bd-more" hidden></button></h2>
+        <div id="birthday-list"></div>
+      </section>
+    </div>
+
+    <section class="r-tile k-tile" id="kids" hidden></section>
+    <section class="r-tile k-tile" id="fam-tile" hidden></section>
+
+    <div class="d-notices" id="notices-area"></div>
 
     <a class="h-duty h-ask" id="ask-tile" href="my-info.html" hidden></a>
 
     <div class="h-grid">
-      <div class="h-one"><section class="r-tile h-att" id="hero"></section><section class="r-tile h-srv" id="serve-tile"></section></div>
+      <div class="h-one"><section class="r-tile h-att" id="hero"></section></div>
       <section class="r-tile h-new" id="new-tile"></section>
 
       <section class="r-tile h-wk">
@@ -226,16 +260,6 @@
       <section class="r-tile d-cls">
         <h2 class="r-tile-h"><span id="my-class-title">우리 반</span><small>최근 6주</small><a class="r-more" href="contacts.html">연락처</a><a class="r-more" style="margin-left:12px" href="attendance.html">출석 입력</a></h2>
         <div id="my-class-body"></div>
-      </section>
-
-      <section class="r-tile d-sch">
-        <h2 class="r-tile-h">다가오는 일정 <small id="schedule-count"></small><a class="r-more" id="schedule-edit" href="admin.html#schedule" hidden>고치기</a></h2>
-        <div id="schedule-list"></div>
-      </section>
-
-      <section class="r-tile d-bd">
-        <h2 class="r-tile-h">다가오는 생일 <small id="bd-count"></small></h2>
-        <div id="birthday-list"></div>
       </section>
 
       <section class="r-tile d-lesson">
@@ -257,7 +281,7 @@
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
 <script src="assets/kid-notes.js?v=7"></script>
-<script src="assets/home-words.js?v=1"></script>
+<script src="assets/home-words.js?v=2"></script>
 <script>
 /* ============================================================
  * 0. 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -631,6 +655,7 @@ async function loadTerm(base) {
   try { TERM = await RunnersTerm.load(); } catch (e) { console.warn('term', e); TERM = { fail: true }; }
   paint(base);
   loadNotes(CURRENT_ME);
+  loadClassBirthdays();
 }
 function paint(base) {
   const T = TERM && TERM.order ? TERM : null, was = TERM === undefined ? RunnersTerm.last(base.name) : null;
@@ -648,7 +673,9 @@ function paint(base) {
   root.classList.toggle('is-new', isNew);
   if (isNew) renderNewcomer(me);
   document.getElementById('mini-stu').textContent = cell && T ? `${cell} ${T.cells[cell].length}명` : T ? `전체 ${Object.keys(T.of).length}명` : '사진과 기록';
+  const up = document.getElementById('up'); document.getElementById(kind === 'lead' ? 'fam-tile' : 'apart-todo').after(up); // 목사님과 국장단은 선생님들 글이 먼저
   renderHero(me);
+  renderWords();
   renderServe();
   renderBirthdays(me);
   renderMyClass(me);
@@ -729,7 +756,7 @@ let NOTES_BAD = false; const SLIM = true; // 첫 화면에는 기도 표시만 �
 KidNotes.on(() => { renderSelf(); renderKids(CURRENT_ME); renderFam(); });
 async function loadNotes(me) {
   if (!TERM || !TERM.order) return;
-  HomeWords.load().then(renderSelf).catch(e => { console.warn('words', e); }); // 못 불러와도 안부는 그대로 쓸 수 있다
+  HomeWords.load().then(() => { renderWords(); renderSelf(); }).catch(e => { console.warn('words', e); }); // 못 불러와도 안부는 그대로 쓸 수 있다
   try { await KidNotes.load(me.name); NOTES_BAD = false; } catch (e) { console.warn('notes', e); NOTES_BAD = true; renderSelf(); renderKids(CURRENT_ME); renderFam(); }
 }
 const kidFace = n => Photos.avatarImg(n, STUDENT_GENDER[n], 42);
@@ -740,6 +767,11 @@ function kidStreak(name) {
 /* 선생님이 먼저: 안부를 묻고 선생님의 기도제목을 부탁한다. 누가 기도하는지와 목사님 답도 여기서 본다 */
 const MOOD = KidNotes.moods; // 버튼 하나로 남기는 안부. 글로 저장된다
 const MORE = { '잘 지냈어요': ['감사한 일이 있으셨으면 같이 나눠 주세요.', '감사한 일 적기'], '조금 지쳤어요': ['어떤 일이 힘드셨어요? 편하게 들려주시면 같이 기도할게요.', '힘들었던 일 적기'], '기도가 필요해요': ['무엇을 두고 기도하면 좋을까요? 짧게 적어 주셔도 괜찮아요.', '기도제목 적기'] };
+/* 목사님 말씀과 메시지: 배너 아래. 비어 있으면 적을 수 있는 분(저장소가 정한다)에게만 적는 곳을 보인다 */
+function renderWords() {
+  const box = document.getElementById('words'), W = TERM && TERM.order && HomeWords.now(), html = W ? HomeWords.html() : ''; box.hidden = !html && !(W && W.can); if (box.hidden) return;
+  box.innerHTML = `<div>${html || '<p class="w-no">목사님 말씀과 메시지 자리예요. 적기 전에는 선생님들께 보이지 않아요.</p>'}${W.can ? `<a class="r-more" href="admin.html">${html ? '고치기' : '적기'}</a>` : ''}</div>`;
+}
 let SEEN = true; // 아직 남기기 전에 고른 것: 대가족까지(기본) 또는 목사님께만
 const EYE = k => `data-kid="${escapeHtml(k)}"`;
 function renderSelf() {
@@ -748,11 +780,12 @@ function renderSelf() {
   const week = getRecentWeeks(1)[0], all = KidNotes.mine(''), now = all.find(n => n.week === week), old = all.find(n => n.week < week && !n.done && n.body !== MOOD[0] && (!now || n.body !== now.body)), d = KidNotes.draft('', week), f = D && KidNotes.famOf(D.self || me.cell), fam = !!f && (now ? now.fam : d ? !!d.fam : SEEN);
   const mood = now && MOOD.includes(now.body), more = `<button type="button" ${EYE('')}>${d ? '쓰던 글 이어 쓰기' : mood ? MORE[now.body][1] : now ? '고치기' : '내 이야기 적기'}</button>`;
   const moods = `<div class="s-mood" role="group" aria-label="이번 주 안부">${MOOD.map(t => `<button type="button" data-mood="${t}" aria-pressed="${!!now && now.body === t}"${D ? '' : ' disabled'}>${KidNotes.mood(t)}<span>${t}</span></button>`).join('')}</div>`, see = `<div class="s-seg">${f ? KidNotes.seg(f, fam) : ''}<p class="s-see">${escapeHtml(KidNotes.seeText(f, fam))}</p></div>`;
-  document.getElementById('hello-title').innerHTML = `${escapeHtml(me.name)} 선생님,<br>${!now ? '이번 주는 어떠셨어요?' : now.body === MOOD[0] ? '잘 지내셨다니 감사해요' : '함께 기도할게요'}`;
+  document.getElementById('hello-title').textContent = `${me.name} 선생님, 안녕하세요`;
+  const ask = `<h2 class="s-q">선생님은 이번 주 어떠셨어요?</h2><p class="s-say">${now ? (mood ? '고르신 안부예요. 다른 얼굴을 누르면 바뀌어요.' : '이번 주에 적어 주신 이야기예요.') : '지금 마음과 가까운 얼굴을 눌러 주세요. 함께 기도할게요.'}</p>`;
   const last = old ? `<div class="s-old"><h3>${KidNotes.day(old.week)}에 적어 주신 기도</h3><p>${escapeHtml(old.body)}</p>${KidNotes.answer(old, true)}<p class="q">지금은 어떠세요?</p><div class="s-b">${now ? '' : `<button type="button" data-kn-again="${old.id}" data-week="${week}">계속 기도해 주세요</button>`}<button type="button" data-kn-done="${old.id}">좋아졌어요</button></div></div>` : '';
   box.innerHTML = '<div><div class="s-in">' + (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : now ?
-    `${mood ? moods : `<p class="s-now">${escapeHtml(now.body)}</p>`}${KidNotes.answer(now, true)}${mood ? `<p class="s-ask">${MORE[now.body][0]}</p>` : ''}<div class="s-b">${more}</div>${see}` :
-    `${HomeWords.html()}${(HomeWords.now() || {}).hello ? '' : `<p class="s-say">${T.kind === 'class' ? '한 주 동안 아이들 챙기시느라 애쓰셨어요.' : '한 주 동안 섬기시느라 애쓰셨어요.'} 오늘은 선생님 이야기를 듣고 싶어요.</p>`}${moods}<p class="s-ask">마음에 걸리는 일이나 기도가 필요한 일이 있으면 조금 더 들려주세요. 같이 기도할게요.</p><div class="s-b">${more}</div>${see}`) + last + '</div></div>';
+    `${ask}${mood ? moods : `<p class="s-now">${escapeHtml(now.body)}</p>`}${KidNotes.answer(now, true)}${mood ? `<div class="s-an"><p><b>${now.body === MOOD[0] ? '잘 지내셨다니 감사해요.' : '함께 기도할게요.'}</b> ${MORE[now.body][0]}</p><div class="s-b">${more}</div></div>` : `<div class="s-b">${more}</div>`}${see}` :
+    `${ask}${moods}<div class="s-row">${see}<div class="s-b">${more}</div></div>`) + last + '</div></div>';
 }
 /* 얼굴로 만나기: 얼굴을 누르면 그 아이의 화면이 열린다. 출석도 이야기도 거기서 적는다 */
 const KID_ST = { full: '만났어요', partial: '부분 출석', absent: '못 만났어요' };
@@ -766,7 +799,7 @@ function renderKids(me) {
     `<div class="m-g${kids.length > 4 ? ' many' : ''}">${kids.map(s => { const st = (day[s.name] || {}).status || '', k = s.la ? 0 : kidStreak(s.name), wrote = KidNotes.mine(s.name).some(n => n.week === week);
       return `<button type="button" data-open="${E(s.name)}" class="${st === 'full' || st === 'partial' ? 'met' : st}">${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 108)}<b>${E(s.name)}</b><small>${k > 1 ? k + '주째 못 만났어요' : KidNotes.lookText(s.name, week, st) || KID_ST[st] || (s.la ? '장결' : s.grade ? '고' + s.grade : '학생')}</small>${wrote ? '<small>이야기를 적었어요</small>' : ''}</button>`; }).join('')}</div>` +
     (left && left < kids.length ? `<button type="button" class="m-all" data-rest>남은 ${left}명은 못 만났어요</button>` : '') +
-    (ask.length ? `<div class="m-ask"><h3>이번 주에 물어봐 주세요</h3>${ask.slice(0, 5).map(({ s, k, old }) => `<div><div class="k-top">${kidFace(s.name)}<span class="k-n"><b>${E(s.name)}</b><span>${old ? E(old.body) : k + '주째 못 만났어요'}</span></span></div><div class="s-b">${k > 1 ? `<a href="contacts.html" data-contact="${E(s.name)}">안부 전하기</a>` : ''}<button type="button" ${EYE(s.name)}>${old ? '어떻게 됐는지 적기' : '이야기 적기'}</button>${old ? `<button type="button" data-kn-done="${old.id}">응답받았어요</button>` : ''}</div></div>`).join('')}</div>` : '') +
+    (ask.length ? `<div class="m-ask"><h3>이번 주에 안부를 물어봐 주세요</h3><p class="m-sub">${[ask.some(a => a.k > 1) && '2주 이상 못 만난 아이', ask.some(a => a.old) && '지난번에 이야기를 적어 둔 아이'].filter(Boolean).join(', ')}예요. 들은 이야기를 적어 두시면 다음 주에 다시 보여 드려요.</p>${ask.slice(0, 5).map(({ s, k, old }) => `<div><div class="k-top">${kidFace(s.name)}<span class="k-n"><b>${E(s.name)}</b>${k > 1 ? `<span>${k}주째 못 만났어요</span>` : ''}${old ? `<span><em>${+old.week.slice(5, 7)}월 ${+old.week.slice(8)}일에 적은 이야기</em>${E(old.body)}</span>` : ''}</span></div><div class="s-b">${k > 1 ? `<a href="contacts.html" data-contact="${E(s.name)}">전화나 문자 하기</a>` : ''}<button type="button" ${EYE(s.name)}>${old ? '그 뒤 이야기 적기' : '들은 이야기 적기'}</button>${old ? `<button type="button" data-kn-done="${old.id}">기도가 응답됐어요</button>` : ''}</div></div>`).join('')}</div>` : '') +
     `<div class="k-links"><button type="button" data-hist>지난 출석·기도제목</button><a href="contacts.html">연락처</a></div>`;
 }
 /* 대가족(목사님은 전체)의 새 글. 아직 기도 표시를 하지 않은 것만 */
@@ -917,14 +950,21 @@ function renderHero(me) {
 }
 
 /* ===== 내 섬김: 매주 하는 자리와 달마다 도는 자리의 다음 차례 ===== */
+let DUTY = null, DUTY_TODO = []; // 예배위원 차례에서 저장된 반과 지금 할 일 (loadDutyPreview)
 function renderServe() {
-  const T = TERM && TERM.order ? TERM : null, now = new Date(), m = now.getMonth() + 1;
-  const list = T ? T.seats.map(s => ({ s, n: s.months ? RunnersTerm.next(s.months, now) : -1 })).sort((a, b) => (a.n || 99) - (b.n || 99)) : [];
-  document.getElementById('serve-tile').innerHTML = '<h2 class="r-tile-h">내 섬김 <small>2027 1학기</small><a class="r-more" href="serving-roster.html">섬김표</a></h2>' + (list.map(({ s, n }) => {
-    const mates = n ? s.mates(n) : [], tag = n < 0 ? '매주' : !n ? '마침' : n === m && now.getFullYear() === 2027 ? '이번 달' : n + '월';
-    const sub = [s.months ? s.months.join('·') + '월' : '', mates.length ? '함께 ' + mates.join(', ') : ''].filter(Boolean).join(' · ');
-    return `<div class="r-row"><div class="r-row-main"><div class="r-row-t">${escapeHtml(s.seat)}</div>${sub ? `<div class="r-row-s">${escapeHtml(sub)}</div>` : ''}</div><span class="r-dd ${tag === '이번 달' ? 'hot' : ''}">${tag}</span></div>`;
-  }).join('') || `<p class="h-say">${T ? '반 말고 따로 맡은 섬김이 없어요.' : '불러오는 중이에요.'}</p>`);
+  const T = TERM && TERM.order ? TERM : null, now = new Date(), m = now.getMonth() + 1, E = escapeHtml, rows = [];
+  if (T) {
+    T.seats.forEach(s => {
+      const n = s.months ? RunnersTerm.next(s.months, now) : -1; if (!n) return; // 이번 학기 차례를 마친 자리는 뺀다
+      const on = s.months && n === m && now.getFullYear() === 2027, mates = s.mates(n), rest = s.months ? s.months.filter(x => x > n) : [];
+      rows.push([n < 0 ? 0 : n * 100, n < 0 ? '매주' : on ? '이번 달' : n + '월', s.seat, [mates.length ? '함께 ' + mates.slice(0, 2).join(', ') + (mates.length > 2 ? ` 외 ${mates.length - 2}명` : '') : '', rest.length ? '다음은 ' + rest[0] + '월' : ''].filter(Boolean).join(', ')]);
+    });
+    // 우리 반이 예배위원인 다음 주일. 담당이 반을 바꾼 주는 저장된 반을 따른다
+    if (DUTY) for (let i = 0, w = RunnersDuty.coming(); i < 20; i++, w = RunnersDuty.add(w, 7)) if (RunnersDuty.classes(w, DUTY[w]).some(c => T.mine.includes(c))) { rows.push([+w.slice(5, 7) * 100 + +w.slice(8), `${+w.slice(5, 7)}월 ${+w.slice(8)}일`, '우리 반 예배위원', '', DUTY_TODO.find(t => t.mine && t.week === w)]); break; }
+  }
+  rows.sort((a, b) => a[0] - b[0]);
+  document.getElementById('serve-tile').innerHTML = '<h2 class="r-tile-h">내 섬김 <a class="r-more" href="serving-roster.html">섬김표</a></h2>' + (rows.map(([, d, t, x, todo]) => `<div class="u-r"><time>${E(d)}</time><span><b>${E(t)}</b>${x ? `<small>${E(x)}</small>` : ''}${todo ? `<a href="worship-duty.html?id=${E(todo.week)}">${todo.kind === 'pick' ? '봉사자 정하기' : '봉사자 확인하기'}</a>` : ''}</span></div>`).join('') || `<p class="h-say">${T ? '반 말고 따로 맡은 섬김이 없어요.' : '불러오는 중이에요.'}</p>`);
+  renderDuty();
 }
 
 /* ===== 반별 출석 (목사님·국장단) ===== */
@@ -994,99 +1034,36 @@ function dDay(dateStr) {
 
 let SCHEDULE_EXPANDED = false;
 function renderSchedule() {
-  const list = document.getElementById('schedule-list');
-  const today = new Date();
-  today.setHours(0,0,0,0);
-  const upcoming = SCHEDULE.filter(s => new Date(s.date + 'T00:00:00') >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  document.getElementById('schedule-count').textContent = upcoming.length ? `${upcoming.length}건` : '';
-  if (upcoming.length === 0) {
-    list.innerHTML = '<div class="r-empty">예정된 일정이 없어요.</div>';
-    return;
-  }
-  const visible = SCHEDULE_EXPANDED ? upcoming : upcoming.slice(0, 4);
-  const remaining = upcoming.length - visible.length;
-  const wdName = ['일','월','화','수','목','금','토'];
-  const itemsHtml = visible.map(s => {
-    const d = new Date(s.date + 'T00:00:00');
-    const dd = dDay(s.date);
-    const soon = (dd === '오늘' || dd === '내일' || /^D-[1-7]$/.test(dd));
-    return `
-      <div class="r-row">
-        <div class="r-cal"><small>${d.getMonth()+1}월</small><b>${d.getDate()}</b></div>
-        <div class="r-row-main">
-          <div class="r-row-t">${escapeHtml(s.title)}</div>
-          <div class="r-row-s">${d.getDay() === 0 ? '주일' : wdName[d.getDay()] + '요일'}${s.note ? ' · ' + escapeHtml(s.note) : ''}</div>
-        </div>
-        <span class="r-dd ${soon ? 'hot' : ''}">${dd}</span>
-      </div>
-    `;
-  }).join('');
-  const moreBtn = remaining > 0
-    ? `<button class="r-more-btn" onclick="SCHEDULE_EXPANDED=true;renderSchedule();">${remaining}건 더 보기</button>`
-    : (SCHEDULE_EXPANDED && upcoming.length > 4
-        ? `<button class="r-more-btn" onclick="SCHEDULE_EXPANDED=false;renderSchedule();">접기</button>`
-        : '');
-  list.innerHTML = itemsHtml + moreBtn;
+  const list = document.getElementById('schedule-list'), more = document.getElementById('schedule-more'), today = new Date(); today.setHours(0, 0, 0, 0);
+  const upcoming = SCHEDULE.filter(s => new Date(s.date + 'T00:00:00') >= today).sort((a, b) => a.date.localeCompare(b.date));
+  more.hidden = upcoming.length <= 3; more.textContent = SCHEDULE_EXPANDED ? '접기' : '모두 보기'; more.setAttribute('aria-expanded', SCHEDULE_EXPANDED);
+  list.innerHTML = (SCHEDULE_EXPANDED ? upcoming : upcoming.slice(0, 3)).map(s => { const d = new Date(s.date + 'T00:00:00'), dd = dDay(s.date);
+    return `<div class="u-r"><time datetime="${escapeHtml(s.date)}">${/^(오늘|내일)$/.test(dd) ? dd : `${d.getMonth() + 1}월 ${d.getDate()}일`}</time><span><b>${escapeHtml(s.title)}</b>${SCHEDULE_EXPANDED && s.note ? `<small>${escapeHtml(s.note)}</small>` : ''}</span></div>`; }).join('') || '<div class="r-empty">예정된 일정이 없어요.</div>';
 }
+document.getElementById('schedule-more').onclick = () => { SCHEDULE_EXPANDED = !SCHEDULE_EXPANDED; renderSchedule(); };
 
 /* ===== 생일 ===== */
 let BIRTHDAY_EXPANDED = false;
-function renderBirthdays(me) {
-  const list = document.getElementById('birthday-list');
-  const today = new Date();
-  today.setHours(0,0,0,0);
-  const yyyy = today.getFullYear();
-  const upcoming = [];
-  Object.entries(BIRTHDAYS).forEach(([name, mmdd]) => {
-    if (!mmdd) return;
-    const [m, d] = mmdd.split('-').map(Number);
-    let bdThis = new Date(yyyy, m-1, d);
-    if (bdThis < today) bdThis = new Date(yyyy+1, m-1, d);
-    const diff = Math.round((bdThis - today) / 86400000);
-    if (diff > 60 || (TERM && TERM.of && !TERM.of[name])) return; // 졸업한 학생은 뺀다
-    upcoming.push({name, mmdd, m, d, diff, cell: TERM && TERM.of ? TERM.of[name] : ''});
-  });
-  upcoming.sort((a, b) => a.diff - b.diff);
-
-  // 자기 반 우선, 그 다음 다른 반
-  const myCell = me.cell;
-  const myClass = upcoming.filter(b => b.cell === myCell);
-  const others = upcoming.filter(b => b.cell !== myCell);
-  const sorted = [...myClass, ...others];
-
-  document.getElementById('bd-count').textContent = upcoming.length ? `${upcoming.length}명 · 60일 안` : '';
-
-  if (sorted.length === 0) {
-    list.innerHTML = '<div class="r-empty">60일 안에 생일인 학생이 없어요.</div>';
-    return;
-  }
-
-  const visible = BIRTHDAY_EXPANDED ? sorted : sorted.slice(0, 4);
-  const remaining = sorted.length - visible.length;
-
-  const itemsHtml = visible.map(b => {
-    const isToday = b.diff === 0;
-    const mine = !!b.cell && b.cell === myCell;
-    const teacherText = b.cell ? TERM.teachers[b.cell].join('·') : '';
-    return `
-      <div class="r-row">
-        ${facePhoto(b.name)}
-        <div class="r-row-main">
-          <div class="r-row-t">${escapeHtml(b.name)} <span class="r-row-s">${escapeHtml(b.cell || '')}${mine ? ' · 우리 반' : ''}</span></div>
-          <div class="r-row-s">${b.m}월 ${b.d}일${teacherText ? ' · ' + escapeHtml(teacherText) : ''}</div>
-        </div>
-        <span class="r-dd ${isToday || b.diff <= 7 ? 'hot' : ''}">${isToday ? '오늘' : 'D-' + b.diff}</span>
-      </div>
-    `;
-  }).join('');
-  const moreBtn = remaining > 0
-    ? `<button class="r-more-btn" onclick="BIRTHDAY_EXPANDED=true;renderBirthdays(window.CURRENT_ME);">${remaining}명 더 보기</button>`
-    : (BIRTHDAY_EXPANDED && sorted.length > 4
-        ? `<button class="r-more-btn" onclick="BIRTHDAY_EXPANDED=false;renderBirthdays(window.CURRENT_ME);">접기</button>`
-        : '');
-  list.innerHTML = itemsHtml + moreBtn;
+/* 새 학생의 생일은 학생 연락처에서 이름과 날짜만 꺼내 쓴다. 저장소가 담임에게는 자기 반만 준다. 휴대폰에 저장하지 않는다 */
+async function loadClassBirthdays() {
+  if (!TERM || !TERM.order || !['class', 'lead'].includes(TERM.kind)) return;
+  try {
+    const d = await (await RunnersNav.auth()).rpc('hs_student_contacts');
+    (d && d.list || []).forEach(s => { const b = /(\d\d)-(\d\d)$/.exec(s.birthday || ''); if (b && s.calendar !== 'lunar') BIRTHDAYS[s.name] = b[1] + '-' + b[2]; });
+    renderBirthdays(CURRENT_ME);
+  } catch (e) { console.warn('birthdays', e.code); } // 못 불러오면 전부터 있던 생일만 보인다
 }
+function renderBirthdays(me) {
+  const list = document.getElementById('birthday-list'), more = document.getElementById('bd-more'), today = new Date(); today.setHours(0, 0, 0, 0);
+  const all = Object.entries(BIRTHDAYS).filter(([n, x]) => x && !(TERM && TERM.of && !TERM.of[n])).map(([name, x]) => { // 졸업한 학생은 뺀다
+    const [m, d] = x.split('-').map(Number), y = today.getFullYear(); let at = new Date(y, m - 1, d); if (at < today) at = new Date(y + 1, m - 1, d);
+    return { name, m, d, diff: Math.round((at - today) / 86400000), cell: TERM && TERM.of ? TERM.of[name] : '' };
+  }).filter(b => b.diff <= 60).sort((a, b) => a.diff - b.diff);
+  const mine = b => !!b.cell && b.cell === me.cell, sorted = [...all.filter(mine), ...all.filter(b => !mine(b))]; // 우리 반 먼저
+  more.hidden = sorted.length <= 4; more.textContent = BIRTHDAY_EXPANDED ? '접기' : '모두 보기'; more.setAttribute('aria-expanded', BIRTHDAY_EXPANDED);
+  list.innerHTML = sorted.length ? `<div class="u-bd">${(BIRTHDAY_EXPANDED ? sorted : sorted.slice(0, 4)).map(b => `<div>${facePhoto(b.name, 34)}<span><b>${escapeHtml(b.name)}</b><small class="${b.diff <= 7 ? 'hot' : ''}">${b.diff ? `${b.m}월 ${b.d}일` : '오늘'}</small>${b.cell && !mine(b) ? `<small>${escapeHtml(b.cell)}</small>` : ''}</span></div>`).join('')}</div>` : '<div class="r-empty">60일 안에 생일인 학생이 없어요.</div>';
+}
+document.getElementById('bd-more').onclick = () => { BIRTHDAY_EXPANDED = !BIRTHDAY_EXPANDED; renderBirthdays(window.CURRENT_ME); };
 
 /* ===== 예배위원 (다음 주 미리보기 — 전체 일정/인원 선택은 worship-duty.html) ===== */
 async function loadDutyPreview() {
@@ -1095,15 +1072,18 @@ async function loadDutyPreview() {
   const map = {}, get = async path => { const r = await fetch(Hub.REST + '/' + path, { headers: Hub.H }); if (!r.ok) throw new Error('duty ' + r.status); return r.json(); };
   try {
     const [rows, line] = await Promise.all([get('worship_duty?select=*&active=eq.true'), get('lineup27_drafts?active=eq.true&status=eq.final&select=data&order=updated_at.desc&limit=1')]);
-    (rows || []).forEach(r => { map[r.week] = r; }); RunnersDuty.use(line);
+    (rows || []).forEach(r => { map[r.week] = r; }); RunnersDuty.use(line); DUTY = map;
   } catch (e) { console.warn(e); el.textContent = `${RunnersDuty.md(week)} ${RunnersDuty.rule(week)}`; return; } // 못 읽으면 할 일을 띄우지 않는다
   el.textContent = `${RunnersDuty.md(week)} ${RunnersDuty.classes(week, map[week]).join(', ')} · ${RunnersDuty.status(map[week])[0]}`;
   // 우리 반 차례와 담당의 할 일은 맨 위에 따로
-  const todo = RunnersDuty.tasks(map, me.name, RunnersDuty.isLead(me)), first = todo.find(t => t.mine) || todo[0], box = document.getElementById('duty-todo');
-  if (!first) return;
-  document.getElementById('duty-todo-text').textContent = first.text + (todo.length > 1 ? ` (외 ${todo.length - 1}가지)` : '');
-  if (first.mine) box.href = 'worship-duty.html?id=' + first.week;
-  box.hidden = false;
+  DUTY_TODO = RunnersDuty.tasks(map, me.name, RunnersDuty.isLead(me)); renderServe();
+}
+/* 내 섬김에 보이는 것은 되풀이하지 않고, 남은 할 일만 띄운다 (반을 나중에 불러와도 다시 그린다) */
+function renderDuty() {
+  const box = document.getElementById('duty-todo'), rest = DUTY_TODO.filter(t => !(t.mine && document.querySelector(`#serve-tile a[href$="id=${t.week}"]`))), first = rest.find(t => t.mine) || rest[0];
+  box.hidden = !first; if (!first) return;
+  document.getElementById('duty-todo-text').textContent = first.text + (rest.length > 1 ? ` (외 ${rest.length - 1}가지)` : '');
+  box.href = first.mine ? 'worship-duty.html?id=' + first.week : 'worship-duty.html';
 }
 
 /* ===== 공과공부 (이번 주만 미리보기 — 전체 목록/수정은 lessons.html) ===== */

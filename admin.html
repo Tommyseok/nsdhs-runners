@@ -118,6 +118,7 @@
   #schedule { scroll-margin-top: 80px; } .sc-old { min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--r-accent); cursor: pointer; }
   .bn-list { display: grid; gap: 18px; margin-top: 16px; } .bn-list .mcard-actions { flex-wrap: wrap; } .bn-list button[disabled] { opacity: .35; } .bn-pv .bn-s { width: 100%; }
   .bn-f { display: grid; gap: 12px; padding: 14px; border-radius: 16px; background: var(--r-sunken); } .bn-f label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--r-ink2); } .bn-f label[hidden] { display: none; }
+  .wd-pv .s-pw { margin-top: 10px; background: #fff; }
   .wd { display: grid; gap: 18px; } .wd .bn-f { align-content: start; } .wd textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--r-line); border-radius: 11px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 400; line-height: 1.6; resize: vertical; } .wd-pv { padding: 20px; border-radius: 16px; background: var(--r-accent-soft); min-width: 0; } .wd-pv > small { display: block; font-size: 13px; color: var(--r-muted); } .wd-pv h3 { margin: 10px 0 14px; font-size: 22px; line-height: 1.35; letter-spacing: -.03em; } .wd-pv .no { margin: 0; font-size: 15px; color: var(--r-muted); } .wd .bn-fa { align-items: center; } .wd .msg { font-size: 14px; }
   @media (min-width: 880px) { .wd { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wd .bn-f { grid-template-columns: minmax(0, 1fr); } }
   .bn-f input, .bn-f select { width: 100%; min-height: 46px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--r-line); border-radius: 11px; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 400; } .bn-fa { display: flex; gap: 8px; align-items: center; } .bn-fa .mpost { min-height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--r-accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; } .bn-fa .mini-edit { min-height: 46px; padding: 0 16px; }
@@ -168,7 +169,7 @@
 (function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
 <style>html.r-in #gate-root { display: none !important; }</style>
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
-<link rel="stylesheet" href="assets/kid-notes.css?v=6">
+<link rel="stylesheet" href="assets/kid-notes.css?v=7">
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
@@ -218,7 +219,7 @@
 <script src="assets/runners-term.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
 <script src="assets/runners-contact.js?v=2"></script>
-<script src="assets/home-words.js?v=1"></script>
+<script src="assets/home-words.js?v=2"></script>
 <script>
 /* ============ Supabase Hub (접속 로그 + 출석 + 일반 조회) ============ */
 const Hub = (function () {
@@ -714,7 +715,7 @@ async function renderWords(){
       <label>장과 절<input name="ref" maxlength="30" value="${esc(w.ref)}" placeholder="갈라디아서 6:2"></label>
       <label>선생님들께 전하는 말씀<textarea name="hello" rows="3" maxlength="90">${esc(w.hello)}</textarea></label>
       <div class="bn-fa"><button class="mpost" type="submit">저장</button><span class="msg" role="status">${esc(WD_MSG)}</span></div></form>
-    <div class="wd-pv"><small>선생님에게 이렇게 보여요</small><h3>○○○ 선생님,<br>이번 주는 어떠셨어요?</h3><div id="wd-pv"></div></div></div>`;
+    <div class="wd-pv"><small>선생님에게 이렇게 보여요</small><div id="wd-pv"></div></div></div>`;
   WD_MSG=''; wdPreview(true);
 }
 function wdRead(){ const f=document.querySelector('.wd .bn-f').elements, v={}; for(const k of ['hello','verse','ref']) v[k]=f[k].value.trim(); return v; }

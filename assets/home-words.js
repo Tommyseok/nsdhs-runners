@@ -10,8 +10,9 @@ window.HomeWords = (function () {
   function bare(s) { return String(s || '').trim().replace(/^["“”\s]+|["“”\s]+$/g, ''); }
   function html(w) {
     w = w || W; if (!w) return '';
-    return (w.verse ? '<blockquote class="s-word"><p>“' + esc(bare(w.verse)) + '”</p><cite>' + esc(w.ref) + '</cite></blockquote>' : '') +
-      (w.hello ? '<div class="s-hi"><p>' + esc(w.hello) + '</p></div>' : '');
+    if (!w.verse && !w.hello) return '';
+    return '<div class="s-pw">' + (w.verse ? '<blockquote class="s-word"><p>“' + esc(bare(w.verse)) + '”</p><cite>' + esc(w.ref) + '</cite></blockquote>' : '') +
+      (w.hello ? '<div class="s-hi"><p>' + esc(w.hello) + '</p></div>' : '') + '</div>';
   }
   return { load: load, save: save, html: html, now: function () { return W; } };
 })();
