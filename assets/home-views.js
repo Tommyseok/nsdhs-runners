@@ -174,9 +174,11 @@ window.Views = (function () {
     if (!term() || !window.RunnersAuth) return; if (CAL_OPEN) { $('cal-add').hidden = false; return; }
     calAsk = calAsk || RunnersAuth.me().then(m => { $('cal-add').hidden = !m.invite; below(); }).catch(() => { calAsk = null; });
   }
-  function draw() { if (view() === 'calendar') { planRead(); evSave(); calAdd(); } go(); ring(); journey(); links(); three(); letter1(); if (window.PastorView) PastorView.draw(); if (!sh.hidden) paint(); strip(); below(); }
+  /* 화면 이름. 선생님 화면에는 옆에 어느 대가족인지. 대가족이 둘이면 둘레에 보이는 쪽(처음 것). 목사님은 모두 보시므로 없다 */
+  function title() { const D = KidNotes.data(), T = term(), f = view() === 'teachers' && T && T.kind !== 'lead' && root.classList.contains('has-self') && D && !D.pastor && D.fams[0], h = NAMES[view()] + (f ? `<span class="v-fl">${E(f.name)}</span>` : ''), t = $('view-title'); if (t.dataset.h !== h) t.innerHTML = t.dataset.h = h; }
+  function draw() { title(); if (view() === 'calendar') { planRead(); evSave(); calAdd(); } go(); ring(); journey(); links(); three(); letter1(); if (window.PastorView) PastorView.draw(); if (!sh.hidden) paint(); strip(); below(); }
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
-    if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); $('view-title').textContent = NAMES[v]; draw(); scrollTo(0, 0); }
+    if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); draw(); scrollTo(0, 0); }
   addEventListener('hashchange', show); KidNotes.on(draw); show();
   /* 얼굴을 누르면: 짧게 떨리고(안드로이드), 살짝 눌린 것이 보인 다음 열린다. 움직임을 줄인 휴대폰은 바로 연다 */
   function tap(el, go) {

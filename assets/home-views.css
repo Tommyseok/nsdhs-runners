@@ -143,6 +143,7 @@ img.v-f { aspect-ratio: 1; object-fit: cover !important; } .v-big { position: re
 @media (max-width: 380px) { #app-root #self#self { padding-top: 11px; } #app-root[data-view="home"] #go .v-go { min-height: 60px; } #app-root #self .s-q.s-q { font-size: 23px; } #app-root #self .s-mood button span { font-size: 14.5px; } #app-root #go .v-go > b { font-size: 15.5px; } #app-root #go .v-go > b > small { font-size: 13px; } #app-root .bn-s b { font-size: 17px; } #app-root .bn-s img { height: 70px; } }
 .v-self .s-an.no { background: none; padding: 0; } .v-self .s-an.no .s-tx .s-see { text-align: center; }
 #app-root .v-title { padding-top: 26px; }
+.v-fl { margin-left: 8px; color: var(--r-muted); font-size: 13px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; } /* 단추로 보이지 않게 글자만 (1/2 사용자) */
 /* 일정: 생일, 일정, 내 섬김을 한 화면에. 나머지는 제목 옆의 '모두 보기'로 */
 #app-root .h-up .r-tile { padding: 0 20px; } #app-root .h-up .r-tile-h { margin-bottom: 7px; font-size: 16.5px; } #app-root .h-up .v-sc { min-height: 54px; gap: 13px; padding-top: 5px; padding-bottom: 5px; } #app-root .h-up .v-sc b { font-size: 16px; font-weight: 650; } #app-root .h-up .v-sc span > small { margin-top: 0; font-size: 13.5px; }
 #app-root .h-up .v-dt { width: 44px; height: 44px; border-radius: 12px; font-size: 18px; } #app-root .h-up .v-dt small { font-size: 11.5px; line-height: 1.2; } #app-root .h-up .v-dt.w { font-size: 13px; }
