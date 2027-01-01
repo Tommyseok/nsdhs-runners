@@ -14,9 +14,9 @@
 <title>Runners · Home</title>
 <meta name="theme-color" content="#FFFFFF">
 <link rel="stylesheet" href="assets/runners.css?v=4">
-<link rel="stylesheet" href="assets/runners-run.css?v=9">
+<link rel="stylesheet" href="assets/runners-run.css?v=10">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=6">
+<link rel="stylesheet" href="assets/home-views.css?v=7">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -222,6 +222,8 @@
 
     <!-- 선생님: 나를 가운데 두고 대가족과 목사님 -->
     <section class="v-sec" id="ring" data-v="teachers" aria-label="나를 위해 기도하는 선생님" hidden></section>
+    <section class="v-sec v-pl" id="pastor-say" data-v="teachers" aria-label="목사님이 선생님께" hidden></section>
+    <section class="v-sec v-pl" id="lesson-say" data-v="teachers" aria-label="공과공부" hidden></section>
     <section class="v-sec h-self" id="past" data-v="teachers" aria-label="지난 기도" hidden></section>
     <section class="r-tile k-tile" id="fam-tile" data-v="teachers" hidden></section>
     <nav class="v-links" id="links-teachers" data-v="teachers" aria-label="선생님 더 보기"></nav>
@@ -265,8 +267,8 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=21"></script>
-<script src="assets/runners-term.js?v=1"></script>
+<script src="assets/runners-nav.js?v=22"></script>
+<script src="assets/runners-term.js?v=3"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=7"></script>
 <script src="assets/kid-notes.js?v=13"></script>
@@ -314,7 +316,7 @@ const Photos = (function () {
     let lb = document.getElementById('photo-lb');
     if (!lb) {
       lb = document.createElement('div'); lb.id = 'photo-lb';
-      lb.innerHTML = '<div class="lb-inner"><img id="photo-lb-img" alt=""><div id="photo-lb-cap"></div><div class="lb-hint">아무 곳이나 누르면 닫힘</div></div>';
+      lb.innerHTML = '<button type="button" class="r-x" aria-label="닫기" style="position:absolute;top:16px;right:16px;margin:0;float:none"></button><div class="lb-inner"><img id="photo-lb-img" alt=""><div id="photo-lb-cap"></div><div class="lb-hint">아무 곳이나 누르면 닫힘</div></div>';
       lb.addEventListener('click', () => lb.classList.remove('show'));
       document.body.appendChild(lb);
       const st = document.createElement('style');
@@ -1119,8 +1121,8 @@ function fmtLessonMD(dateStr) {
 
 async function loadLessons() {
   const mini = document.getElementById('mini-lesson'); let lessons = [];
-  try { lessons = await Hub.select('lessons?select=week,label,title&active=eq.true&order=week.asc'); } catch (e) { console.warn(e); }
-  const cur = currentLessonWeek(), hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
+  try { lessons = await Hub.select('lessons?select=week,label,title,body,attachments&active=eq.true&order=week.asc'); } catch (e) { console.warn(e); }
+  Views.lesson(lessons); const cur = currentLessonWeek(), hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
   mini.textContent = hit ? `${hit.label || fmtLessonMD(hit.week)}${hit.title ? ' ' + hit.title : ''}` : lessons.length ? '매일성경 준비 중' : '불러오지 못했어요';
 }
 
@@ -1344,7 +1346,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
 </script>
-<script src="assets/home-views.js?v=4"></script>
+<script src="assets/home-views.js?v=5"></script>
 
 
 </body>

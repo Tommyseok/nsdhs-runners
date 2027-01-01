@@ -5,7 +5,7 @@ window.RunnersTerm = (function () {
   /* 저장소가 준 것을 화면에서 쓰기 좋게 바꾼다
      kind: class 담임, serve 반 없이 섬김, lead 목사님·국장단, rest 쉬는 분 */
   function shape(me, r) {
-    var T = { name: me.name, pastor: !!me.pastor, order: [], cells: {}, teachers: {}, of: {}, info: {}, seats: [] };
+    var T = { name: me.name, pastor: !!me.pastor, admin: !!(me.admin || me.pastor || me.invite), order: [], cells: {}, teachers: {}, of: {}, info: {}, seats: [] };
     r.rooms.forEach(function (c) {
       T.order.push(c.nm); T.teachers[c.nm] = c.t || [];
       T.cells[c.nm] = (c.s || []).map(function (s) {
@@ -37,7 +37,7 @@ window.RunnersTerm = (function () {
     if (!me.linked) { keep(null); return null; }
     var r = await roster; if (r && r.fail) throw r.fail;
     if (!r || r.wait || !r.rooms) return { wait: true };
-    var T = shape(me, r); keep(T); return T;
+    var T = shape(me, r); keep(T); try { var na = me.name + '|' + (T.admin ? 1 : 0); if (localStorage.getItem('nav_admin') !== na) { localStorage.setItem('nav_admin', na); window.RunnersNav && RunnersNav.refresh && RunnersNav.refresh(); } } catch (e) {} return T; // 전체 메뉴의 국장단 포털
   }
   function keep(T) { try { if (T) localStorage.setItem(KEY, JSON.stringify({ name: T.name, kind: T.kind, cell: T.cell })); else localStorage.removeItem(KEY); } catch (e) {} }
   /* 지난번에 본 내 자리. 다 불러오기 전에 제목과 틀을 바로 보여 주는 데만 쓴다 (학생 이름은 두지 않는다) */

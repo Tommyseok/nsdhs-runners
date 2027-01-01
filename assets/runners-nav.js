@@ -60,7 +60,7 @@
       ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
       ['serving-roster.html', '편성표·섬김표', 'table'],
       ['prayer.html', '함께 기도', 'pray'],
-      ['council.html', '국장단 포털', 'flag'],
+      ['council.html', '국장단 포털', 'flag', null, 'staff'],
       ['serving.html', '담임·섬김', 'users'],
       ['meeting-2027.html', '2027 교사총회', 'cal'],
       ['my-info.html', '내 소개', 'users']
@@ -68,6 +68,7 @@
     { label: '학생', tab: 'students', items: [
       ['attendance.html', '출석 입력', 'check'],
       ['contacts.html', '학생 정보', 'users'],
+      ['members.html', '전체 구성원', 'users'],
       ['teachers.html', '셀편성', 'grid', keyQ],
       ['relations.html', '관계도', 'link', keyQ],
       ['attendance-overview.html', '전체 출석현황', 'chart'],
@@ -121,7 +122,7 @@
     users: 'M9 11A3.5 3.5 0 1 0 9 4A3.5 3.5 0 1 0 9 11M3 20Q3 14 9 14Q15 14 15 20M16 4.5Q19.5 5 19.5 8Q19.5 11 16 11M21 20Q21 15.5 17.5 14.5',
     pray: 'M12 20Q4 15 4.5 9.5Q5 5 9 5Q11 5 12 7.5Q13 5 15 5Q19.5 5 19.5 9.5Q20 15 12 20Z', grid: 'M4 7H20M4 12H20M4 17H20'
   };
-  var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'lessons.html': 'book', 'worship-duty.html': 'flag',
+  var RUN_ICON = { 'pastor.html': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'members.html': 'cup', 'teacher-list.html': 'bib', 'pastor-letters.html': 'podium', 'lessons.html': 'book', 'worship-duty.html': 'flag',
     'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'my-info.html': 'shoe', 'serving-roster.html': 'table', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
     'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
@@ -150,6 +151,8 @@
     var v = ''; try { v = localStorage.getItem('nav_pastor') || ''; } catch (e) {}
     return v === u.name + '|1';
   }
+  /* 국장단, 목사님, 총무: 첫 화면이 저장소에서 확인해 적어 둔 값(runners-term.js). 단추만 가리는 것이고 국장단 자료는 저장소가 막는다 */
+  function isStaff() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_admin') || ''; } catch (e) {} return !!u && v === u.name + '|1'; }
   function href(it) { return BASE + it[0] + (it[3] ? it[3]() : ''); }
   function on(file) { return CUR === file; }
   function inGroups(file) { return GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === file; }); }) || file === ADMIN[0]; }
@@ -272,7 +275,7 @@
     '</nav>';
 
     var groups = GROUPS.map(function (g) {
-      var items = g.items.filter(function (it) { return !off(it) && (it[4] !== 'pastor' || isPastor()); });
+      var items = g.items.filter(function (it) { return !off(it) && (it[4] !== 'pastor' || isPastor()) && (it[4] !== 'staff' || isStaff()); });
       if (!items.length) return '';
       return '<div class="r-sheet-g">' + g.label + '</div><div class="r-sheet-grid">' +
         items.map(function (it) {
@@ -298,10 +301,22 @@
       '</div>';
 
     m.innerHTML = top + tabs + sheet;
+    backBar();
     document.body.classList.add('r-body', 'r-has-tabs');
     document.dispatchEvent(new CustomEvent('runners-push', { detail: { push: state.push, msg: state.pushMsg } }));
   }
 
+  /* 안쪽 화면은 화면 전체를 덮는다: 로고와 아래 탭 없이 맨 위에 나가는 단추 한 줄만. 모든 안쪽 화면에서 같은 모양이고 내려도 따라온다.
+     화면 안에서 한 번 더 들어가면 그 화면이 back(이름, 할 일)로 바꾸고, back()으로 되돌린다 */
+  var BACK = null, TO = { teachers: '선생님 메뉴 돌아가기', students: '학생 메뉴 돌아가기', calendar: '일정 메뉴 돌아가기' };
+  function backBar() {
+    var m = state.mount; if (!m || !RUN || CUR === 'dashboard.html' || state.tabsOnly) return;
+    var b = m.nextElementSibling; if (!b || !b.classList.contains('r-backbar')) { b = document.createElement('div'); b.className = 'r-backbar'; m.after(b); document.documentElement.classList.add('r-inner'); }
+    var t = tabNow(), name = BACK ? BACK[0] : TO[t] || '홈으로 돌아가기', tag = BACK ? 'button type="button"' : 'a href="' + BASE + 'dashboard.html' + (TO[t] ? '#' + t : '') + '"';
+    var h = '<' + tag + ' class="r-back"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></span>' + esc(name) + '</' + tag.split(' ')[0] + '>';
+    if (b.dataset.h === h) return; b.dataset.h = h; b.innerHTML = h;
+    if (BACK) b.firstChild.onclick = function () { BACK && BACK[1](); };
+  }
   function open() { document.documentElement.classList.add('r-sheet-open'); }
   function close() { document.documentElement.classList.remove('r-sheet-open'); }
   function logout() {
@@ -472,7 +487,8 @@
     isPastor: isPastor,
     setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) movePush().then(pushState); },
     auth: auth, setAlarm: setAlarm, readAlarm: function (what) { return alarmCall('hs_inbox_read', what); },
-    open: open, close: close, icon: ic, base: BASE, onLogout: null
+    back: function (name, go) { BACK = name ? [name, go] : null; backBar(); },
+    refresh: render, open: open, close: close, icon: ic, base: BASE, onLogout: null
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();

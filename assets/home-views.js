@@ -92,10 +92,23 @@ window.Views = (function () {
       const nu = r.L.filter(isNew).length, no = Math.round((new Date(r.w) - new Date(START)) / 6048e5) + 1;
       return `<a class="v-j-r" href="#teachers${r.w === week() ? '' : '/' + r.w}"><span class="p">${r.lane < 0 ? '<i class="none"></i>' : `<span style="left:${r.lane * 33.333 + 16.667}%">${face(r.n)}</span>`}</span><span class="t"><b>${+r.w.slice(5, 7)}월 ${+r.w.slice(8)}일</b><em>${r.w === week() ? '이번 주' : no + '주차'}</em>${r.n ? `<q>${E(r.n.body)}</q>` : '<q class="no">안부를 적지 않은 주예요</q>'}${r.P.length ? `<small>${HANDS}${NUM[r.P.length] || r.P.length} 분이 나를 위해 기도</small>` : ''}${r.L.length ? `<small class="${nu ? 'new' : ''}">${line(MAIL, 2)}${E(who(r.L[r.L.length - 1]))}${r.L.length > 1 ? ` 외 ${r.L.length - 1}` : ''}의 말</small>` : ''}</span></a>`; }).join('')}</div>`;
   }
+  /* 목사님 게시판의 가장 새 글. 글이 없으면 쓸 수 있는 분에게만 자리를 보인다 */
+  let POSTS = null, asked = false;
+  async function letter1() {
+    const box = $('pastor-say'); if (!asked && term()) { asked = true; try { POSTS = await (await RunnersNav.auth()).rpc('hs_pastor_posts'); } catch (e) { console.warn('pastor posts', e && e.code); } }
+    const p = POSTS && POSTS.list && POSTS.list[0]; box.hidden = !p && !(POSTS && POSTS.can); if (box.hidden) return; let s = []; try { s = JSON.parse(localStorage.getItem('nsdhs-hs-letters')) || []; } catch (e) {}
+    const n = POSTS.list.filter(x => !s.includes(x.id)).length;
+    box.innerHTML = `<a href="pastor-letters.html"><img src="assets/run/pastor.webp" alt=""><span><small>목사님이 선생님께${n ? `<span class="nw">새 글${n > 1 ? ' ' + n : ''}</span>` : ''}</small><b>${p ? E(p.title) : '첫 글을 적어 주세요'}</b>${p ? `<em>${+p.day.slice(5, 7)}월 ${+p.day.slice(8)}일${p.n ? `, 댓글 ${p.n}` : ''}${POSTS.list.length > 1 ? `, 지난 글 ${POSTS.list.length - 1}` : ''}</em>` : '<em>모든 선생님이 읽고 댓글을 달 수 있어요</em>'}</span><i aria-hidden="true">›</i></a>`;
+  }
+  /* 공과공부: 다가오는 주일 것, 없으면 이번 학기에 가장 나중 것 */
+  function lesson(l) {
+    const box = $('lesson-say'), t = ymdToday(), L = (l || []).filter(x => x.week >= START), p = L.find(x => x.week >= t) || L[L.length - 1], a = p && Array.isArray(p.attachments) ? p.attachments : [], s = p ? (p.body || (a.find(b => b.t === 'text' && b.text) || {}).text || '').replace(/\s+/g, ' ').trim() : '';
+    box.hidden = false; box.innerHTML = `<a class="les" href="lessons.html"><span class="ic">${RunIcons.svg('book', 36)}</span><span><small>공과공부${p ? `, ${+p.week.slice(5, 7)}월 ${+p.week.slice(8)}일 주일` : ''}</small><b>${p ? E(p.title || '제목 없음') : '올해는 매일성경으로 함께해요'}</b><em${s ? ' class="tx"' : ''}>${p ? E(s.slice(0, 120)) || '눌러서 자세히 보기' : '공과가 올라오면 여기에서 바로 볼 수 있어요'}</em></span><i aria-hidden="true">›</i></a>`;
+  }
   function links() {
     const T = term(), it = (href, ic, t, sub, x) => `<a class="v-l" href="${href}"${x || ''}><span>${ic ? RunIcons.svg(ic, 30) : HANDS}</span><b>${t}</b>${sub || ''}</a>`, key = '?key=' + encodeURIComponent(localStorage.getItem('access_pin') || '');
-    $('links-teachers').innerHTML = (T && T.pastor ? it('pastor.html', 'podium', '목회자 화면') : '') + it('prayer.html', '', '함께 기도') + it('serving-roster.html', 'table', '편성표·섬김표') + it('council.html', 'whistle', '국장단 포털');
-    $('links-students').innerHTML = it('contacts.html', 'shoe', T && T.kind === 'class' ? '우리 반<br>학생 정보' : '학생 정보') + (T && T.kind === 'class' ? `<button type="button" class="v-l" data-hist><span>${RunIcons.svg('watch', 30)}</span><b>지난 출석</b></button>` : it('attendance.html', 'watch', '출석 입력')) + it('relations.html' + key, 'link', '관계도');
+    $('links-teachers').innerHTML = (T && T.pastor ? it('pastor.html', 'podium', '목회자 화면') : '') + (T && T.admin ? it('council.html', 'whistle', '국장단 포털') : '');
+    $('links-students').innerHTML = it('contacts.html', 'shoe', T && T.kind === 'class' ? '우리 반<br>학생 정보' : '학생 정보') + it('members.html', 'cup', '전체 구성원') + (T && T.kind === 'class' ? `<button type="button" class="v-l" data-hist><span>${RunIcons.svg('watch', 30)}</span><b>지난 출석</b></button>` : it('attendance.html', 'watch', '출석 입력')) + it('relations.html' + key, 'link', '관계도');
   }
 
   /* ---------- 아래에서 올라오는 판 ---------- */
@@ -159,5 +172,5 @@ window.Views = (function () {
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
     if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); $('view-title').textContent = NAMES[v]; draw(); scrollTo(0, 0); }
   addEventListener('hashchange', show); KidNotes.on(draw); show();
-  return { below, draw, kid(n, cls) { open({ kid: n, cls }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
+  return { below, draw, lesson, kid(n, cls) { open({ kid: n, cls }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
 })();
