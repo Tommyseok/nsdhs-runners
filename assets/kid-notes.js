@@ -28,10 +28,13 @@ window.KidNotes = (function () {
     var others = n.pray - (n.pastor ? 1 : 0), h = '', more = 0;
     if (n.pastor) h += '<div class="kn-p"><b>목사님이 기도하셨어요</b></div>';
     n.replies.forEach(function (r) { if (slim && !r.pastor) { more++; return; } h += '<div class="kn-r' + (r.pastor ? ' p' : '') + '"><b>' + (r.pastor ? '목사님' : esc(r.by) + ' 선생님') + '</b> ' + esc(r.body) + (r.mine ? ' <button type="button" data-kn-del="' + r.id + '">지우기</button>' : '') + '</div>'; });
-    if (others > 0) h += '<div class="kn-c">선생님 ' + others + '명이 기도했어요</div>';
+    if (others > 0) h += '<div class="kn-c">' + names(n, others) + '이 기도했어요</div>';
     if (more) h += '<a class="kn-m" href="prayer.html' + (n.mine ? '#mine' : '') + '">선생님 답 ' + more + '개 보기 ›</a>';
+    if (n.done) h = '<div><span class="ks-ok">응답받은 기도</span></div>' + h;
     return h ? '<div class="kn-a">' + h + '</div>' : '';
   }
+  /* 기도한 선생님 이름. 저장소가 이름을 주지 않으면 수만 */
+  function names(n, others) { var l = (n.prays || []).filter(function (x) { return !x.p; }).map(function (x) { return esc(x.n); }); return !l.length ? '선생님 ' + others + '명' : l.slice(0, 4).join(', ') + ' 선생님' + (l.length > 4 ? ' 외 ' + (l.length - 4) + '명' : ''); }
   function tag(n) { return n.fam ? '대가족까지' : '목사님께만'; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
@@ -106,13 +109,23 @@ window.KidNotes = (function () {
     var n = one(id); if (!n || n.busy) return; var was = n.prayed; n.busy = 1; set(!was);
     try { await rpc('hs_note_pray', { note: n.id, yes: !was }); } catch (e) { console.warn(e); set(was); toast('표시하지 못했어요. 다시 눌러 주세요'); }
     delete n.busy;
-    function set(v) { n.pray += v === n.prayed ? 0 : v ? 1 : -1; n.prayed = v; if (D.pastor) n.pastor = v; tell(); }
+    function set(v) { n.pray += v === n.prayed ? 0 : v ? 1 : -1; n.prayed = v; if (D.pastor) n.pastor = v; n.prays = (n.prays || []).filter(function (x) { return x.n !== me; }).concat(v ? [{ n: me, p: D.pastor }] : []); tell(); }
   }
+  /* 지난 기도의 뒷이야기: 응답받았다고 표시하거나, 이번 주에도 이어서 기도를 부탁한다 */
+  async function done(id, yes) { try { await rpc('hs_note_done', { note: +id, yes: yes }); await load(); toast(yes ? '응답받은 기도로 남겼어요' : '다시 기도할게요'); } catch (e) { console.warn(e); toast('저장하지 못했어요. 다시 눌러 주세요'); } }
+  /* 버튼 하나로 남기는 안부. 다른 기기에서 이미 적은 글이 있으면 덮어쓰지 않고 그 글을 보여 준다 */
+  async function quick(week, txt, fam, was) {
+    try { await load(); var n = mine('').filter(function (x) { return x.week === week; })[0]; if ((n && n.body) !== was) return toast('이번 주에 적은 글이 있어요');
+      await rpc('hs_note_save', { kid: null, wk: week, txt: txt, to_fam: !!fam }); await load(); toast(fam ? '목사님과 대가족이 함께 봐요' : '목사님만 보실 수 있어요');
+    } catch (e) { console.warn(e); tell(); toast('저장하지 못했어요. 다시 눌러 주세요'); }
+  }
+  async function again(id, week) { var n = one(id); if (!n) return; try { await rpc('hs_note_save', { kid: n.student || null, wk: week, txt: n.body, to_fam: !!n.fam }); await load(); toast('이번 주에도 함께 기도할게요'); } catch (e) { console.warn(e); toast('저장하지 못했어요. 다시 눌러 주세요'); } }
   async function unreply(id) { if (!confirm('이 답을 지울까요?')) return; try { await rpc('hs_note_unreply', { reply: +id }); await load(); } catch (e) { console.warn(e); toast('지우지 못했어요. 다시 눌러 주세요'); } }
   var tt; function toast(t) { var e = document.getElementById('kn-toast'); if (!e) { e = document.createElement('div'); e.id = 'kn-toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 2600); }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-kn-pray],[data-kn-reply],[data-kn-del]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-kn-pray],[data-kn-reply],[data-kn-del],[data-kn-done],[data-kn-again]'); if (!b) return;
+    if (b.dataset.knDone) { b.disabled = true; return done(b.dataset.knDone, b.dataset.yes !== '0'); } if (b.dataset.knAgain) { b.disabled = true; return again(b.dataset.knAgain, b.dataset.week); }
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();
