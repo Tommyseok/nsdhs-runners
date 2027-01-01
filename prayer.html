@@ -192,7 +192,8 @@ let MY = null, TAB = location.hash === '#mine' ? 'mine' : 'all', OLD = [], DAY =
 const esc = KidNotes.esc, face = n => Photos.avatarImg(n, TERM.info[n] && TERM.info[n].gender, 42), $ = id => document.getElementById(id);
 const REST = 'https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg', H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
 const get = async p => { const r = await fetch(REST + p, { headers: H }); if (!r.ok) throw new Error(p.split('?')[0] + ' ' + r.status); return r.json(); };
-function sunday() { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const realSunday = () => { const d = new Date(); d.setDate(d.getDate() - d.getDay()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function sunday() { const w = realSunday(); return w < RunnersTerm.START ? RunnersTerm.START : w; } // 새 학기 첫 주일 전에는 첫 주일을 이번 주로 연다
 
 function weeks(list, html) { // 주마다 묶는다
   const by = []; list.forEach(n => { const g = by[by.length - 1]; if (g && g.w === n.week) g.l.push(n); else by.push({ w: n.week, l: [n] }); });
@@ -201,7 +202,7 @@ function weeks(list, html) { // 주마다 묶는다
 function rooms(f) { // 이번 주 반별 출석
   if (!DAY || sunday() < RunnersTerm.START) return '';
   const rows = RunnersTerm.week(TERM, DAY).filter(r => f.cells.includes(r.cell) && r.total);
-  return `<section class="r-tile"><h2 class="r-tile-h">이번 주 출석 <small>${esc(f.name)}${f.lead ? ' · 대가족장 ' + esc(f.lead) : ''}</small></h2><div>${rows.map(r => `<div class="fr"><b>${esc(r.cell)}</b><span>${r.done ? `${r.total}명 중 ${r.came}명 왔어요${r.done < r.total ? ` · ${r.total - r.done}명 입력 전` : ''}` : '아직 입력 전이에요'}</span>${!r.done && f.mine && r.cell !== TERM.cell ? `<button type="button" data-nudge="${esc(r.cell)}">알림 보내기</button>` : ''}</div>`).join('')}</div></section>`;
+  return `<section class="r-tile"><h2 class="r-tile-h">이번 주 출석 <small>${esc(f.name)}${f.lead ? ' · 대가족장 ' + esc(f.lead) : ''}</small></h2><div>${rows.map(r => `<div class="fr"><b>${esc(r.cell)}</b><span>${r.done ? `${r.total}명 중 ${r.came}명 왔어요${r.done < r.total ? ` · ${r.total - r.done}명 입력 전` : ''}` : '아직 입력 전이에요'}</span>${!r.done && f.mine && r.cell !== TERM.cell && realSunday() >= RunnersTerm.START ? `<button type="button" data-nudge="${esc(r.cell)}">알림 보내기</button>` : ''}</div>`).join('')}</div></section>`;
 }
 function render() {
   const D = KidNotes.data(), box = $('list'); if (!D) return;

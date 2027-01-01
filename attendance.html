@@ -445,7 +445,7 @@ function ymd(d) {
 function fmtKor(d) {
   return `${d.getMonth()+1}/${d.getDate()} (${'일월화수목금토'[d.getDay()]})`;
 }
-function thisSunday() { return ymd(getSundayOf(new Date())); }
+function thisSunday() { const w = ymd(getSundayOf(new Date())); return w < RunnersTerm.START ? RunnersTerm.START : w; } // 새 학기 첫 주일 전에는 첫 주일을 이번 주로 연다
 
 function prevWeek() {
   const d = new Date(CURRENT_WEEK + 'T00:00:00');
@@ -454,7 +454,7 @@ function prevWeek() {
   renderWeek();
 }
 function nextWeek() {
-  const today = new Date();
+  const today = new Date(thisSunday() + 'T00:00:00');
   const next = new Date(CURRENT_WEEK + 'T00:00:00');
   next.setDate(next.getDate() + 7);
   if (next > today) return; // 미래 주차 안 보여줌
@@ -499,7 +499,7 @@ function renderWeek() {
   const isHistorical = HISTORICAL_WEEKS.includes(CURRENT_WEEK);
   const TERM4_START = '2026-09-06'; // 4학기(새 반편성) 시작 주
   const term = isTerm() ? '2027 1학기' : isHistorical ? '1학기' : CURRENT_WEEK >= TERM4_START ? '4학기' : '3학기';
-  const diff = Math.round((d - getSundayOf(new Date())) / 86400000 / 7);
+  const diff = Math.round((d - new Date(thisSunday() + 'T00:00:00')) / 86400000 / 7);
   label.textContent = `${d.getMonth()+1}월 ${d.getDate()}일 주일`;
   sub.textContent = (diff === 0 ? '이번 주' : diff < 0 ? `${-diff}주 전` : `${diff}주 후`) + ' · ' + term;
   document.getElementById('week-next').disabled = diff >= 0;

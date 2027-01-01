@@ -1246,6 +1246,7 @@ function getRecentWeeks(n) {
   today.setHours(0,0,0,0);
   const sunday = new Date(today);
   sunday.setDate(today.getDate() - today.getDay());
+  const first = new Date(RunnersTerm.START + 'T00:00:00'); if (sunday < first) sunday.setTime(first.getTime()); // 새 학기 첫 주일 전에는 첫 주일을 이번 주로 연다
   const weeks = [];
   for (let i = n-1; i >= 0; i--) {
     const d = new Date(sunday);

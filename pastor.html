@@ -226,7 +226,7 @@ function boot() {
   Vault.tryRestore().catch(() => {});
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = () => { localStorage.removeItem('mock_teacher'); location.replace('dashboard.html'); }; }
-  BASE = PastorCalc.baseSunday(new Date());
+  BASE = PastorCalc.baseSunday(new Date()); if (BASE < RunnersTerm.START) BASE = RunnersTerm.START; // 새 학기 첫 주일 전에는 첫 주일을 이번 주로 연다
   const today = PastorCalc.ymd(new Date());
   document.getElementById('hello-sub').textContent = today === BASE ? md(BASE) + ' 주일' : '기준 ' + md(BASE) + ' 주일';
   load(); loadPics();
