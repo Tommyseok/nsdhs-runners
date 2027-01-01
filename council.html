@@ -268,7 +268,7 @@
         </div>
         <div class="field">
           <label>투표 방식</label>
-          <div class="checkline"><input type="checkbox" id="pf-anon"> <label for="pf-anon">익명 투표 (마감 후에도 응답자 비공개)</label></div>
+          <div class="checkline"><input type="checkbox" id="pf-anon"> <label for="pf-anon">익명 투표 (누가 골랐는지 아무도 볼 수 없어요. 고른 뒤에는 바꿀 수 없어요)</label></div>
         </div>
         <div class="save-row">
           <button class="save-btn" onclick="savePoll()">안건 개설</button>
@@ -433,6 +433,8 @@ let MY = null;
 let MEETINGS = [];
 let NOTICES = [];
 let POLLS = [];
+let SECRET = {};    // 익명 투표: { 안건 id: { joined, counts(마감 뒤에만) } }. 불러오지 못하면 null. 누가 무엇을 골랐는지는 저장소에도 없다
+const anonRpc = async (fn, a) => (await RunnersNav.auth()).rpc(fn, a);
 let VOTES = [];   // council_votes 전체 { poll_id, teacher, choice, voted_at }
 
 // onclick='...' 안에 넣는 값은 escJs를 쓴다 (&#39;는 브라우저가 다시 따옴표로 풀어 버린다)
@@ -828,9 +830,9 @@ async function loadPolls() {
   const list = document.getElementById('poll-list');
   list.innerHTML = '<div class="empty"><span class="spin"></span>불러오는 중…</div>';
   try {
-    const [polls, votes] = await Promise.all([PollDB.list(), VoteDB.listAll()]);
+    const [polls, votes, anon] = await Promise.all([PollDB.list(), VoteDB.listAll(), anonRpc('hs_poll_anon').catch(e => { console.warn('anon polls', e && e.code); return null; })]);
     POLLS = polls.filter(p => p.active !== false);
-    VOTES = votes;
+    VOTES = votes; SECRET = anon;
   } catch (e) { console.error(e); list.innerHTML = '<div class="empty">불러오지 못했어요. 새로고침 해주세요.</div>'; return; }
   renderPolls();
 }
@@ -838,6 +840,15 @@ async function loadPolls() {
 function pollClosed(p) { return p.deadline && new Date(p.deadline).getTime() <= Date.now(); }
 function votesFor(pollId) { return VOTES.filter(v => v.poll_id === pollId); }
 function myVote(pollId) { return VOTES.find(v => v.poll_id === pollId && v.teacher === MY.name); }
+
+async function castAnon(pollId, btn) {
+  const pick = document.querySelector('input[name="poll-' + CSS.escape(pollId) + '"]:checked'), say = t => { const s = document.getElementById('poll-vote-state-' + pollId); if (s) { s.className = 'save-state err'; s.textContent = t; } };
+  if (!pick) { say('하나를 골라 주세요'); return; }
+  if (!confirm("'" + pick.value + "'에 투표할까요? 익명 투표라 나중에 바꿀 수 없어요.")) return;
+  btn.disabled = true;
+  try { await anonRpc('hs_poll_vote', { poll: pollId, pick: pick.value }); SECRET = Object.assign({}, SECRET, { [pollId]: { joined: true, counts: null } }); renderPolls(); }
+  catch (e) { console.warn('anon vote', e && e.code); await loadPolls(); if (!(SECRET && SECRET[pollId] && SECRET[pollId].joined)) say('투표하지 못했어요. 다시 시도해 주세요'); }
+}
 
 async function castVote(pollId, choice) {
   const wrap = document.getElementById('poll-vote-state-' + pollId);
@@ -855,7 +866,7 @@ async function castVote(pollId, choice) {
 async function closePollNow(id) {
   if (!MY.admin) return;
   if (!confirm('지금 즉시 이 투표를 마감하시겠습니까?')) return;
-  try { await PollDB.update(id, { deadline: new Date().toISOString() }); const p = POLLS.find(x => x.id === id); if (p) p.deadline = new Date().toISOString(); renderPolls(); }
+  try { await PollDB.update(id, { deadline: new Date().toISOString() }); const p = POLLS.find(x => x.id === id); if (p) p.deadline = new Date().toISOString(); if (p && p.anonymous) await loadPolls(); else renderPolls(); }
   catch (e) { console.error(e); alert('마감하지 못했어요'); }
 }
 
@@ -878,7 +889,14 @@ function renderPolls() {
     const anonBadge = p.anonymous ? '<span class="ic-badge">익명</span>' : '';
 
     let body;
-    if (!closed) {
+    const an = p.anonymous ? (SECRET ? SECRET[p.id] || {} : null) : undefined;
+    if (an === null || (an && closed && !an.counts)) body = '<div class="poll-meta">마감: ' + fmtDateTime(p.deadline) + '</div><div class="ic-body">투표 내용을 불러오지 못했어요. 새로고침 해주세요.</div>';
+    else if (an && !closed) {
+      body = '<div class="poll-meta">마감: ' + fmtDateTime(p.deadline) + (an.joined ? ' · 참여했어요' : ' · 아직 참여하지 않았어요') + '</div>' + (an.joined ? '<div class="ic-body">누가 무엇을 골랐는지는 저장하지 않아요. 결과는 마감 뒤에 보여요.</div>' :
+        (p.options || []).map(opt => '<label class="poll-opt"><input type="radio" name="poll-' + escapeHtml(p.id) + '" value="' + escapeHtml(opt) + '"> ' + escapeHtml(opt) + '</label>').join('') +
+        '<div class="ic-body">누가 무엇을 골랐는지는 저장하지 않아요. 그래서 투표한 뒤에는 바꿀 수 없어요.</div><div class="save-row"><button type="button" class="save-btn" onclick="castAnon(\'' + escJs(p.id) + '\',this)">투표하기</button><span class="save-state" id="poll-vote-state-' + escapeHtml(p.id) + '"></span></div>');
+    }
+    else if (!closed) {
       // 마감 전: 투표 UI만. 결과/집계는 비공개, 내 참여여부만 표시
       const opts = (p.options || []).map((opt, i) => {
         const checked = mine && mine.choice === opt ? ' checked' : '';
@@ -888,13 +906,13 @@ function renderPolls() {
         opts + '<div class="save-state" id="poll-vote-state-' + escapeHtml(p.id) + '"></div>';
     } else {
       // 마감 후: 집계 공개 (+기명이면 응답자 명단)
-      const total = pv.length || 0;
+      const cnt = opt => an ? an.counts[opt] || 0 : pv.filter(v => v.choice === opt).length, total = (p.options || []).reduce((s, o) => s + cnt(o), 0);
       body = '<div class="poll-meta">마감: ' + fmtDateTime(p.deadline) + ' · 총 ' + total + '표</div>' +
         (p.options || []).map(opt => {
           const optVotes = pv.filter(v => v.choice === opt);
-          const pct = total ? Math.round(optVotes.length / total * 100) : 0;
+          const pct = total ? Math.round(cnt(opt) / total * 100) : 0;
           const voters = (!p.anonymous && optVotes.length) ? '<div class="poll-voters">' + optVotes.map(v => escapeHtml(v.teacher)).join(', ') + '</div>' : '';
-          return '<div class="poll-result-row"><div class="poll-result-label"><span>' + escapeHtml(opt) + '</span><span>' + optVotes.length + '표 (' + pct + '%)</span></div><div class="poll-bar-track"><div class="poll-bar-fill" style="width:' + pct + '%"></div></div>' + voters + '</div>';
+          return '<div class="poll-result-row"><div class="poll-result-label"><span>' + escapeHtml(opt) + '</span><span>' + cnt(opt) + '표 (' + pct + '%)</span></div><div class="poll-bar-track"><div class="poll-bar-fill" style="width:' + pct + '%"></div></div>' + voters + '</div>';
         }).join('');
     }
 
