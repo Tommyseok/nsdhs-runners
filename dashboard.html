@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=9">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=4">
+<link rel="stylesheet" href="assets/home-views.css?v=5">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -491,7 +491,7 @@ async function fetchJson(filename) {
 }
 
 // 시드 (fetch 실패 시 fallback) — 새 텀 시작이라 비어있음. 실제 데이터는 data/*.json
-const SCHEDULE = [];
+const SCHEDULE = []; let SCHEDULE_OK = false; // 저장소의 일정까지 받았는지 (새 일정 표시에 쓴다)
 
 // 새 텀 시작 — 출석 데이터는 모두 비어있음 (담임이 attendance.html 에서 입력)
 const MOCK_ATTENDANCE = {};
@@ -795,7 +795,7 @@ function selfHtml(sheet) { // sheet: 선생님 화면에서 '나'를 눌러 연 
 function renderSelf() {
   const root = document.getElementById('app-root'), box = document.getElementById('self'), past = document.getElementById('past'), D = KidNotes.data(), T = TERM && TERM.order ? TERM : null, me = CURRENT_ME;
   const on = !!T && (T.kind === 'class' || (T.kind === 'serve' && !(D && !D.self))); root.classList.toggle('has-self', on); box.hidden = !on; past.hidden = true; if (!on) return;
-  document.getElementById('hello-title').textContent = `${me.name} 선생님, 안녕하세요`;
+  document.getElementById('hello-title').textContent = `${me.name} 선생님, 안녕하세요`; { const f = D && KidNotes.famOf(D.self || me.cell); root.classList.toggle('aud-long', !!f && KidNotes.seeText(f, true).length > 28); } // 함께 보는 반 이름이 길어 안내가 두 줄이 되는 대가족
   box.innerHTML = `<div><div class="s-in"><h1 class="s-q">${escapeHtml(me.name)} 선생님,<br>이번 주 어떠셨어요?</h1>` + (KidNotes.mine('').some(n => n.week === getRecentWeeks(1)[0] && !MOOD.includes(n.body)) ? '' : '<p class="s-gd">선생님의 한 주를 살짝 나눠 주세요.</p>') + (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : selfHtml()) + '</div></div>';
   const week = getRecentWeeks(1)[0], all = KidNotes.mine(''), now = all.find(n => n.week === week), old = all.find(n => n.week < week && !n.done && n.body !== MOOD[0] && (!now || n.body !== now.body)); past.hidden = !old || NOTES_BAD; if (past.hidden) return;
   past.innerHTML = `<div class="s-old"><h3>${KidNotes.day(old.week)}에 적어 주신 기도</h3><p>${escapeHtml(old.body)}</p><p class="q">지금은 어떠세요?</p><div class="s-b">${now ? '' : `<button type="button" data-kn-again="${old.id}" data-week="${week}">계속 기도해 주세요</button>`}<button type="button" data-kn-done="${old.id}">좋아졌어요</button></div></div>`;
@@ -997,7 +997,7 @@ async function refreshFromSheet() {
     Hub.select('schedule?select=date,title,note&active=eq.true'),
   ]);
   // 일정: data/schedule.json + Supabase(관리자 등록) 병합 → 날짜순
-  SCHEDULE.length = 0;
+  SCHEDULE.length = 0; SCHEDULE_OK = !!(schedule && supaSchedule && supaSchedule.length);
   (schedule || []).filter(r => r.active !== false).forEach(r => SCHEDULE.push({ date: r.date, title: r.title || '', note: r.note || '' }));
   (supaSchedule || []).forEach(r => SCHEDULE.push({ date: r.date, title: r.title || '', note: r.note || '' }));
   SCHEDULE.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -1320,7 +1320,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
 </script>
-<script src="assets/home-views.js?v=2"></script>
+<script src="assets/home-views.js?v=3"></script>
 
 
 </body>

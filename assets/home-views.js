@@ -47,6 +47,10 @@ window.Views = (function () {
   const inWeek = r => { const d = serveDay(r), t = ymdToday(); return !!d && d >= t && d <= add(t, 7); };
   const myNew = () => { const s = planSeen(); return SERVE.filter(r => (r[5] || r[4] || r[1] === '이번 달' || inWeek(r)) && !s.includes(planKey(r))); };
   function planRead() { const a = myNew().map(planKey); if (a.length) try { localStorage.setItem(PLAN, JSON.stringify({ [me()]: planSeen().concat(a).slice(-60) })); } catch (e) {} }
+  /* 새로 올라온 행사도 센다. 이 기기에서 처음 열 때 있던 일정은 본 것으로 치고, 그 뒤에 올라오거나 날짜가 바뀐 것만 새 일정이다 */
+  const EV = 'nsdhs-hs-events', evKey = s => s.date + '|' + s.title, evNow = () => SCHEDULE.filter(s => s.date >= ymdToday()), evSeen = () => { try { return (JSON.parse(localStorage.getItem(EV)) || {})[me()] || null; } catch (e) { return null; } };
+  const evSave = () => { if (SCHEDULE_OK && me()) try { localStorage.setItem(EV, JSON.stringify({ [me()]: evNow().map(evKey) })); } catch (e) {} };
+  const evNew = () => { if (!SCHEDULE_OK) return []; const s = evSeen(); if (!s) { evSave(); return []; } return evNow().filter(x => !s.includes(evKey(x))); };
   function go() {
     const box = $('go'), T = term(), D = KidNotes.data(), out = [], row = (h, pic, t, sub, dot, url, todo) => out.push(`<a class="v-go${todo ? ' todo' : ''}" href="${url || '#' + h}">${pic}${dot ? `<em>${dot}</em>` : ''}<b>${t}${sub ? `<small>${sub}</small>` : ''}</b><i aria-hidden="true">›</i></a>`);
     box.hidden = !T; if (!T) return;
@@ -58,8 +62,8 @@ window.Views = (function () {
     if (T.kind === 'class') { const kids = T.cells[T.cell], left = kids.filter(s => !((day || {})[s.name] || {}).status).length; row('students', pile('kids', kidFaces(kids)), E(T.cell) + ' 아이들 췍~', day && kids.length ? (left ? `출석 ${left}명 남았어요` : '출석을 마쳤어요') : '', '', '', day && left); }
     else if (Covers.data().list.some(c => c.me === 'sub')) { const c = Covers.data().list.find(c => c.me === 'sub' && c.week >= ymdToday()); if (c) { const kids = T.cells[c.cls] || []; row('', pile('kids', kidFaces(kids)), E(c.cls) + ' 아이들 췍~', c.week === ymdToday() ? (attLeft(c.cls) ? '오늘 대신 맡아요' : '출석을 마쳤어요') : Covers.md(c.week) + '에 대신 맡아요', '', 'attendance.html', c.week === ymdToday() && attLeft(c.cls)); } }
     else if (T.kind === 'lead') { const r = RunnersTerm.week(T, day).filter(x => x.total), n = r.filter(x => x.done).length; row('students', `<span class="v-st one">${RunIcons.svg('watch', 34)}</span>`, '주일 출석', day ? `${r.length}반 중 ${n}반 입력했어요` : ''); }
-    const L = planItems(), s = L.find(x => !x.bday) || L[0], news = myNew(); // 제목은 가장 가까운 일정, 아랫줄에는 생일과 내 섬김을 짧게
-    if (s) row('calendar', `<span class="v-st one">${when(s.date)}</span>`, E(s.short || s.title), E(soon(s)), news.length ? `<span class="v-sr">새로 온 내 일정 </span>${news.length}` : '');
+    const L = planItems(), s = L.find(x => !x.bday) || L[0], ev = evNew(), news = myNew().length + ev.length; // 제목은 가장 가까운 일정, 아랫줄에는 생일과 내 섬김을 짧게. 새 일정이 올라왔으면 그것부터
+    if (s) row('calendar', `<span class="v-st one">${when(s.date)}</span>`, E(s.short || s.title), ev.length ? `새 일정 ${+ev[0].date.slice(5, 7)}월 ${+ev[0].date.slice(8)}일${ev.length > 1 ? ` 외 ${ev.length - 1}개` : ''}` : E(soon(s)), news ? `<span class="v-sr">새로 온 일정 </span>${news}` : '');
     const h = out.join(''); if (box.dataset.h !== h.replace(/--e:-?\d+ms| in(?=")/g, '')) { box.innerHTML = h; box.dataset.h = h.replace(/--e:-?\d+ms| in(?=")/g, ''); setTimeout(() => box.querySelectorAll('.pl.in').forEach(e => e.classList.remove('in')), 1700); } // 달라진 것이 없으면 그대로 두어 얼굴이 끊기지 않게
   }
 
@@ -145,7 +149,7 @@ window.Views = (function () {
     b.hidden = !l.length; if (l.length && b.dataset.to !== l[0][0]) { b.dataset.to = l[0][0]; b.innerHTML = `아래에 ${l[0][1]}${/원$|김$|정$|일$/.test(l[0][1]) ? '이' : '가'} 더 있어요` + line('M6 9L12 15L18 9', 2.2); }
   }
   addEventListener('scroll', below, { passive: true }); addEventListener('resize', below); $('below').onclick = () => $($('below').dataset.to).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  function draw() { if (view() === 'calendar') planRead(); go(); ring(); weeks(); journey(); links(); if (!sh.hidden) paint(); strip(); below(); }
+  function draw() { if (view() === 'calendar') { planRead(); evSave(); } go(); ring(); weeks(); journey(); links(); if (!sh.hidden) paint(); strip(); below(); }
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
     if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); $('view-title').textContent = NAMES[v]; draw(); scrollTo(0, 0); }
   addEventListener('hashchange', show); KidNotes.on(draw); show();
