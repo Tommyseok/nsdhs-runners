@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=2">
-<link rel="stylesheet" href="assets/kid-notes.css?v=5">
+<link rel="stylesheet" href="assets/kid-notes.css?v=6">
 <style>
   /* 출석 입력 — 페이지 전용 (색은 runners.css · runners-run.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
@@ -51,7 +51,7 @@
   .wr { margin-top: 16px; padding: 12px 14px 14px; border-radius: 18px; background: var(--run-sky); } .wr-h { display: flex; align-items: center; gap: 9px; } .wr-h i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--r-accent); } .wr-h svg { width: 18px; height: 18px; } .wr-h b { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 700; }
   .wr-x { min-width: 48px; min-height: 44px; margin: -5px -8px -5px 0; border: 0; background: none; color: var(--r-muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .wr textarea { display: block; width: 100%; height: 118px; margin-top: 8px; padding: 12px 14px; border: 0; border-radius: 14px; outline: 0; background: #fff; box-shadow: inset 0 0 0 2px var(--r-accent); resize: none; font: inherit; font-size: 17px; line-height: 1.5; letter-spacing: -.02em; word-break: keep-all; overflow-wrap: anywhere; color: var(--r-ink); } .wr textarea::placeholder { color: var(--r-muted); }
-  .wr-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; } .wr-f p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--r-ink2); word-break: keep-all; } .wr-c { margin: -12px 0 -12px -4px; padding: 12px 4px; border: 0; background: none; color: var(--r-accent-ink); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .wr-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; } .wr > .wr-w { margin: 10px 2px 0; font-size: 14px; line-height: 1.45; color: var(--r-ink2); word-break: keep-all; } .wr .kn-sg { max-width: 230px; background: #fff; } .wr .kn-sg button { min-height: 40px; } .wr .kn-sg [aria-pressed=true] { background: var(--r-accent-soft); box-shadow: none; } .wr-s { margin-left: auto; }
   .wr-s { flex: none; min-width: 76px; min-height: 48px; border: 0; border-radius: 13px; background: var(--r-accent); color: #fff; font: inherit; font-size: 16.5px; font-weight: 700; cursor: pointer; } .wr-s:disabled { background: #C5D3DC; cursor: default; }
   .wr-e { margin: 8px 0 0; font-size: 14.5px; font-weight: 600; color: var(--r-warn-ink); word-break: keep-all; }
 
@@ -119,7 +119,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-term.js?v=1"></script>
-<script src="assets/kid-notes.js?v=6"></script>
+<script src="assets/kid-notes.js?v=7"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -489,7 +489,7 @@ function seeRow() { const b = document.querySelector('.at-r.open'); if (b) bring
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { seeBox(); setTimeout(seeBox, 120); });
 function paintBox() {
   const b = document.querySelector('.wr'); if (!b || !ED) return; const f = KidNotes.famOf(ED.cell);
-  b.querySelector('.wr-w').textContent = ED.fam && f ? '목사님과 ' + KidNotes.who(f) + '이 함께 봐요' : '목사님만 보실 수 있어요'; b.querySelector('.wr-s').disabled = !dirty();
+  b.querySelector('.wr-w').textContent = KidNotes.seeText(f, ED.fam); b.querySelectorAll('[data-fam]').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.fam === '1') === (ED.fam && !!f)))); b.querySelector('.wr-s').disabled = !dirty();
   KidNotes.keepDraft(ED.name, ED.week, dirty() ? { body: ED.body, fam: ED.fam } : null);
 }
 async function saveBox() {
@@ -564,7 +564,7 @@ function panel(name, st, n, draft) {
   const f = KidNotes.famOf(ED.cell);
   return h + `<div class="wr"><div class="wr-h"><i>${KidNotes.pen}</i><b>${E(name)} 이야기</b><button type="button" class="wr-x">닫기</button></div>
     <textarea maxlength="1000" aria-label="${E(name)} 이야기" placeholder="${st === 'absent' ? '들은 소식이나 기도제목이 있으시면&#10;편하게 들려주세요' : '오늘 나눈 이야기나 기도제목이 있으시면&#10;편하게 들려주세요'}">${E(ED.body)}</textarea>
-    <p class="wr-e" role="alert" hidden></p><div class="wr-f"><p><span class="wr-w">${ED.fam && f ? '목사님과 ' + E(KidNotes.who(f)) + '이 함께 봐요' : '목사님만 보실 수 있어요'}</span>${f ? ' <button type="button" class="wr-c">바꾸기</button>' : ''}</p><button type="button" class="wr-s"${dirty() ? '' : ' disabled'}>저장</button></div></div>`;
+    <p class="wr-e" role="alert" hidden></p><p class="wr-w">${E(KidNotes.seeText(f, ED.fam))}</p><div class="wr-f">${f ? KidNotes.seg(f, ED.fam) : ''}<button type="button" class="wr-s"${dirty() ? '' : ' disabled'}>저장</button></div></div>`;
 }
 const rowEl = name => [...document.querySelectorAll('.at-r')].find(x => x.dataset.name === name);
 function paintRow(name) { // 한 아이 줄만 새로 그린다. 누르던 단추는 그대로 잡고 있는다
@@ -579,7 +579,7 @@ document.getElementById('student-list').addEventListener('click', e => {
   if (b.hasAttribute('data-fold')) return openKid(OPEN === name ? '' : name);
   if (b.hasAttribute('data-write')) { if (OPEN !== name) openKid(name); return write(name); }
   if (b.className === 'wr-x') { ED = null; return paintRow(name); }
-  if (b.className === 'wr-c') { ED.fam = !ED.fam; paintBox(); return document.querySelector('.wr textarea').focus({ preventScroll: true }); }
+  if (b.dataset.fam) { ED.fam = b.dataset.fam === '1'; paintBox(); return document.querySelector('.wr textarea').focus({ preventScroll: true }); }
   if (b.className === 'wr-s') saveBox();
 });
 document.getElementById('student-list').addEventListener('input', e => { if (ED && e.target.matches('.wr textarea')) { ED.body = e.target.value; paintBox(); const h = e.target.offsetHeight; grow(e.target); if (e.target.offsetHeight !== h) seeBox(); } });
