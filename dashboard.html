@@ -255,7 +255,6 @@
       <section class="r-tile h-srv" id="serve-tile"></section>
     </div>
     <nav class="v-links" id="links-cal" data-v="calendar" aria-label="일정 더 보기">
-      <a class="v-l" href="lessons.html"><span data-run-ic="book"></span><b>공과공부</b><small id="mini-lesson"></small></a>
       <a class="v-l" href="worship-duty.html"><span data-run-ic="flag"></span><b>예배위원</b><small id="mini-duty"></small></a>
       <a class="v-l" href="winter27.html"><span data-run-ic="tent"></span><b>겨울수련회</b></a>
     </nav>
@@ -269,7 +268,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=26"></script>
+<script src="assets/runners-nav.js?v=27"></script>
 <script src="assets/runners-term.js?v=3"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=7"></script>
@@ -631,7 +630,6 @@ function showApp() {
   loadBanner();
   loadApart(me);
   loadTeacherBirthdays(); loadDutyPreview(); Covers.load().then(viewsReady).then(() => { renderServe(); Views.draw(); });
-  loadLessons();
 
   // 접속 기록 + Supabase 공유 출석 병합 후 다시 그리기
   Hub.logAccess(me.name, 'dashboard');
@@ -1117,25 +1115,6 @@ function renderDuty() {
   box.href = first.mine ? 'worship-duty.html?id=' + first.week : 'worship-duty.html';
 }
 
-/* ===== 공과공부 (이번 주만 미리보기 — 전체 목록/수정은 lessons.html) ===== */
-function currentLessonWeek() {
-  const d = new Date(); d.setHours(0,0,0,0);
-  const sunday = new Date(d); sunday.setDate(d.getDate() - d.getDay());
-  const pad = n => String(n).padStart(2,'0');
-  return sunday.getFullYear() + '-' + pad(sunday.getMonth()+1) + '-' + pad(sunday.getDate());
-}
-function fmtLessonMD(dateStr) {
-  const parts = String(dateStr || '').substring(0, 10).split('-');
-  return parts.length === 3 ? (+parts[1]) + '/' + (+parts[2]) : '';
-}
-
-async function loadLessons() {
-  const mini = document.getElementById('mini-lesson'); let lessons = [];
-  try { lessons = await Hub.select('lessons?select=week,label,title,body,attachments&active=eq.true&order=week.asc'); } catch (e) { console.warn(e); }
-  await viewsReady(); const cur = currentLessonWeek(), hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
-  mini.textContent = hit ? `${hit.label || fmtLessonMD(hit.week)}${hit.title ? ' ' + hit.title : ''}` : lessons.length ? '매일성경 준비 중' : '불러오지 못했어요';
-}
-
 /* ===== 목사님 Home 요약 — 계산은 assets/pastor-calc.js, 자세한 내용은 pastor.html =====
    이 경로에서만 전체 공유 여부와 관계없이 기도 글을 조회한다 (다른 계정의 기존 쿼리는 그대로) */
 let PASTOR_EXTRA = null;
@@ -1357,7 +1336,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
 });
 </script>
 <script src="assets/teacher-faces.js?v=2"></script>
-<script src="assets/home-views.js?v=16"></script>
+<script src="assets/home-views.js?v=17"></script>
 <script src="assets/pastor-view.js?v=2"></script>
 
 

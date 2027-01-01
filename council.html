@@ -171,7 +171,7 @@
       <div class="r-hello-sub my-line"><span id="my-badge"></span><span id="my-admin-badge" class="r-tag r-tag-ok" style="display:none">국장단</span></div>
       <h1>국장단 포털</h1>
     </div>
-    <p class="run-desc pg-desc">회의 내용을 기록하고, 공지를 올리고, 안건은 투표로 정합니다.</p>
+    <p class="run-desc pg-desc" id="pg-desc">회의 내용을 기록하고, 공지를 올리고, 안건은 투표로 정합니다.</p>
 
     <div class="tabs r-seg" role="tablist">
       <button class="tab-btn active" data-tab="meetings" onclick="switchTab('meetings')">회의록</button>
@@ -293,7 +293,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=26"></script>
+<script src="assets/runners-nav.js?v=27"></script>
 <script src="assets/runners-term.js?v=3"></script>
 
 <script>
@@ -480,6 +480,7 @@ async function showApp() {
   document.getElementById('app-root').classList.toggle('is-admin', !!me.admin);
   if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
 
+  if (!me.admin) document.getElementById('pg-desc').textContent = '국장단 회의록과 공지를 보고, 안건에 투표합니다.';
   const formDisplay = me.admin ? '' : 'none';
   document.getElementById('meeting-form-card').style.display = formDisplay;
   document.getElementById('notice-form-card').style.display = formDisplay;

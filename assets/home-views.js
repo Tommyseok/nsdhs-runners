@@ -101,11 +101,11 @@ window.Views = (function () {
   async function letter1() {
     if (!asked && term()) { asked = true; try { POSTS = await (await RunnersNav.auth()).rpc('hs_pastor_posts'); } catch (e) { console.warn('pastor posts', e && e.code); } three(); }
   }
-  /* 트랙 바로 아래에 늘 보이는 단추. 목사님 글에 안 읽은 것이 있으면 점. 포털은 볼 수 있는 분에게만 */
+  /* 트랙 바로 아래에 늘 보이는 단추. 목사님 글에 안 읽은 것이 있으면 점. 포털은 모든 선생님께 보인다. '국장단 전용' 회의록은 저장소가 국장단에게만 내려 준다 */
   function three() {
     const T = term(), box = $('three'); box.hidden = !T; if (!T) return; let s = []; try { s = JSON.parse(localStorage.getItem('nsdhs-hs-letters')) || []; } catch (e) {}
     const n = ((POSTS && POSTS.list) || []).filter(x => !s.includes(x.id)).length, it = (href, pic, t, dot) => `<a href="${href}"><span>${pic}${dot ? '<em></em>' : ''}</span><b>${t}${dot ? `<span class="v-sr">, 새 메시지 ${n}개</span>` : ''}</b></a>`, ic = k => RunIcons.svg(k, 36);
-    const h = it('pastor-letters.html', '<img src="assets/run/pastor.webp" alt="">', '목사님 메시지', n) + it('lessons.html', ic('book'), '공과공부') + (T.pastor ? it('pastor.html', ic('podium'), '목회자 화면') : '') + (T.admin ? it('council.html', ic('whistle'), '국장단 포털') : ''); if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; }
+    const h = it('pastor-letters.html', '<img src="assets/run/pastor.webp" alt="">', '목사님 메시지', n) + it('lessons.html', ic('book'), '공과공부') + (T.pastor ? it('pastor.html', ic('podium'), '목회자 화면') : '') + it('council.html', ic('whistle'), '국장단 포털'); if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; }
   }
   function links() {
     const T = term();

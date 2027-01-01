@@ -151,7 +151,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=26"></script>
+<script src="assets/runners-nav.js?v=27"></script>
 <script src="assets/runners-term.js?v=3"></script>
 
 <script>
@@ -337,7 +337,7 @@ async function loadLessons() {
   const area = document.getElementById('detail-area');
   area.innerHTML = '<div class="empty"><span class="spin"></span>불러오는 중…</div>';
   try {
-    LESSONS = await LessonDB.list();
+    LESSONS = (await LessonDB.list()).filter(l => l.week >= START27); // 2026년 공과는 저장소에 그대로 두고 화면에서만 뺀다
   } catch (e) {
     console.error(e);
     area.innerHTML = '<div class="empty">불러오지 못했어요. 새로고침 해주세요.</div>';
@@ -500,6 +500,7 @@ async function hideLesson(btn) {
 function renderList() {
   const btn = document.getElementById('list-toggle-btn');
   const list = document.getElementById('lesson-list');
+  if (!LESSONS.length) { btn.style.display = list.style.display = 'none'; return; } btn.style.display = '';
   btn.textContent = SHOW_LIST ? '목록 접기' : '전체 공과 목록 보기';
   list.style.display = SHOW_LIST ? 'flex' : 'none';
   if (!SHOW_LIST) { list.innerHTML = ''; return; }

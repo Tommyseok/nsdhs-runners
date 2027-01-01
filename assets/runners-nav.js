@@ -63,9 +63,10 @@
       ['pastor.html', '목회자 화면', 'users', null, 'pastor'],
       ['serving-roster.html', '편성표·섬김표', 'table'],
       ['pastor-letters.html', '목사님 메시지', 'users'],
+      ['lessons.html', '공과공부', 'book'],
       ['teacher-list.html', '선생님 명단', 'users'],
       ['prayer.html', '함께 기도', 'pray'],
-      ['council.html', '국장단 포털', 'flag', null, 'staff'],
+      ['council.html', '국장단 포털', 'flag'],
       ['serving.html', '담임·섬김', 'users'],
       ['meeting-2027.html', '2027 교사총회', 'cal']
     ] },
@@ -77,7 +78,6 @@
       ['attendance-overview.html', '전체 출석현황', 'chart']
     ] },
     { label: '일정', tab: 'calendar', items: [
-      ['lessons.html', '공과공부', 'book'],
       ['worship-duty.html', '예배위원', 'church'],
       ['retreat.html', '수련회 자료', 'flag'],
       ['outings.html', '아웃팅', 'map'],
