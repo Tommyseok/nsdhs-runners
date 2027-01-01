@@ -35,16 +35,17 @@ h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=25"></script>
-<script src="assets/face-crop.js?v=1"></script>
+<script src="assets/teacher-art.js?v=1"></script>
+<script src="assets/face-crop.js?v=2"></script>
 <script>
 /* 선생님 사진 고르기(총무만). 이름과 사진은 저장소(hs_face_list)가 총무에게만 준다. 공개를 켜기 전에는 다른 선생님께 보이지 않는다. 휴대폰에 저장하지 않는다 */
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), M = $('m'), ILL = 'assets/run/mood/teacher-well-s.webp'; let D = null;
 const full = t => t.name + (t.pastor ? ' 목사님' : ' 선생님');
-const say = t => t.own ? (t.img ? '본인이 고름' : '본인이 일러스트로') : t.set ? (t.img ? '사진' : '일러스트') : [t.kakao ? '카카오' : '', t.photo ? '소개' : ''].filter(Boolean).join(', ') + (t.kakao || t.photo ? ' 사진 있음' : '사진 없음');
+const say = t => t.own ? '본인이 고름' : t.set ? '정했어요' : [t.kakao ? '카카오' : '', t.photo ? '소개' : ''].filter(Boolean).join(', ') + (t.kakao || t.photo ? ' 사진 있음' : '사진 없음');
 const cell = t => `<button type="button" class="k" data-id="${t.id}"${t.own && !t.me ? ' disabled' : ''}><img src="${esc(t.img || ILL)}" alt=""><b>${esc(t.name)}</b><span>${say(t)}</span></button>`;
 function draw(er) {
   const todo = D.list.filter(t => !t.set && (t.kakao || t.photo)), no = D.list.filter(t => !t.set && !t.kakao && !t.photo), done = D.list.filter(t => t.set), sec = (h, l) => l.length ? `<h2 class="g">${h}<small>${l.length}명</small></h2><div class="gr">${l.map(cell).join('')}</div>` : '';
-  M.innerHTML = `<div class="r-hello"><h1>선생님 사진</h1></div><p class="d">얼굴을 눌러 사진을 고르고 얼굴이 크게 오게 맞춰 주세요. 마땅한 사진이 없으면 일러스트로 두시면 돼요.</p><div class="op"><b>${D.open ? '선생님들께 공개하고 있어요' : '아직 총무만 볼 수 있어요'}</b><p>${D.open ? '선생님 화면과 명단에 사진이 나와요. 본인은 내 정보 수정하기에서 바꿀 수 있어요.' : '사진을 쓴다고 선생님들께 먼저 알린 뒤에 공개해 주세요. 총무 화면에는 지금도 미리 보여요.'}</p><button type="button" class="r-btn ${D.open ? 'r-btn-soft' : 'r-btn-accent'} r-btn-block" id="op">${D.open ? '다시 가리기' : '선생님들께 공개하기'}</button>${er ? `<p class="er" role="alert">${er}</p>` : ''}</div>` + sec('고를 분', todo) + sec('정한 분', done) + sec('사진이 없는 분', no);
+  M.innerHTML = `<div class="r-hello"><h1>선생님 사진</h1></div><p class="d">얼굴을 눌러 사진을 고르고 얼굴이 크게 오게 맞춰 주세요. 마땅한 사진이 없으면 일러스트를 누르세요. 그림은 무작위로 나와요.</p><div class="op"><b>${D.open ? '선생님들께 공개하고 있어요' : '아직 총무만 볼 수 있어요'}</b><p>${D.open ? '선생님 화면과 명단에 사진이 나와요. 본인은 내 정보 수정하기에서 바꿀 수 있어요.' : '사진을 쓴다고 선생님들께 먼저 알린 뒤에 공개해 주세요. 총무 화면에는 지금도 미리 보여요.'}</p><button type="button" class="r-btn ${D.open ? 'r-btn-soft' : 'r-btn-accent'} r-btn-block" id="op">${D.open ? '다시 가리기' : '선생님들께 공개하기'}</button>${er ? `<p class="er" role="alert">${er}</p>` : ''}</div>` + sec('고를 분', todo) + sec('정한 분', done) + sec('사진이 없는 분', no);
   $('op').onclick = async e => { const y = !D.open; if (y && !confirm('선생님들께 미리 알리셨나요? 확인을 누르면 로그인한 모든 선생님께 사진이 보여요.')) return; e.target.disabled = true; try { await RunnersAuth.rpc('hs_face_open', { yes: y }); D.open = y; draw(); } catch (x) { console.warn('open', x.code); draw('바꾸지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); } };
 }
 M.addEventListener('click', e => { const b = e.target.closest('.k'), t = b && D.list.find(x => x.id === +b.dataset.id); if (t) FaceCrop.open({ name: full(t), kakao: t.kakao, photo: t.photo, save: async v => { await RunnersAuth.rpc('hs_face_save', { img: v, who: t.id }); t.img = v; t.set = true; t.own = t.me; const y = scrollY; draw(); scrollTo(0, y); } }); });
