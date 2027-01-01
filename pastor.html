@@ -73,7 +73,7 @@
   @media (min-width: 720px) { .p-mini b { font-size: 24px; } }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
-<link rel="stylesheet" href="assets/kid-notes.css?v=4">
+<link rel="stylesheet" href="assets/kid-notes.css?v=5">
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
@@ -116,7 +116,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-term.js?v=1"></script>
-<script src="assets/kid-notes.js?v=5"></script>
+<script src="assets/kid-notes.js?v=6"></script>
 <script>
 const PRIVATE_KEY = 'runners2026@jesus';
 
@@ -285,7 +285,7 @@ function kidBtn(name, sub, tag) {
 
 /* 선생님들이 적은 상황과 기도제목 (assets/kid-notes.js) */
 const noteFace = n => `<span class="p-av"><img src="${kidPic(n)}" data-kid-pic="${esc(n)}" alt=""></span>`;
-const kidNotes = name => (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.student === name).map(n => KidNotes.card(n, () => '')).join('');
+const kidNotes = name => (KidNotes.data() ? KidNotes.data().list : []).filter(n => n.student === name).map(n => KidNotes.card(n, () => '')).join('') + KidNotes.lookRows(x => x.student === name, () => '');
 KidNotes.on(() => { if (!TERM) return; render(); const b = CUR && document.getElementById('p-kn'); if (b) b.innerHTML = kidNotes(CUR); });
 function render() {
   const entered = ROWS.filter(r => r.entered);

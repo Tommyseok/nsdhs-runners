@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=8">
-<link rel="stylesheet" href="assets/kid-notes.css?v=4">
+<link rel="stylesheet" href="assets/kid-notes.css?v=5">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -256,7 +256,7 @@
 <script src="assets/runners-term.js?v=1"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=5"></script>
-<script src="assets/kid-notes.js?v=5"></script>
+<script src="assets/kid-notes.js?v=6"></script>
 <script src="assets/home-words.js?v=1"></script>
 <script>
 /* ============================================================
@@ -762,7 +762,7 @@ function renderKids(me) {
   box.innerHTML = `<h2 class="r-tile-h">${E(me.cell)} 아이들</h2><p class="m-sub">${!kids.length ? '아직 학생이 없어요.' : `아이를 누르면 ${when} 출석과 아이의 이야기를 적을 수 있어요.`}</p>` +
     (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 출석은 그대로 입력할 수 있어요.</div>' : '') +
     `<div class="m-g${kids.length > 4 ? ' many' : ''}">${kids.map(s => { const st = (day[s.name] || {}).status || '', k = s.la ? 0 : kidStreak(s.name), wrote = KidNotes.mine(s.name).some(n => n.week === week);
-      return `<button type="button" data-open="${E(s.name)}" class="${st === 'full' || st === 'partial' ? 'met' : st}">${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 108)}<b>${E(s.name)}</b><small>${k > 1 ? k + '주째 못 만났어요' : KID_ST[st] || (s.la ? '장결' : s.grade ? '고' + s.grade : '학생')}</small>${wrote ? '<small>이야기를 적었어요</small>' : ''}</button>`; }).join('')}</div>` +
+      return `<button type="button" data-open="${E(s.name)}" class="${st === 'full' || st === 'partial' ? 'met' : st}">${Photos.avatarImg(s.name, STUDENT_GENDER[s.name], 108)}<b>${E(s.name)}</b><small>${k > 1 ? k + '주째 못 만났어요' : KidNotes.lookText(s.name, week, st) || KID_ST[st] || (s.la ? '장결' : s.grade ? '고' + s.grade : '학생')}</small>${wrote ? '<small>이야기를 적었어요</small>' : ''}</button>`; }).join('')}</div>` +
     (left && left < kids.length ? `<button type="button" class="m-all" data-rest>남은 ${left}명은 못 만났어요</button>` : '') +
     (ask.length ? `<div class="m-ask"><h3>이번 주에 물어봐 주세요</h3>${ask.slice(0, 5).map(({ s, k, old }) => `<div><div class="k-top">${kidFace(s.name)}<span class="k-n"><b>${E(s.name)}</b><span>${old ? E(old.body) : k + '주째 못 만났어요'}</span></span></div><div class="s-b">${k > 1 ? `<a href="contacts.html" data-contact="${E(s.name)}">안부 전하기</a>` : ''}<button type="button" ${EYE(s.name)}>${old ? '어떻게 됐는지 적기' : '이야기 적기'}</button>${old ? `<button type="button" data-kn-done="${old.id}">응답받았어요</button>` : ''}</div></div>`).join('')}</div>` : '') +
     `<div class="k-links"><button type="button" data-hist>지난 출석·기도제목</button><a href="contacts.html">연락처</a></div>`;
@@ -778,7 +778,7 @@ const ATT_Q = {}; // 빠르게 여러 번 눌러도 마지막 것이 남도록 �
 function setAtt(name, v) {
   const me = CURRENT_ME, week = getRecentWeeks(1)[0], day = REMOTE_ATT[week] = REMOTE_ATT[week] || {}, was = Object.assign({}, (loadAttendanceFromStorage()[week] || {})[name]), next = was.status === v ? '' : v;
   const put = r => { day[name] = Object.assign({}, r, { cell: me.cell }); try { const l = JSON.parse(localStorage.getItem('attendance_data') || '{}'); (l[week] = l[week] || {})[name] = { status: r.status || '', note: r.note || '' }; localStorage.setItem('attendance_data', JSON.stringify(l)); } catch (e) {} renderKids(me); KidStory.draw(); };
-  put({ status: next, note: was.note || '', teacher: me.name }); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  put({ status: next, note: was.note || '', teacher: me.name }); KidNotes.fitLook(name, me.cell, week, next); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
   const q = ATT_Q[name] = ATT_Q[name] || { p: Promise.resolve(), n: 0, ok: was }, no = ++q.n;
   q.p = q.p.then(async () => {
     if (no !== q.n) return;
@@ -817,10 +817,10 @@ const KidStory = (() => {
     const today = new Date(week + 'T00:00:00').toDateString() === new Date().toDateString(), past = getRecentWeeks(Math.max(12, Math.round((new Date(week) - new Date(RunnersTerm.START)) / 6048e5) + 9)).reverse().filter(w => w < week && (st(all, w) || mine.some(n => n.week === w)));
     box.setAttribute('aria-label', who + '의 이야기');
     box.innerHTML = `<div class="ks-h">${Photos.avatarImg(who, STUDENT_GENDER[who], 72)}<span><b>${E(who)}</b><small>${[s.grade ? '고' + s.grade : '', b ? `생일 ${+b.slice(0, 2)}월 ${+b.slice(3)}일` : ''].filter(Boolean).join(', ')}</small></span><button type="button" class="kn-x">닫기</button></div>
-      <div class="ks-b"><h3>${today ? '오늘' : KidNotes.day(week) + ' 주일'}</h3><div class="ks-st" role="group" aria-label="출석">${['full', 'partial', 'absent'].map(v => `<button type="button" data-st="${v}" aria-pressed="${cur === v}">${KID_ST[v]}</button>`).join('')}</div>
-        <div class="ks-now">${now ? told(now) : `<p class="m-sub">${cur === 'absent' ? '못 만난 주에도 들은 소식이나 기도제목을 적을 수 있어요.' : '만난 주에도, 못 만난 주에도 적을 수 있어요.'}</p>`}<div class="s-b"><button type="button" class="ks-w" data-write>${d ? '이어 쓰기' : now ? '이야기 고치기' : '이야기 적기'}</button>${now && !now.done ? `<button type="button" data-kn-done="${now.id}">응답받았어요</button>` : ''}<a href="contacts.html" data-contact="${E(who)}">안부 전하기</a></div></div>
+      <div class="ks-b"><h3>${today ? '오늘' : KidNotes.day(week) + ' 주일'}</h3><div class="ks-st two" role="group" aria-label="출석">${['full', 'absent'].map(v => `<button type="button" data-st="${v}" aria-pressed="${cur === v || (v === 'full' && cur === 'partial')}">${v === 'full' && cur === 'partial' ? KID_ST.partial : KID_ST[v]}</button>`).join('')}</div>${KidNotes.looks(who, week, cur)}
+        <div class="ks-now">${now ? told(now) : KidNotes.writeBtn(cur, d ? '쓰던 글 이어 쓰기' : '')}<div class="s-b">${now ? `<button type="button" class="ks-w" data-write>${d ? '이어 쓰기' : '고치기'}</button>` : ''}${now && !now.done ? `<button type="button" data-kn-done="${now.id}">응답받았어요</button>` : ''}<a href="contacts.html" data-contact="${E(who)}">안부 전하기</a></div></div>
         ${bad ? '<div class="d-alert">지난 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : ''}
-        ${past.length ? `<h3 class="ks-p">지난 이야기</h3><ol class="ks-t">${past.map(w => { const v = st(all, w), n = mine.find(x => x.week === w); return `<li class="${v === 'full' || v === 'partial' ? 'met' : ''}"><b class="w">${+w.slice(5, 7)}월 ${+w.slice(8)}일</b><span>${KID_ST[v] || ''}</span>${n ? told(n) + (n.done ? '' : `<div class="s-b"><button type="button" data-kn-done="${n.id}">응답받았어요</button></div>`) : ''}</li>`; }).join('')}</ol>` : ''}</div>`;
+        ${past.length ? `<h3 class="ks-p">지난 이야기</h3><ol class="ks-t">${past.map(w => { const v = st(all, w), n = mine.find(x => x.week === w); return `<li class="${v === 'full' || v === 'partial' ? 'met' : ''}"><b class="w">${+w.slice(5, 7)}월 ${+w.slice(8)}일</b><span>${[KID_ST[v], KidNotes.lookText(who, w, v)].filter(Boolean).join(', ')}</span>${n ? told(n) + (n.done ? '' : `<div class="s-b"><button type="button" data-kn-done="${n.id}">응답받았어요</button></div>`) : ''}</li>`; }).join('')}</ol>` : ''}</div>`;
     box.querySelector('.ks-b').scrollTop = top;
   }
   const shut = () => { const n = who; box.hidden = true; box.innerHTML = ''; document.documentElement.classList.remove('kn-on'); const f = [...document.querySelectorAll('#kids [data-open]')].find(x => x.dataset.open === n); if (f) f.focus({ preventScroll: true }); };
@@ -828,7 +828,7 @@ const KidStory = (() => {
   addEventListener('popstate', e => { if (!box.hidden && !(e.state && e.state.ks)) shut(); }); // 적는 화면만 닫은 것이면 그대로 둔다
   box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.className === 'kn-x') return close(); if (b.hasAttribute('data-write')) return writeNote(who);
-    if (b.dataset.st) { const v = b.dataset.st; setAtt(who, v); box.querySelector(`[data-st="${v}"]`).focus({ preventScroll: true }); } });
+    if (b.dataset.look) { const k = b.dataset.look; KidNotes.setLook(who, CURRENT_ME.cell, getRecentWeeks(1)[0], b.getAttribute('aria-pressed') === 'true' ? null : k); const f = box.querySelector(`[data-look="${k}"]`); if (f) f.focus({ preventScroll: true }); return; } if (b.dataset.st) { const v = b.dataset.st; setAtt(who, v); box.querySelector(`[data-st="${v}"]`).focus({ preventScroll: true }); } });
   KidNotes.on(draw);
   return { draw, open(n) { who = n; bad = NOTES_BAD; box.hidden = false; history.pushState({ ks: 1 }, ''); draw(); box.querySelector('.kn-x').focus(); if (!bad) KidNotes.loadAll().catch(e => { console.warn(e); bad = true; draw(); }); } };
 })();

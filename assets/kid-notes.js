@@ -1,14 +1,14 @@
-/* 학생 상황과 기도제목: 적기, 보기, 기도했어요, 답 쓰기 (dashboard.html, prayer.html, pastor.html)
+/* 학생 상황과 기도제목: 적기, 보기, 기도했어요, 답 쓰기, 아이 상태 (dashboard.html, attendance.html, prayer.html, pastor.html)
    누가 볼 수 있는지는 저장소가 정한다(hs_notes). 이 파일은 받은 것만 그린다. 이름은 적지 않는다 */
 window.KidNotes = (function () {
-  var D = null, me = '', changed = [], DKEY = 'nsdhs-kn-draft', box, cur;
+  var D = null, L = null, me = '', changed = [], DKEY = 'nsdhs-kn-draft', box, cur;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var day = function (w) { return +w.slice(5, 7) + '/' + +w.slice(8, 10); };
   async function api() { return window.RunnersAuth || await RunnersNav.auth(); }
   async function rpc(n, a) { return (await api()).rpc(n, a); }
   var ALL = false, FROM = '2027-01-03'; // 보통은 최근 열 주, 지난 기록을 볼 때는 학기 처음부터
   function since() { if (ALL) return FROM; var d = new Date(Date.now() + 9 * 3600000); d.setUTCDate(d.getUTCDate() - 70); return d.toISOString().slice(0, 10); }
-  async function load(name) { if (name) me = name; D = await rpc('hs_notes', { since: since() }); tell(); return D; }
+  async function load(name) { if (name) me = name; var s = since(), g = await Promise.all([rpc('hs_notes', { since: s }), rpc('hs_looks', { since: s }).catch(function (e) { console.warn('looks', e); return null; })]); D = g[0]; L = Array.isArray(g[1]) ? g[1] : null; tell(); return D; }
   function more() { return !ALL && since() > FROM; }
   function loadAll() { if (!more()) return Promise.resolve(D); ALL = true; return load().catch(function (e) { ALL = false; throw e; }); }
   function tell() { changed.forEach(function (f) { try { f(D); } catch (e) { console.warn(e); } }); }
@@ -21,6 +21,41 @@ window.KidNotes = (function () {
 
   /* 글을 함께 보는 분들. 반 없이 섬김만 맡은 대가족은 members가 온다 */
   function who(f) { return f.members ? f.name + ' 선생님들' : range(f) + ' 담임 선생님'; }
+
+  /* ---------- 아이 상태와 못 온 이유: 단추 하나로 남긴다. 글과 같은 분들만 본다(hs_looks). L이 null이면 불러오지 못한 것 ---------- */
+  var LOOK = { well: '괜찮아 보여요', tired: '힘들어 보여요', worry: '걱정돼요', sick: '아팠어요', busy: '일정이 있었어요', silent: '연락이 안 됐어요' }, LQ = {};
+  function kinds(st) { return st === 'absent' ? ['sick', 'busy', 'silent'] : st ? ['well', 'tired', 'worry'] : []; }
+  function look(kid, week) { return (L || []).filter(function (x) { return x.mine && x.student === kid && x.week === week; })[0]; }
+  /* 출석과 어긋난 상태는 보이지 않는다 */
+  function lookText(kid, week, st) { var x = look(kid, week); return x && kinds(st).indexOf(x.look) >= 0 ? LOOK[x.look] : ''; }
+  function looks(kid, week, st) {
+    if (!L || !st) return ''; var x = look(kid, week), away = st === 'absent';
+    return '<div class="' + (away ? 'kl-w' : 'kl-g') + '" role="group" aria-label="' + esc(kid) + (away ? ' 못 온 이유' : ' 상태') + '">' + kinds(st).map(function (k) { return '<button type="button" data-look="' + k + '" aria-pressed="' + !!(x && x.look === k) + '">' + (away ? '' : '<img src="assets/run/mood/kid-' + k + '.webp" width="288" height="288" alt="">') + '<span>' + LOOK[k] + '</span></button>'; }).join('') + '</div>';
+  }
+  /* 먼저 화면을 바꾸고 차례로 보낸다. 실패하면 마지막으로 저장된 것으로 되돌린다 */
+  function setLook(kid, cls, week, v, fam) {
+    if (!L) return Promise.resolve(); var key = week + '|' + kid, old = look(kid, week), n = mine(kid).filter(function (x) { return x.week === week; })[0], q = LQ[key] = LQ[key] || { p: Promise.resolve(), n: 0, ok: old }, no = ++q.n;
+    if (fam === undefined) fam = n ? n.fam : old ? old.fam : !!famOf(cls);
+    put(v ? { student: kid, cls: cls, week: week, look: v, fam: fam, by: me, mine: true } : null);
+    function put(x) { L = L.filter(function (y) { return !(y.mine && y.student === kid && y.week === week); }).concat(x ? [x] : []); tell(); }
+    return q.p = q.p.then(async function () {
+      if (no !== q.n) return; var now = look(kid, week);
+      try { await rpc('hs_look_save', { kid: kid, wk: week, look: v || null, to_fam: !!fam }); q.ok = now; }
+      catch (e) { console.warn(e); if (no === q.n) { put(q.ok); toast('저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'); } }
+    });
+  }
+  /* 출석을 바꾸면 맞지 않는 상태는 지운다 */
+  function fitLook(kid, cls, week, st) { var x = look(kid, week); if (x && kinds(st).indexOf(x.look) < 0) setLook(kid, cls, week, null); }
+  /* 글 없이 상태만 남긴 것. test로 고른다 */
+  function lookRows(test, face) {
+    return (L || []).filter(function (x) { return test(x) && !(D && D.list.some(function (n) { return n.student === x.student && n.week === x.week && n.by === x.by; })); }).map(function (x) { return '<div class="kn-card"><div class="kn-h">' + face(x.student) + '<span><b>' + esc(x.student) + '</b><small>' + esc(x.cls) + ' · ' + esc(x.by) + ' 선생님 · ' + day(x.week) + '</small></span><em class="kl-t">' + LOOK[x.look] + '</em></div></div>'; }).join('');
+  }
+  var PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5"/></svg>';
+  /* 더 적기: 안 적어도 된다는 것이 보이게 권한다 */
+  function writeBtn(st, t) { return '<button type="button" class="kl-b" data-write><i>' + PEN + '</i><span><b>' + (t || '자세한 내용 적기') + '</b><small>더 적고 싶으시면 ' + (st === 'absent' ? '들은 소식이나' : '나눈 이야기나') + ' 기도제목을 남겨 주셔도 좋아요</small></span></button>'; }
+  /* 화면 안에서 바로 적을 때 쓰는 저장 (attendance.html) */
+  async function save(o) { var x = look(o.kid, o.week); if (o.txt || o.had) await rpc('hs_note_save', { kid: o.kid, wk: o.week, txt: o.txt, to_fam: !!o.fam }); if (x && x.fam !== !!o.fam) await setLook(o.kid, x.cls, o.week, x.look, !!o.fam); keep(me + '|' + o.week + '|' + o.kid, null); await load().catch(function (e) { console.warn(e); }); }
+  function keepDraft(kid, week, v) { keep(me + '|' + week + '|' + kid, v); }
 
   /* 목사님 기도와 답, 대가족의 기도. 열지 않아도 글 바로 아래에 보인다 */
   /* slim: 첫 화면. 목사님 답은 그대로 보이고, 선생님들 답은 몇 개인지만 보이고 함께 기도 화면에서 읽는다 */
@@ -39,9 +74,10 @@ window.KidNotes = (function () {
   var MOOD = { '잘 지냈어요': 'well', '조금 지쳤어요': 'tired', '기도가 필요해요': 'pray' };
   function mood(t) { return MOOD[t] ? '<img class="kn-mood" src="assets/run/mood/teacher-' + MOOD[t] + '.webp" width="288" height="288" alt="">' : ''; }
   function tag(n) { return n.fam ? '대가족까지' : '목사님께만'; }
+  function seen(n) { var x = n.student && (L || []).filter(function (y) { return y.student === n.student && y.week === n.week && y.by === n.by; })[0]; return x ? '<em class="kl-t">' + LOOK[x.look] + '</em>' : ''; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
-    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span></div>' +
+    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + esc(n.cls) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
       (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도했어요' : '기도했어요') + '</button>' + (slim ? '' : '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>') + '</div>') + '</div>';
   }
@@ -100,7 +136,7 @@ window.KidNotes = (function () {
     if (!t && !confirm('글을 비우고 저장하면 지워져요. 지울까요?')) return;
     b.disabled = true; b.textContent = c.reply ? '보내는 중' : '저장 중';
     try {
-      if (c.reply) await rpc('hs_note_reply', { note: c.reply, txt: t }); else { await rpc('hs_note_save', { kid: c.kid, wk: c.week, txt: t, to_fam: !!c.fam }); keep(c.key, null); }
+      if (c.reply) await rpc('hs_note_reply', { note: c.reply, txt: t }); else { await rpc('hs_note_save', { kid: c.kid, wk: c.week, txt: t, to_fam: !!c.fam }); var k = c.kid && t && look(c.kid, c.week); if (k && k.fam !== !!c.fam) setLook(c.kid, c.cls, c.week, k.look, !!c.fam); keep(c.key, null); }
     } catch (e) {
       console.warn(e); if (cur !== c) return; b.disabled = false; b.textContent = c.reply ? '보내기' : '저장';
       return fail(e.code === '42501' ? '지금은 저장할 수 없어요. 총무에게 알려 주세요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
@@ -130,5 +166,5 @@ window.KidNotes = (function () {
     if (b.dataset.knDone) { b.disabled = true; return done(b.dataset.knDone, b.dataset.yes !== '0'); } if (b.dataset.knAgain) { b.disabled = true; return again(b.dataset.knAgain, b.dataset.week); }
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { look: look, looks: looks, lookText: lookText, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();

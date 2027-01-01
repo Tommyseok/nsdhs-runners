@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=8">
-<link rel="stylesheet" href="assets/kid-notes.css?v=4">
+<link rel="stylesheet" href="assets/kid-notes.css?v=5">
 <style>
   .tab-btn { border: 0; border-radius: 0; background: none; font-family: inherit; min-height: 44px; } .tab-bar[hidden] { display: none !important; } .p-head { padding: 8px 0 14px; } .p-head h1 { margin: 0; }
   .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px 6px; padding: 2px 20px; scrollbar-width: none; } .chips .r-chip { flex: none; min-height: 44px; }
@@ -75,7 +75,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=17"></script>
 <script src="assets/runners-term.js?v=2"></script>
-<script src="assets/kid-notes.js?v=5"></script>
+<script src="assets/kid-notes.js?v=6"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -205,6 +205,11 @@ function rooms(f) { // 이번 주 반별 출석
   if (!rows.length) return ''; // 반 없이 섬김만 맡은 대가족
   return `<section class="r-tile"><h2 class="r-tile-h">이번 주 출석 <small>${esc(f.name)}${f.lead ? ' · 대가족장 ' + esc(f.lead) : ''}</small></h2><div>${rows.map(r => `<div class="fr"><b>${esc(r.cell)}</b><span>${r.done ? `${r.total}명 중 ${r.came}명 왔어요${r.done < r.total ? ` · ${r.total - r.done}명 입력 전` : ''}` : '아직 입력 전이에요'}</span>${!r.done && f.mine && r.cell !== TERM.cell && realSunday() >= RunnersTerm.START ? `<button type="button" data-nudge="${esc(r.cell)}">알림 보내기</button>` : ''}</div>`).join('')}</div></section>`;
 }
+/* 글 없이 상태만 남긴 아이 가운데 함께 살필 아이. 이번 주만 */
+function care(f) {
+  const h = KidNotes.lookRows(x => !x.mine && x.week === sunday() && ['tired', 'worry', 'sick', 'silent'].includes(x.look) && (!f || f.cells.includes(x.cls)), face);
+  return h ? `<section class="r-tile"><h2 class="r-tile-h">이번 주 함께 살필 아이</h2><div>${h}</div></section>` : '';
+}
 function render() {
   const D = KidNotes.data(), box = $('list'); if (!D) return;
   const can = D.pastor || D.fams.length, all = D.list.filter(n => !n.mine), mine = D.list.filter(n => n.mine);
@@ -217,7 +222,7 @@ function render() {
   }
   const f = D.pastor ? D.fams.find(x => x.name === ROOM) : D.fams[0], list = !D.pastor || !ROOM ? all : all.filter(n => f ? f.cells.includes(n.cls) : !D.fams.some(x => x.cells.includes(n.cls)));
   box.innerHTML = (D.pastor ? `<div class="chips">${['', ...D.fams.map(x => x.name), ...(all.some(n => !D.fams.some(x => x.cells.includes(n.cls))) ? ['그 밖의 반'] : [])].map(n => `<button type="button" class="r-chip${n === ROOM ? ' on' : ''}" aria-pressed="${n === ROOM}" data-room="${esc(n)}">${n || '전체'}</button>`).join('')}</div>` : `<p class="run-desc">${f.members ? `${f.members.map(n => esc(n) + (n === f.lead ? '(대가족장)' : '')).join(', ')} 선생님` : esc(KidNotes.who(f))}과 목사님이 함께 봐요.</p>`) +
-    (weeks(list, n => KidNotes.card(n, face)) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
+    care(f) + (weeks(list, n => KidNotes.card(n, face)) || `<div class="empty">아직 올라온 글이 없어요.</div>`) + older() + (f ? rooms(f) : '') + (D.pastor && !ROOM ? olds(OLD) : '');
 }
 const olds = l => l.length ? `<section class="r-tile"><h2 class="r-tile-h">26년에 적은 글 <small>적은 분과 목사님만 봐요</small></h2><div>${l.map(p => `<div class="kn-card"><div class="kn-h"><span><b>${esc(p.student || p.teacher)}</b><small>${esc(p.teacher)} 선생님 · ${esc(KidNotes.day(p.date || '0000-00-00'))}</small></span></div><p class="kn-t">${esc(p.text)}</p></div>`).join('')}</div></section>` : '';
 
