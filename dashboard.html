@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=14">
+<link rel="stylesheet" href="assets/home-views.css?v=15">
 <link rel="stylesheet" href="assets/pastor-view.css?v=1">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
@@ -227,11 +227,9 @@
 
     <!-- 선생님: 나를 가운데 두고 대가족과 목사님 -->
     <section class="v-sec" id="ring" data-v="teachers" aria-label="나를 위해 기도하는 선생님" hidden></section>
-    <section class="v-sec v-pl" id="pastor-say" data-v="teachers" aria-label="목사님이 선생님께" hidden></section>
-    <section class="v-sec v-pl" id="lesson-say" data-v="teachers" aria-label="공과공부" hidden></section>
+    <nav class="v-three" id="three" data-v="teachers" aria-label="선생님 더 보기" hidden></nav>
     <section class="v-sec h-self" id="past" data-v="teachers" aria-label="지난 기도" hidden></section>
     <section class="r-tile k-tile" id="fam-tile" data-v="teachers" hidden></section>
-    <nav class="v-links" id="links-teachers" data-v="teachers" aria-label="선생님 더 보기"></nav>
     <section class="v-sec v-jb" id="journey" data-v="journey" aria-label="달려온 길 돌아보기"></section>
 
     <!-- 학생: 출석과 아이들 -->
@@ -271,7 +269,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=25"></script>
+<script src="assets/runners-nav.js?v=26"></script>
 <script src="assets/runners-term.js?v=3"></script>
 <script src="assets/runners-duty.js?v=2"></script>
 <script src="assets/runners-banner.js?v=7"></script>
@@ -812,7 +810,7 @@ function renderSelf() {
   document.getElementById('hello-title').textContent = `${me.name} 선생님, 안녕하세요`; { const f = D && KidNotes.famOf(D.self || me.cell); root.classList.toggle('aud-long', !!f && KidNotes.seeText(f, true).length > 28); } // 함께 보는 반 이름이 길어 안내가 두 줄이 되는 대가족
   box.innerHTML = `<div><div class="s-in"><h1 class="s-q">${escapeHtml(me.name)} 선생님,<br>이번 주 어떠셨어요?</h1>` + (KidNotes.mine('').some(n => n.week === getRecentWeeks(1)[0] && !MOOD.includes(n.body)) ? '' : '<p class="s-gd">선생님의 한 주를 살짝 나눠 주세요.</p>') + (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : selfHtml()) + '</div></div>';
   const week = getRecentWeeks(1)[0], all = KidNotes.mine(''), now = all.find(n => n.week === week), old = all.find(n => n.week < week && !n.done && n.body !== MOOD[0] && (!now || n.body !== now.body)); past.hidden = !old || NOTES_BAD; if (past.hidden) return;
-  past.innerHTML = `<div class="s-old"><h3>${KidNotes.day(old.week)}에 적어 주신 기도</h3><p>${escapeHtml(old.body)}</p><p class="q">지금은 어떠세요?</p><div class="s-b">${now ? '' : `<button type="button" data-kn-again="${old.id}" data-week="${week}">계속 기도해 주세요</button>`}<button type="button" data-kn-done="${old.id}">좋아졌어요</button></div></div>`;
+  past.innerHTML = `<div class="s-old"><h3>지난번에 내가 적은 기도제목 <small>${KidNotes.day(old.week)}</small></h3><p>${escapeHtml(old.body)}</p><p class="q">이 기도제목은 지금 어떠세요?</p><div class="s-b">${now ? '' : `<button type="button" data-kn-again="${old.id}" data-week="${week}">이번 주에도 기도 부탁하기</button>`}<button type="button" data-kn-done="${old.id}">좋아졌어요</button></div></div>`;
 }
 /* 얼굴로 만나기: 얼굴을 누르면 만났는지부터 묻는다. 적은 결과(출석, 상태, 이야기)는 이름 아래에 바로 나온다 */
 const KID_ST = { full: '만났어요', partial: '부분 출석', absent: '못 만났어요' };
@@ -1134,7 +1132,7 @@ function fmtLessonMD(dateStr) {
 async function loadLessons() {
   const mini = document.getElementById('mini-lesson'); let lessons = [];
   try { lessons = await Hub.select('lessons?select=week,label,title,body,attachments&active=eq.true&order=week.asc'); } catch (e) { console.warn(e); }
-  await viewsReady(); Views.lesson(lessons); const cur = currentLessonWeek(), hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
+  await viewsReady(); const cur = currentLessonWeek(), hit = lessons.find(l => l.week === cur) || lessons.find(l => l.week > cur);
   mini.textContent = hit ? `${hit.label || fmtLessonMD(hit.week)}${hit.title ? ' ' + hit.title : ''}` : lessons.length ? '매일성경 준비 중' : '불러오지 못했어요';
 }
 
@@ -1359,7 +1357,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
 });
 </script>
 <script src="assets/teacher-faces.js?v=2"></script>
-<script src="assets/home-views.js?v=15"></script>
+<script src="assets/home-views.js?v=16"></script>
 <script src="assets/pastor-view.js?v=2"></script>
 
 

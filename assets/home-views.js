@@ -39,8 +39,8 @@ window.Views = (function () {
   const isNew = r => !seen().includes(r.id), read = l => { const s = seen(), a = l.map(r => r.id).filter(i => !s.includes(i)); if (a.length) try { localStorage.setItem(SEEN, JSON.stringify({ [me()]: s.concat(a).slice(-300) })); } catch (e) {} };
   const who = r => r.pastor ? '목사님' : r.by + ' 선생님', full = n => n === '목사님' ? n : n + ' 선생님';
   const noteOf = n => (KidNotes.data() || { list: [] }).list.find(x => !x.mine && !x.student && x.by === n && x.week === at());
-  function around() { // 목사님, 그리고 같은 대가족 선생님들
-    const D = KidNotes.data(), T = term(), l = new Set(['목사님']); D.fams.forEach(f => [...(f.members || []), ...f.cells.flatMap(c => T.teachers[c] || [])].forEach(n => l.add(n))); prayers().forEach((p, n) => l.add(n)); l.delete(me()); return [...l];
+  function around() { // 목사님, 같은 대가족 선생님들, 그리고 나를 위해 기도하거나 말을 남긴 분. 받은 말은 그 얼굴에서만 읽으므로 빠지면 안 된다
+    const D = KidNotes.data(), T = term(), l = new Set(['목사님']); D.fams.forEach(f => [...(f.members || []), ...f.cells.flatMap(c => T.teachers[c] || [])].forEach(n => l.add(n))); prayers().forEach((p, n) => l.add(n)); letters().forEach(r => l.add(r.pastor ? '목사님' : r.by)); l.delete(me()); return [...l];
   }
   const say = n => n ? `${NUM[n] || n} 분이 나를 위해 기도하고 있어요` : '';
 
@@ -85,8 +85,7 @@ window.Views = (function () {
     const spot = (n, i) => { // 목사님은 맨 위, 나머지는 양옆으로 내려간다. 한 분이 남으면 맨 아래
       const y = i ? 104 + Math.floor((i - 1) / 2) * 142 : 0, x = !i || (i === l.length - 1 && i % 2) ? 'c' : i % 2 ? 'l' : 'r', has = P.has(n), nu = L.some(r => isNew(r) && who(r) === full(n));
       return `<button type="button" class="v-t ${x}${has ? ' on' : ''}" style="top:${x === 'c' && i ? 104 + pairs * 142 : y}px" data-who="${E(n)}">${i ? shot(n, noteOf(n)) : pastor()}${has ? `<u>${HANDS}</u>` : ''}${nu ? `<s>${line(MAIL, 2)}<span class="v-sr">새로 온 말이 있어요</span></s>` : ''}<span class="nm">${has ? `<b>${E(full(n))}이</b> 나를 위해 기도하고 있어요` : `<b>${E(full(n))}</b>`}</span></button>`; };
-    box.innerHTML = `<div class="v-ring" style="height:${H}px"><i class="v-track" aria-hidden="true"></i><div class="v-wk"><b>${+w.slice(5, 7)}월 ${+w.slice(8)}일</b>${no > 0 ? `<span>${no}주차</span>` : ''}${W ? '<a href="#teachers">이번 주로</a>' : ''}</div><a class="v-jn" href="#journey"><span>달려온 길${late ? '<em><span class="v-sr">새로 온 말이 있어요</span></em>' : ''}</span> <b>돌아보기<i aria-hidden="true">›</i></b></a><button type="button" class="v-t me" data-me>${shot(me(), my)}<span class="nm"><b>나</b>${my ? '<small>내가 작성한<br>내용 보기</small>' : W ? '' : '<small>안부를 고르고<br>적어 주세요</small>'}</span></button>${l.map(spot).join('')}</div>` +
-      (L.length ? `<h2 class="v-h2">나에게 온 말</h2><div class="v-ml">${L.map((r, i) => `<button type="button" data-letter="${i}" class="${isNew(r) ? 'new' : ''}">${line(MAIL, 1.6)}<b>${E(r.pastor ? '목사님' : r.by)}</b><small>${E(r.at || '')}</small></button>`).join('')}</div>` : '');
+    box.innerHTML = `<div class="v-ring" style="height:${H}px"><i class="v-track" aria-hidden="true"></i><div class="v-wk"><b>${+w.slice(5, 7)}월 ${+w.slice(8)}일</b>${no > 0 ? `<span>${no}주차</span>` : ''}${W ? '<a href="#teachers">이번 주로</a>' : ''}</div><a class="v-jn" href="#journey">달려온 길 돌아보기<i aria-hidden="true">›</i>${late ? '<em><span class="v-sr">새로 온 말이 있어요</span></em>' : ''}</a><button type="button" class="v-t me" data-me>${shot(me(), my)}<span class="nm"><b>나</b>${my ? '<small>내가 작성한<br>내용 보기</small>' : W ? '' : '<small>안부를 고르고<br>적어 주세요</small>'}</span></button>${l.map(spot).join('')}</div>`;
   }
   /* ---------- 돌아보기: 트랙 세 레인이 안부 세 가지. 주마다 내가 있던 자리를 이어 그리고, 그때 누가 기도하고 어떤 말을 해 주었는지 옆에 둔다 ---------- */
   function journey() {
@@ -100,19 +99,16 @@ window.Views = (function () {
   /* 목사님 게시판의 가장 새 글. 글이 없으면 쓸 수 있는 분에게만 자리를 보인다 */
   let POSTS = null, asked = false;
   async function letter1() {
-    const box = $('pastor-say'); if (!asked && term()) { asked = true; try { POSTS = await (await RunnersNav.auth()).rpc('hs_pastor_posts'); } catch (e) { console.warn('pastor posts', e && e.code); } }
-    const p = POSTS && POSTS.list && POSTS.list[0]; box.hidden = !p && !(POSTS && POSTS.can); if (box.hidden) return; let s = []; try { s = JSON.parse(localStorage.getItem('nsdhs-hs-letters')) || []; } catch (e) {}
-    const n = POSTS.list.filter(x => !s.includes(x.id)).length;
-    box.innerHTML = `<a href="pastor-letters.html"><img src="assets/run/pastor.webp" alt=""><span><small>목사님이 선생님께${n ? `<span class="nw">새 글${n > 1 ? ' ' + n : ''}</span>` : ''}</small><b>${p ? E(p.title) : '첫 글을 적어 주세요'}</b>${p ? `<em>${+p.day.slice(5, 7)}월 ${+p.day.slice(8)}일${p.n ? `, 댓글 ${p.n}` : ''}${POSTS.list.length > 1 ? `, 지난 글 ${POSTS.list.length - 1}` : ''}</em>` : '<em>모든 선생님이 읽고 댓글을 달 수 있어요</em>'}</span><i aria-hidden="true">›</i></a>`;
+    if (!asked && term()) { asked = true; try { POSTS = await (await RunnersNav.auth()).rpc('hs_pastor_posts'); } catch (e) { console.warn('pastor posts', e && e.code); } three(); }
   }
-  /* 공과공부: 다가오는 주일 것, 없으면 이번 학기에 가장 나중 것 */
-  function lesson(l) {
-    const box = $('lesson-say'), t = ymdToday(), L = (l || []).filter(x => x.week >= START), p = L.find(x => x.week >= t) || L[L.length - 1], a = p && Array.isArray(p.attachments) ? p.attachments : [], s = p ? (p.body || (a.find(b => b.t === 'text' && b.text) || {}).text || '').replace(/\s+/g, ' ').trim() : '';
-    box.hidden = false; box.innerHTML = `<a class="les" href="lessons.html"><span class="ic">${RunIcons.svg('book', 36)}</span><span><small>공과공부${p ? `, ${+p.week.slice(5, 7)}월 ${+p.week.slice(8)}일 주일` : ''}</small><b>${p ? E(p.title || '제목 없음') : '올해는 매일성경으로 함께해요'}</b><em${s ? ' class="tx"' : ''}>${p ? E(s.slice(0, 120)) || '눌러서 자세히 보기' : '공과가 올라오면 여기에서 바로 볼 수 있어요'}</em></span><i aria-hidden="true">›</i></a>`;
+  /* 트랙 바로 아래에 늘 보이는 단추. 목사님 글에 안 읽은 것이 있으면 점. 포털은 볼 수 있는 분에게만 */
+  function three() {
+    const T = term(), box = $('three'); box.hidden = !T; if (!T) return; let s = []; try { s = JSON.parse(localStorage.getItem('nsdhs-hs-letters')) || []; } catch (e) {}
+    const n = ((POSTS && POSTS.list) || []).filter(x => !s.includes(x.id)).length, it = (href, pic, t, dot) => `<a href="${href}"><span>${pic}${dot ? '<em></em>' : ''}</span><b>${t}${dot ? `<span class="v-sr">, 새 메시지 ${n}개</span>` : ''}</b></a>`, ic = k => RunIcons.svg(k, 36);
+    const h = it('pastor-letters.html', '<img src="assets/run/pastor.webp" alt="">', '목사님 메시지', n) + it('lessons.html', ic('book'), '공과공부') + (T.pastor ? it('pastor.html', ic('podium'), '목회자 화면') : '') + (T.admin ? it('council.html', ic('whistle'), '국장단 포털') : ''); if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; }
   }
   function links() {
-    const T = term(), it = (href, ic, t, sub, x) => `<a class="v-l" href="${href}"${x || ''}><span>${ic ? RunIcons.svg(ic, 30) : HANDS}</span><b>${t}</b>${sub || ''}</a>`;
-    $('links-teachers').innerHTML = (T && T.pastor ? it('pastor.html', 'podium', '목회자 화면') : '') + (T && T.admin ? it('council.html', 'whistle', '국장단 포털') : '');
+    const T = term();
     const pic = (href, k, t) => `<a class="v-l" href="${href}"><span>${RunnersNav.art(k, 38)}</span><b>${t}</b></a>`, fam = T && RunnersTerm.families(T.order, T.teachers).some(f => f.lead && f.lead === T.name && f.cells.length > 1);
     $('links-students').innerHTML = (T && T.kind === 'class' ? pic('contacts.html', 'one', fam ? '우리 대가족<br>학생 정보' : '우리 반<br>학생 정보') : '') + pic('members.html', 'all', '전체 구성원'); // 반이 없는 분은 전체 구성원만. // 지난 출석과 관계도는 전체 메뉴에
     if (T) try { const c = me() + '|' + (T.kind === 'class' ? 1 : 0); if (localStorage.getItem('nav_class') !== c) { localStorage.setItem('nav_class', c); RunnersNav.refresh(); } } catch (e) {}
@@ -122,7 +118,7 @@ window.Views = (function () {
   /* ---------- 아래에서 올라오는 판 ---------- */
   const sh = document.createElement('div'); sh.className = 'v-sh'; sh.hidden = true; document.body.append(sh); let cur = null, from = null;
   function open(o) { from = document.activeElement; cur = o; sh.hidden = false; document.documentElement.classList.add('vs-on'); history.pushState({ vs: 1 }, ''); paint(true); sh.querySelector('.v-x').focus({ preventScroll: true }); }
-  function shut() { const f = from && (from.dataset.fk ? `[data-fk="${CSS.escape(from.dataset.fk)}"]` : from.dataset.who ? `[data-who="${CSS.escape(from.dataset.who)}"]` : from.dataset.letter ? `[data-letter="${from.dataset.letter}"]` : from.hasAttribute('data-me') ? '[data-me]' : ''); sh.hidden = true; sh.innerHTML = ''; cur = null; document.documentElement.classList.remove('vs-on'); draw(); const b = f && (from.dataset.fk ? $('fam-go') : $('ring')).querySelector(f); if (b) b.focus({ preventScroll: true }); }
+  function shut() { const f = from && (from.dataset.fk ? `[data-fk="${CSS.escape(from.dataset.fk)}"]` : from.dataset.who ? `[data-who="${CSS.escape(from.dataset.who)}"]` : from.hasAttribute('data-me') ? '[data-me]' : ''); sh.hidden = true; sh.innerHTML = ''; cur = null; document.documentElement.classList.remove('vs-on'); draw(); const b = f && (from.dataset.fk ? $('fam-go') : $('ring')).querySelector(f); if (b) b.focus({ preventScroll: true }); }
   const close = () => { if (history.state && history.state.vs) history.back(); else shut(); };
   addEventListener('popstate', e => { if (!sh.hidden && !(e.state && e.state.vs)) shut(); });
   const letter = r => `<div class="v-let"><p>${E(r.body)}</p><small>${E(who(r))}${r.at ? ', ' + E(r.at) : ''}${r.only ? '. 나에게만 온 말이에요' : ''}</small></div>`;
@@ -131,9 +127,6 @@ window.Views = (function () {
     if (cur.me) {
       const my = mine(at())[0], P = [...prayers().keys()]; pic = shot(me(), my); name = W ? `${+W.slice(5, 7)}월 ${+W.slice(8)}일의 나` : my ? '내가 작성한 내용' : '이번 주 어떠셨어요?';
       h = `${W ? (my ? `<p class="v-mood txt">${E(my.body)}</p>` : '<p class="v-sub">이 주에 적은 안부가 없어요.</p>') : `<div class="v-self h-self"><div>${selfHtml(true)}</div></div>`}${P.length ? `<h3>나를 위해 기도하고 있는 분</h3><ul class="v-pr">${P.map(n => `<li>${HANDS}${E(full(n))}</li>`).join('')}</ul>` : ''}`;
-    } else if (cur.letter != null) {
-      const r = L[cur.letter]; if (!r) return close(); read([r]); pic = r.pastor ? pastor() : shot(r.by); name = who(r);
-      h = letter(r) + (L.length > 1 ? `<div class="v-pg"><button type="button" data-go="-1"${cur.letter ? '' : ' disabled'} aria-label="앞의 말">‹</button><span>${cur.letter + 1} / ${L.length}</span><button type="button" data-go="1"${cur.letter < L.length - 1 ? '' : ' disabled'} aria-label="다음 말">›</button></div>` : '');
     } else if (cur.kid) { // 대가족의 다른 반 아이: 이번 주에 만났는지와 함께 보기로 한 기도제목
       const T = term(), s = T && (T.cells[cur.cls] || []).find(x => x.name === cur.kid); if (!s) return close();
       const w = week(), st = ((loadAttendanceFromStorage()[w] || {})[s.name] || {}).status || '', look = st ? KidNotes.famLook(s.name, cur.cls, w, st) : '', N = (KidNotes.data() || { list: [] }).list.filter(n => !n.mine && (n.fam || T.pastor) && n.student === s.name && n.cls === cur.cls && (!n.done || n.week === w)).slice(0, 3);
@@ -154,11 +147,10 @@ window.Views = (function () {
   sh.addEventListener('keydown', e => { if (e.key === 'Escape') return close(); if (e.key !== 'Tab') return; const f = [...sh.querySelectorAll('button:not([disabled]),a[href]')], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
   sh.addEventListener('click', e => {
     if (e.target.closest('[data-x]')) return close(); if (e.target.closest('[data-kid]')) return writeNote('');
-    const g = e.target.closest('[data-go]'); if (g) { const d = +g.dataset.go; cur.letter += d; paint(); const b = sh.querySelector(`[data-go="${d}"]:not([disabled])`) || sh.querySelector('[data-go]:not([disabled])'); if (b) b.focus(); return; }
     const m = e.target.closest('[data-mood]'); if (m) return pickMood(m);
     const p = e.target.closest('[data-kn-pray]'); if (p) setTimeout(() => { const b = sh.querySelector(`[data-kn-pray="${p.dataset.knPray}"]`); if (b) b.focus({ preventScroll: true }); });
   });
-  $('ring').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-me')) open({ me: 1 }); else if (b.dataset.letter) open({ letter: +b.dataset.letter }); else if (b.dataset.who) open({ who: b.dataset.who }); });
+  $('ring').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-me')) open({ me: 1 }); else if (b.dataset.who) open({ who: b.dataset.who }); });
 
   /* 오늘부터 이레의 띠: 생일, 일정, 내 섬김이 있는 날에 색점. 누르면 그날 것만 또렷하게, 다시 누르면 모두 */
   let DAY = '';
@@ -175,7 +167,7 @@ window.Views = (function () {
     b.hidden = !l.length; if (l.length && b.dataset.to !== l[0][0]) { b.dataset.to = l[0][0]; b.innerHTML = `아래에 ${l[0][1]}${/원$|김$|정$|일$/.test(l[0][1]) ? '이' : '가'} 더 있어요` + line('M6 9L12 15L18 9', 2.2); }
   }
   addEventListener('scroll', below, { passive: true }); addEventListener('resize', below); $('below').onclick = () => $($('below').dataset.to).scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  function draw() { if (view() === 'calendar') { planRead(); evSave(); } go(); ring(); journey(); links(); letter1(); if (window.PastorView) PastorView.draw(); if (!sh.hidden) paint(); strip(); below(); }
+  function draw() { if (view() === 'calendar') { planRead(); evSave(); } go(); ring(); journey(); links(); three(); letter1(); if (window.PastorView) PastorView.draw(); if (!sh.hidden) paint(); strip(); below(); }
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
     if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); $('view-title').textContent = NAMES[v]; draw(); scrollTo(0, 0); }
   addEventListener('hashchange', show); KidNotes.on(draw); show();
@@ -185,5 +177,5 @@ window.Views = (function () {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
     el.classList.add('hit'); setTimeout(() => { go(); el.classList.remove('hit'); }, 130);
   }
-  return { below, draw, lesson, tap, face, shot, kid(n, cls) { open({ kid: n, cls }); }, teacher(n) { open({ who: n }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
+  return { below, draw, tap, face, shot, kid(n, cls) { open({ kid: n, cls }); }, teacher(n) { open({ who: n }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
 })();

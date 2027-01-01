@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="경주자">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Runners · 목사님이 선생님께</title>
+<title>Runners · 목사님 메시지</title>
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
@@ -42,7 +42,7 @@ h1{font-size:25px;letter-spacing:-.04em;margin:6px 0}.d{margin:6px 2px 14px;font
 <main class="r-wrap" id="m"><p class="d">불러오는 중</p></main>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=25"></script>
+<script src="assets/runners-nav.js?v=26"></script>
 <script>
 /* 목사님이 선생님께 쓰는 게시판. 글과 댓글은 저장소(hs_pastor_posts 등)에만 있고, 쓰고 지우는 권한도 저장소가 정한다. 휴대폰에는 읽은 글의 번호만 둔다 */
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), M = $('m'), rpc = (f, a) => RunnersAuth.rpc(f, a), SEEN = 'nsdhs-hs-letters';
@@ -54,7 +54,7 @@ const at = () => location.hash.slice(1);
 
 function list() {
   const l = D.list, a = l[0]; let mon = '';
-  M.innerHTML = `<div class="r-hello"><h1>목사님이 선생님께</h1></div>${D.can ? '<button type="button" class="r-btn r-btn-accent r-btn-block" data-new style="min-height:52px;margin:6px 0 12px">글 쓰기</button>' : ''}`
+  M.innerHTML = `<div class="r-hello"><h1>목사님 메시지</h1></div>${D.can ? '<button type="button" class="r-btn r-btn-accent r-btn-block" data-new style="min-height:52px;margin:6px 0 12px">글 쓰기</button>' : ''}`
     + (a ? `<button type="button" class="top" data-p="${a.id}"><span class="w">${FACE}<span>${KIND[a.kind]}${fresh(a)}<small>${day(a.day)}</small></span></span><b>${esc(a.title)}</b><p>${esc(a.short)}</p><i class="f">${['이어서 읽기', cnt(a)].filter(Boolean).join(', ')}</i></button>` : `<p class="d">${D.can ? '아직 올린 글이 없어요. 글을 올리면 모든 선생님이 읽고 댓글을 달 수 있어요.' : '아직 올라온 글이 없어요.'}</p>`)
     + l.slice(1).map(p => { const m = p.day.slice(0, 7), h = m === mon ? '' : `<h2 class="mo">${+m.slice(0, 4)}년 ${+m.slice(5)}월</h2>`; mon = m; return `${h}<button type="button" class="ps" data-p="${p.id}"><time datetime="${p.day}">${+p.day.slice(8)}<small>${+p.day.slice(5, 7)}월</small></time><span><b>${esc(p.title)}${fresh(p)}</b><p>${esc(p.short)}</p><i>${[KIND[p.kind], cnt(p)].filter(Boolean).join(', ')}</i></span></button>`; }).join('');
 }
@@ -101,7 +101,7 @@ M.addEventListener('submit', async e => {
 });
 async function load() {
   try { await refresh(); last = at() === 'write' && !D.can ? '' : at(); if (last !== at()) history.replaceState(null, '', location.pathname); show(); }
-  catch (e) { console.warn('letters', e.code); M.innerHTML = `<h1>목사님이 선생님께</h1><p class="d" role="alert">불러오지 못했어요. ${BAD}</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>`; $('re').onclick = load; }
+  catch (e) { console.warn('letters', e.code); M.innerHTML = `<h1>목사님 메시지</h1><p class="d" role="alert">불러오지 못했어요. ${BAD}</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>`; $('re').onclick = load; }
 }
 RunnersNav.onLogout = async () => { D = P = W = null; said = ''; M.innerHTML = ''; try { localStorage.removeItem('mock_teacher'); } catch (e) {} try { await RunnersAuth.signOut(); } catch (e) { console.warn('logout'); } location.replace('dashboard.html'); };
 addEventListener('pageshow', e => { if (e.persisted) { M.innerHTML = ''; location.reload(); } });
