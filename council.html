@@ -102,6 +102,8 @@
 
   /* 투표 */
   .poll-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--r-sunken); border: 1.5px solid transparent; border-radius: 14px; margin-bottom: 8px; cursor: pointer; font-size: 14.5px; font-weight: 600; transition: border-color .15s, background .15s; }
+  #pf-kind .poll-opt { display: flex; margin: 0 0 8px; font-size: 14.5px; font-weight: 600; color: var(--r-ink); }
+  .poll-opt small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--r-ink2); }
   .poll-opt:hover { border-color: var(--r-line); background: #fff; }
   .poll-opt.mine { border-color: var(--r-accent); background: var(--r-accent-soft); color: var(--r-accent-ink); }
   .poll-result-row { margin-bottom: 12px; }
@@ -268,7 +270,10 @@
         </div>
         <div class="field">
           <label>투표 방식</label>
-          <div class="checkline"><input type="checkbox" id="pf-anon"> <label for="pf-anon">익명 투표 (누가 골랐는지 아무도 볼 수 없어요. 고른 뒤에는 바꿀 수 없어요)</label></div>
+          <div id="pf-kind" role="radiogroup" aria-label="투표 방식">
+            <label class="poll-opt"><input type="radio" name="pf-kind" value="named"><span>기명<small>마감 뒤에 누가 골랐는지 함께 보여요. 마감 전에는 바꿀 수 있어요</small></span></label>
+            <label class="poll-opt"><input type="radio" name="pf-kind" value="anon"><span>비기명<small>누가 골랐는지 아무도 볼 수 없어요. 투표한 뒤에는 바꿀 수 없어요</small></span></label>
+          </div>
         </div>
         <div class="save-row">
           <button class="save-btn" onclick="savePoll()">안건 개설</button>
@@ -800,12 +805,13 @@ async function savePoll() {
   const description = document.getElementById('pf-desc').value.trim();
   const options = [...document.querySelectorAll('#pf-options input')].map(el => el.value.trim()).filter(Boolean);
   const deadlineLocal = document.getElementById('pf-deadline').value;
-  const anonymous = document.getElementById('pf-anon').checked;
+  const kind = document.querySelector('input[name=pf-kind]:checked'), anonymous = !!kind && kind.value === 'anon';
   const stateEl = document.getElementById('pf-state');
 
   if (!title) { stateEl.className = 'save-state err'; stateEl.textContent = '안건 제목을 입력해 주세요'; return; }
   if (options.length < 2) { stateEl.className = 'save-state err'; stateEl.textContent = '선택지를 2개 이상 입력해 주세요'; return; }
   if (!deadlineLocal) { stateEl.className = 'save-state err'; stateEl.textContent = '마감 일시를 선택해 주세요'; return; }
+  if (!kind) { stateEl.className = 'save-state err'; stateEl.textContent = '기명인지 비기명인지 골라 주세요'; return; } // 만든 뒤에는 바꿀 수 없어 미리 골라 두지 않는다
 
   const id = 'POLL' + Date.now();
   const deadline = new Date(deadlineLocal).toISOString();
@@ -815,7 +821,7 @@ async function savePoll() {
     document.getElementById('pf-title').value = '';
     document.getElementById('pf-desc').value = '';
     document.getElementById('pf-deadline').value = '';
-    document.getElementById('pf-anon').checked = false;
+    kind.checked = false;
     setupPollForm();
     stateEl.className = 'save-state ok'; stateEl.textContent = '개설했어요';
     POLLS.unshift({ id, title, description: description || null, options, anonymous, deadline, author: MY.name, active: true, created_at: new Date().toISOString() });
@@ -844,7 +850,7 @@ function myVote(pollId) { return VOTES.find(v => v.poll_id === pollId && v.teach
 async function castAnon(pollId, btn) {
   const pick = document.querySelector('input[name="poll-' + CSS.escape(pollId) + '"]:checked'), say = t => { const s = document.getElementById('poll-vote-state-' + pollId); if (s) { s.className = 'save-state err'; s.textContent = t; } };
   if (!pick) { say('하나를 골라 주세요'); return; }
-  if (!confirm("'" + pick.value + "'에 투표할까요? 익명 투표라 나중에 바꿀 수 없어요.")) return;
+  if (!confirm("'" + pick.value + "'에 투표할까요? 비기명 투표라 나중에 바꿀 수 없어요.")) return;
   btn.disabled = true;
   try { await anonRpc('hs_poll_vote', { poll: pollId, pick: pick.value }); SECRET = Object.assign({}, SECRET, { [pollId]: { joined: true, counts: null } }); renderPolls(); }
   catch (e) { console.warn('anon vote', e && e.code); await loadPolls(); if (!(SECRET && SECRET[pollId] && SECRET[pollId].joined)) say('투표하지 못했어요. 다시 시도해 주세요'); }
@@ -886,7 +892,7 @@ function renderPolls() {
     const mine = myVote(p.id);
     const pv = votesFor(p.id);
     const statusBadge = closed ? '<span class="ic-badge badge-closed">마감</span>' : '<span class="ic-badge badge-open">진행 중</span>';
-    const anonBadge = p.anonymous ? '<span class="ic-badge">익명</span>' : '';
+    const anonBadge = '<span class="ic-badge">' + (p.anonymous ? '비기명' : '기명') + '</span>';
 
     let body;
     const an = p.anonymous ? (SECRET ? SECRET[p.id] || {} : null) : undefined;
@@ -903,7 +909,7 @@ function renderPolls() {
         return '<label class="poll-opt' + (checked ? ' mine' : '') + '"><input type="radio" name="poll-' + escapeHtml(p.id) + '" value="' + escapeHtml(opt) + '"' + checked + ' onclick="castVote(\'' + escJs(p.id) + '\',this.value)"> ' + escapeHtml(opt) + '</label>';
       }).join('');
       body = '<div class="poll-meta">마감: ' + fmtDateTime(p.deadline) + (mine ? ' · 참여했어요' : ' · 아직 참여하지 않았어요') + '</div>' +
-        opts + '<div class="save-state" id="poll-vote-state-' + escapeHtml(p.id) + '"></div>';
+        opts + '<div class="ic-body">마감 뒤에 누가 골랐는지 함께 보여요. 마감 전에는 바꿀 수 있어요.</div><div class="save-state" id="poll-vote-state-' + escapeHtml(p.id) + '"></div>';
     } else {
       // 마감 후: 집계 공개 (+기명이면 응답자 명단)
       const cnt = opt => an ? an.counts[opt] || 0 : pv.filter(v => v.choice === opt).length, total = (p.options || []).reduce((s, o) => s + cnt(o), 0);
