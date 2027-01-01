@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
-<link rel="stylesheet" href="assets/home-views.css?v=7">
+<link rel="stylesheet" href="assets/home-views.css?v=8">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -837,7 +837,7 @@ function famRow(row, f, fresh) {
 }
 document.getElementById('fam-go').addEventListener('click', e => {
   if (e.target.closest('[data-fam-open]')) { FAM.open = !FAM.open; return renderFam(); }
-  const c = e.target.closest('[data-fr]'), k = e.target.closest('[data-fk]'); if (c) { FAM.cls = c.dataset.fr; renderFam(); } else if (k && window.Views) Views.kid(k.dataset.fk, k.dataset.fc);
+  const c = e.target.closest('[data-fr]'), k = e.target.closest('[data-fk]'); if (c) { FAM.cls = c.dataset.fr; renderFam(); } else if (k && window.Views) Views.tap(k, () => Views.kid(k.dataset.fk, k.dataset.fc));
 });
 /* 대가족(목사님은 전체)의 새 글. 아직 기도 표시를 하지 않은 것만 */
 function renderFam() {
@@ -874,7 +874,7 @@ function pickMood(b) {
   KidNotes.quick(week, on ? '' : b.dataset.mood, now ? now.fam : fam && (!d || !!d.fam), now && now.body).then(done);
 }
 document.getElementById('kids').addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'), k = e.target.closest('[data-kid]'); if (o) return KidStory.open(o.dataset.open); if (k) return writeNote(k.dataset.kid);
+  const o = e.target.closest('[data-open]'), k = e.target.closest('[data-kid]'); if (o) return window.Views && Views.tap ? Views.tap(o, () => KidStory.open(o.dataset.open)) : KidStory.open(o.dataset.open); if (k) return writeNote(k.dataset.kid);
   if (e.target.closest('[data-rest]')) { const week = getRecentWeeks(1)[0], day = loadAttendanceFromStorage()[week] || {}; TERM.cells[CURRENT_ME.cell].filter(s => !(day[s.name] || {}).status).forEach(s => setAtt(s.name, 'absent')); KidNotes.toast('적었어요. 잘못 눌렀으면 아이를 눌러 고쳐 주세요'); }
 });
 
@@ -1346,7 +1346,7 @@ document.getElementById('pin-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') mockLogin();
 });
 </script>
-<script src="assets/home-views.js?v=5"></script>
+<script src="assets/home-views.js?v=6"></script>
 
 
 </body>

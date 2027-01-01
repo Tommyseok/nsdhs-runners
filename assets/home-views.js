@@ -172,5 +172,11 @@ window.Views = (function () {
   function show() { const v = view(); DAY = ''; root.dataset.view = v; W = v === 'teachers' && /^20\d\d-\d\d-\d\d$/.test(hash()[1] || '') && hash()[1] < week() && hash()[1] >= START ? hash()[1] : '';
     if ((v === 'journey' || W) && KidNotes.data() && KidNotes.more()) KidNotes.loadAll().catch(e => { console.warn(e); KidNotes.toast('지난 글을 불러오지 못했어요. 인터넷을 확인해 주세요'); }); $('view-title').textContent = NAMES[v]; draw(); scrollTo(0, 0); }
   addEventListener('hashchange', show); KidNotes.on(draw); show();
-  return { below, draw, lesson, kid(n, cls) { open({ kid: n, cls }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
+  /* 얼굴을 누르면: 짧게 떨리고(안드로이드), 살짝 눌린 것이 보인 다음 열린다. 움직임을 줄인 휴대폰은 바로 연다 */
+  function tap(el, go) {
+    if (document.querySelector('.hit')) return; if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+    el.classList.add('hit'); setTimeout(() => { go(); el.classList.remove('hit'); }, 130);
+  }
+  return { below, draw, lesson, tap, kid(n, cls) { open({ kid: n, cls }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
 })();
