@@ -18,6 +18,13 @@ window.Views = (function () {
   function pile(key, faces) { const t = Date.now() - (CAME[key] = CAME[key] || Date.now()); return `<span class="v-st pl${t < 1500 ? ' in' : ''}" style="--e:${-t}ms">${faces.join('')}</span>`; }
   const small = h => devicePixelRatio < 1.5 ? h.replace('.webp"', '-s.webp"') : h; // PC 화면의 작은 자리에는 미리 줄인 그림. 큰 그림을 그 자리에서 줄이면 선이 깨진다
   const moodFaces = l => [...new Set([...l.map(n => KidNotes.mood(n.body) ? n.body : '기도가 필요해요'), '잘 지냈어요', '기도가 필요해요', '조금 지쳤어요'])].slice(0, 3).map(t => small(face({ body: t }))), kidFaces = l => l.slice(0, 3).map(s => Photos.avatarImg(s.name, s.gender, 46));
+  /* '다른 선생님들은 어떠실까요?' 줄의 얼굴: 내 대가족 선생님 가운데 셋. 화면을 열 때마다 새로 섞고, 여는 동안에는 바뀌지 않는다. 볼 수 있는 사진이 없으면 전처럼 표정 그림 */
+  const LOT = new Map(), lot = n => { if (!LOT.has(n)) LOT.set(n, Math.random()); return LOT.get(n); };
+  function famFaces(T, D, o) {
+    if (!window.TeacherFaces) return moodFaces(o); if (!TeacherFaces.ready()) return null;
+    const f = T.cell && KidNotes.famOf(T.cell), l = new Set((f ? [f] : D.fams).flatMap(f => [...(f.members || []), ...f.cells.flatMap(c => T.teachers[c] || [])])); l.delete(me());
+    const p = [...l].filter(n => TeacherFaces.of(n)).sort((a, b) => lot(a) - lot(b)).slice(0, 3).map(n => shot(n, null, 1)); return p.length ? [...p, ...moodFaces(o)].slice(0, 3) : moodFaces(o);
+  }
   const term = () => typeof TERM !== 'undefined' && TERM && TERM.order ? TERM : null, week = () => getRecentWeeks(1)[0];
   let W = ''; // 선생님 화면에서 보고 있는 주(주소에 적힌 주일). 비면 이번 주
   const at = () => W || week(), add = (w, n) => RunnersDuty.add(w, n), START = RunnersTerm.START;
@@ -58,8 +65,8 @@ window.Views = (function () {
     const box = $('go'), T = term(), D = KidNotes.data(), out = [], row = (h, pic, t, sub, dot, url, todo) => out.push(`<a class="v-go${todo ? ' todo' : ''}" href="${url || '#' + h}">${pic}${dot ? `<em>${dot}</em>` : ''}<b>${t}${sub ? `<small>${sub}</small>` : ''}</b><i aria-hidden="true">›</i></a>`);
     box.hidden = !T || (T.pastor && T.kind === 'lead'); if (box.hidden) return; // 목사님 홈은 pastor-view.js가 그린다
     if (D && root.classList.contains('has-self')) {
-      const o = D.list.filter(n => !n.mine && !n.student && n.week === week()).slice(0, 3), k = prayers(week()).size, fresh = letters(true).filter(isNew).length;
-      row('teachers', pile('teachers', moodFaces(o)), '다른 선생님들은 어떠실까요?', k ? HANDS + say(k) : '', fresh ? `<span class="v-sr">새로 온 말 </span>${fresh}` : '');
+      const o = D.list.filter(n => !n.mine && !n.student && n.week === week()).slice(0, 3), k = prayers(week()).size, fresh = letters(true).filter(isNew).length, ff = famFaces(T, D, o);
+      row('teachers', ff ? pile('teachers', ff) : '<span class="v-st pl"></span>', '다른 선생님들은 어떠실까요?', k ? HANDS + say(k) : '', fresh ? `<span class="v-sr">새로 온 말 </span>${fresh}` : '');
     }
     const day = termStarted() ? loadAttendanceFromStorage()[week()] || {} : null;
     if (T.kind === 'class') { const kids = T.cells[T.cell], left = kids.filter(s => !((day || {})[s.name] || {}).status).length; row('students', pile('kids', kidFaces(kids)), E(T.cell) + ' 아이들 췍~', day && kids.length ? (left ? `출석 ${left}명 남았어요` : '출석을 마쳤어요') : '', '', '', day && left); }
@@ -127,7 +134,7 @@ window.Views = (function () {
   function paint(first) {
     if (!cur) return; const top = (sh.querySelector('.v-in') || {}).scrollTop || 0, L = letters(); let pic, name, h = '';
     if (cur.me) {
-      const my = mine(at())[0], P = [...prayers().keys()]; pic = face(my); name = W ? `${+W.slice(5, 7)}월 ${+W.slice(8)}일의 나` : my ? '내가 작성한 내용' : '이번 주 어떠셨어요?';
+      const my = mine(at())[0], P = [...prayers().keys()]; pic = shot(me(), my); name = W ? `${+W.slice(5, 7)}월 ${+W.slice(8)}일의 나` : my ? '내가 작성한 내용' : '이번 주 어떠셨어요?';
       h = `${W ? (my ? `<p class="v-mood txt">${E(my.body)}</p>` : '<p class="v-sub">이 주에 적은 안부가 없어요.</p>') : `<div class="v-self h-self"><div>${selfHtml(true)}</div></div>`}${P.length ? `<h3>나를 위해 기도하고 있는 분</h3><ul class="v-pr">${P.map(n => `<li>${HANDS}${E(full(n))}</li>`).join('')}</ul>` : ''}`;
     } else if (cur.letter != null) {
       const r = L[cur.letter]; if (!r) return close(); read([r]); pic = r.pastor ? pastor() : shot(r.by); name = who(r);
