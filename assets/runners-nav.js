@@ -50,8 +50,6 @@
     return '<svg class="r-ic" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || '') + '</svg>';
   }
 
-  function keyQ() { try { return '?key=' + encodeURIComponent(localStorage.getItem('access_pin') || ''); } catch (e) { return ''; } }
-
   /* 아래 메뉴: 홈, 선생님, 학생, 일정은 모두 dashboard.html 안의 화면이다 (assets/home-views.js) */
   var TABS = [['home', '홈', 'home'], ['teachers', '선생님', 'users'], ['students', '학생', 'cap'], ['calendar', '일정', 'cal']];
   // [파일, 이름, 아이콘, 붙일 쿼리 함수]. tab은 그 화면에 있을 때 아래에서 켜지는 칸
@@ -85,8 +83,8 @@
       ['menu.html', '메뉴신청', 'cup']
     ] },
     { label: '그 밖의 자료', items: [
-      ['relations.html', '관계도', 'link', keyQ],
-      ['teachers.html', '셀편성', 'grid', keyQ],
+      ['relations.html', '관계도', 'link'],
+      ['teachers.html', '셀편성', 'grid'],
       ['photos.html', '사진 등록', 'camera'],
       ['2027-1/lineup-studio.html', '2027 1학기 라인업', 'puzzle'],
       ['lineup-studio.html', '2026 라인업 기록', 'puzzle'],
@@ -166,7 +164,7 @@
   function isStaff() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_admin') || ''; } catch (e) {} return !!u && v === u.name + '|1'; }
   function isBoss() { var u = readUser(), v = ''; try { v = localStorage.getItem('nav_boss') || ''; } catch (e) {} return !!u && v === u.name + '|1'; } // 총무. 목사님 화면 미리보기
   try { if (!window.PastorLook) sessionStorage.removeItem('pastor_look'); } catch (e) {} // 미리보기가 안 되는 화면으로 나가면 미리보기도 끝난다
-  function href(it) { return BASE + it[0] + (it[3] ? it[3]() : ''); }
+  function href(it) { return BASE + it[0]; }
   function on(file) { return CUR === file; }
   function inGroups(file) { return GROUPS.some(function (g) { return g.items.some(function (it) { return it[0] === file; }); }) || file === ADMIN[0]; }
   function off(it) { return !!state.disabled[it[0]]; }
@@ -332,33 +330,15 @@
   }
   function open() { document.documentElement.classList.add('r-sheet-open'); }
   function close() { document.documentElement.classList.remove('r-sheet-open'); }
-  function logout() {
-    try { localStorage.removeItem('mock_teacher'); } catch (e) {}
-    location.href = BASE + 'dashboard.html';
-  }
-
   document.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target : null; if (!t) return;
     if (t.closest('[data-r-open]')) { e.preventDefault(); open(); }
     else if (t.closest('.r-sheet a')) close(); // 같은 화면 안에서 옮겨 갈 때
     else if (t.closest('[data-r-close]')) { e.preventDefault(); close(); }
     else if (t.closest('[data-r-push]')) { e.preventDefault(); togglePush(); }
-    else if (t.closest('[data-r-logout]')) { e.preventDefault(); if (window.RunnersNav.onLogout) window.RunnersNav.onLogout(); else logout(); close(); }
+    else if (t.closest('[data-r-logout]')) { e.preventDefault(); close(); RunnersIn.signOut(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-
-  /* ---- 입장 화면: 코드 아래에 카카오 로그인 (연결된 선생님용). 로그인 뒤 보던 화면으로 돌아온다 ---- */
-  function gateKakao() {
-    var b = document.querySelector('.r-gate-card > button.r-btn-accent[onclick]'); if (!b || document.getElementById('gate-kakao')) return;
-    var id = /[?&](id=[A-Za-z0-9_-]{1,40})(&|$)/.exec(location.search), box = document.createElement('div');
-    box.id = 'gate-kakao'; box.style.cssText = 'margin-top:18px;padding-top:18px;border-top:1px solid var(--r-line)';
-    box.innerHTML = '<a style="display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:12px;background:#FEE500;color:rgba(0,0,0,.85);font-size:16px;font-weight:700;text-decoration:none">' +
-      '<svg width="19" height="18" viewBox="0 0 24 22" aria-hidden="true"><path fill="#000" d="M12 1C5.6 1 .5 5 .5 10c0 3.2 2.1 6 5.3 7.6l-1 3.7c-.1.4.3.7.6.5l4.4-2.9c.7.1 1.5.2 2.2.2 6.4 0 11.5-4 11.5-9S18.4 1 12 1z"/></svg>카카오 로그인</a>' +
-      '<p style="margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--r-muted);text-align:center">총무가 연결해 준 선생님만 쓸 수 있어요.<br>아직이면 위에 접근 코드를 넣어 주세요.</p>';
-    box.firstChild.href = BASE + 'login.html?next=' + encodeURIComponent(CUR + (id ? '?' + id[1] : ''));
-    var e = document.getElementById('gate-err'); (e && e.parentNode === b.parentNode ? e : b).insertAdjacentElement('afterend', box);
-  }
-  gateKakao(); document.addEventListener('DOMContentLoaded', gateKakao);
 
   /* ---- 누름 반응: 물결 + 통통 ---- */
   var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -445,10 +425,17 @@
     try { if (cell) localStorage.setItem('push_cell', cell); if (cell || typeof TEACHERS !== 'undefined') localStorage.setItem('push_sync', new Date().toDateString()); } catch (e) {} // 반을 모르는 화면이면 Home에서 다시 맞춘다
     return token().then(function (t) { return pushCall({ action: 'subscribe', subscription: sub.toJSON(), cell: cell }, t); });
   }
+  /* 로그아웃하면서 끊은 알림을 같은 분이 같은 기기로 다시 들어왔을 때 이어 준다 */
+  function pushBack() {
+    return navigator.serviceWorker.register(BASE + 'sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+      return pushCall({ action: 'key' }).then(function (d) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(d.key) }); });
+    }).then(saveSub).then(function () { state.push = 'on'; render(); });
+  }
   function pushState() {
     if (!PUSH_OK) return;
     if (Notification.permission === 'denied') { state.push = 'denied'; render(); return; }
     navigator.serviceWorker.getRegistration(BASE).then(function (reg) { return reg && reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub && Notification.permission === 'granted' && RunnersIn.pushBack()) return pushBack();
       state.push = sub ? 'on' : 'off'; render();
       // 하루 한 번 이름·반 정보를 최신으로 맞춘다 (반 정보가 있는 Home에서 주로)
       var synced = ''; try { synced = localStorage.getItem('push_sync') || ''; } catch (e) {}
@@ -499,10 +486,10 @@
 
   window.RunnersNav = {
     isPastor: isPastor,
-    setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) movePush().then(pushState); },
+    setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) { movePush().then(pushState); RunnersIn.check(token, ANON).catch(function () {}); } },
     auth: auth, setAlarm: setAlarm, readAlarm: function (what) { return alarmCall('hs_inbox_read', what); },
     back: function (name, go) { BACK = name ? [name, go] : null; backBar(); },
-    art: art, refresh: render, open: open, close: close, icon: ic, base: BASE, onLogout: null
+    art: art, refresh: render, open: open, close: close, icon: ic, base: BASE
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();

@@ -38,36 +38,10 @@
   @media (min-width: 880px) { #app-root .r-wrap { max-width: 760px; } }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
-<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
-(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
-<style>html.r-in #gate-root { display: none !important; }</style>
+<script src="assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 <script>/* 카톡에서 부탁 링크를 열면 로그인해 둔 휴대폰 브라우저로 넘긴다 */ if (/KAKAOTALK/i.test(navigator.userAgent) && /[?&]id=/.test(location.search)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);</script>
-
-<!-- 로그인 화면 -->
-<div id="gate-root">
-  <div class="r-gate">
-    <div class="r-gate-card">
-      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>예배위원</h1>
-      <p class="r-gate-sub">이번 주와 다음 주 예배위원, 한 달 차례를 봅니다.</p>
-      <div class="r-field">
-        <label for="pin-input">접근 코드</label>
-        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
-      </div>
-      <div class="r-field">
-        <label for="teacher-select">이름</label>
-        <select id="teacher-select" class="r-select"></select>
-      </div>
-      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">들어가기</button>
-      <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
-      <div class="r-gate-note">
-        매주 한 반씩 돌아가며 기도 1명, 헌금 2명을 맡아요.
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- 메인 -->
 <div id="app-root" style="display:none">
@@ -93,7 +67,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-duty.js?v=3"></script>
 
 <script>
@@ -103,7 +77,7 @@ function escapeHtml(s) {
 }
 
 /* ============================================================
- * 2. 선생님 데이터 (dashboard.html과 동일, PIN 게이트용)
+ * 2. 선생님 데이터 (dashboard.html과 동일)
  * ============================================================ */
 const TEACHERS = [
   {name:'안종범', cell:null,    role:'부장집사',   admin:true},
@@ -181,47 +155,6 @@ const DutyDB = {
 let DUTY_MAP = {}; // week -> row
 D.setOld(cls => { const t = CELL_TEACHERS[cls] || {}; return { students: CELL_STUDENTS[cls] || [], teachers: [t.homeroom, t.sub].filter(Boolean) }; });
 
-const PRIVATE_KEY = 'runners2026@jesus';
-
-function fillSelect() {
-  const sel = document.getElementById('teacher-select');
-  sel.innerHTML = '<option value="">이름을 고르세요</option>';
-  const groups = [
-    {label:'관리자 (국장단·목사)', filter: t => t.admin},
-    {label:'교사', filter: t => !t.admin},
-  ];
-  groups.forEach(g => {
-    const og = document.createElement('optgroup');
-    og.label = g.label;
-    TEACHERS.filter(g.filter).forEach(t => {
-      const opt = document.createElement('option');
-      opt.value = t.name;
-      const cellLabel = t.cell ? ' (' + t.cell + ')' : '';
-      opt.textContent = t.name + cellLabel + ' · ' + t.role;
-      og.appendChild(opt);
-    });
-    if (og.children.length > 0) sel.appendChild(og);
-  });
-  const saved = localStorage.getItem('mock_teacher');
-  if (saved) sel.value = saved;
-}
-function showErr(msg) { const el = document.getElementById('gate-err'); if (el) el.textContent = msg || ''; }
-function mockLogin() {
-  const pin = (document.getElementById('pin-input').value || '').trim();
-  const name = document.getElementById('teacher-select').value;
-  if (pin !== PRIVATE_KEY) { showErr('접근 코드가 맞지 않아요. 다시 확인해 주세요.'); return; }
-  if (!name) { showErr('이름을 골라 주세요.'); return; }
-  showErr('');
-  localStorage.setItem('mock_teacher', name);
-  localStorage.setItem('access_pin', pin);
-  showApp();
-}
-function logout() {
-  localStorage.removeItem('mock_teacher');
-  document.getElementById('app-root').style.display = 'none';
-  document.getElementById('gate-root').style.display = '';
-}
-
 function logAccess(teacher, page) {
   if (!teacher) return;
   try { const k = 'lastlog_' + page, n = Date.now(); if (n - (+(localStorage.getItem(k) || 0)) < 1800000) return; localStorage.setItem(k, String(n)); } catch (e) {}
@@ -245,13 +178,12 @@ const tag = r => { const [t, c] = D.status(r); return '<span class="r-tag' + (c 
 
 async function showApp() {
   const me = TEACHERS.find(t => t.name === localStorage.getItem('mock_teacher'));
-  if (!me) { logout(); return; }
+  if (!me) return RunnersIn.no();
   MY = me;
   logAccess(me.name, 'worship-duty');
-  $('gate-root').style.display = 'none';
   $('app-root').style.display = '';
   $('my-badge').textContent = me.name + ' 선생님';
-  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = logout; }
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); }
   try {
     const [rows] = await Promise.all([DutyDB.list(), D.load(DUTY_REST, DUTY_H).catch(e => console.warn(e))]);
     DUTY_MAP = {}; rows.forEach(r => { DUTY_MAP[r.week] = r; });
@@ -410,15 +342,7 @@ async function sendMonth(ym) {
 /* ============================================================
  * 4. 초기화
  * ============================================================ */
-fillSelect();
-const savedPin = localStorage.getItem('access_pin');
-const savedName = localStorage.getItem('mock_teacher');
-if (savedPin === PRIVATE_KEY && savedName && TEACHERS.find(t => t.name === savedName)) {
-  showApp();
-}
-document.getElementById('pin-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') mockLogin();
-});
+if (RunnersIn.who()) showApp();
 </script>
 
 

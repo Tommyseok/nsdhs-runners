@@ -13,8 +13,9 @@ window.RunnersAuth = (function () {
   return {
     client: client, rpc: rpc, session: session,
     me: function () { return rpc('hs_me'); },
-    signIn: async function () {
-      var r = await client.auth.signInWithOAuth({ provider: 'custom:kakao', options: { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'login.html' } });
+    signIn: async function (pick) { // pick: 로그아웃한 기기에서는 앞사람의 카카오로 바로 들어가지 않고 계정을 고르게 한다
+      var o = { redirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') + 'login.html' }; if (pick) o.queryParams = { prompt: 'select_account' };
+      var r = await client.auth.signInWithOAuth({ provider: 'custom:kakao', options: o });
       if (r.error) throw r.error;
     },
     signOut: function () { return client.auth.signOut({ scope: 'local' }); }

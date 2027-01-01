@@ -166,37 +166,14 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
-<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
-(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
-<style>html.r-in #gate-root { display: none !important; }</style>
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 <link rel="stylesheet" href="assets/kid-notes.css?v=11">
+<script src="assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-gate.js?v=4"></script>
-
-<div id="gate-root">
-  <div class="r-gate">
-    <div class="r-gate-card">
-      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>관리자</h1>
-      <p class="r-gate-sub">접속, 출석, 사진 현황을 보고 공지·일정과 메뉴를 관리합니다.</p>
-      <div class="r-field">
-        <label for="pin-input">접근 코드</label>
-        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 안내한 코드">
-      </div>
-      <div class="r-field">
-        <label for="teacher-select">이름</label>
-        <select id="teacher-select" class="r-select"></select>
-      </div>
-      <button class="r-btn r-btn-accent r-btn-block" onclick="adminLogin()">들어가기</button>
-      <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center"></div>
-      <div class="r-gate-note">국장단·목사·총무만 들어올 수 있어요.</div>
-    </div>
-  </div>
-</div>
 
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
@@ -216,7 +193,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/runners-banner.js?v=7"></script>
 <script src="assets/runners-contact.js?v=2"></script>
@@ -284,7 +261,6 @@ const Photos = (function () {
   return { slug, publicUrl, defaultAvatar, load };
 })();
 
-const PRIVATE_KEY = 'runners2026@jesus';
 const GH = 'https://github.com/Tommyseok/nsdhs-runners/edit/main/publish/data';
 
 /* ============ 데이터 (dashboard.html 과 동일) ============ */
@@ -366,36 +342,10 @@ function relTime(iso){ if(!iso) return '—'; const t=new Date(iso).getTime(); c
 
 /* ============ 인증 (관리자 전용) ============ */
 let MY = null;
-function fillSelect(){
-  const sel=document.getElementById('teacher-select');
-  sel.innerHTML='<option value="">— 본인 선택 —</option>';
-  const og=document.createElement('optgroup'); og.label='관리자';
-  TEACHERS.filter(t=>t.admin).forEach(t=>{ const o=document.createElement('option'); o.value=t.name; o.textContent=t.name+' · '+t.role; og.appendChild(o); });
-  sel.appendChild(og);
-  const other=document.createElement('optgroup'); other.label='그 외 (관리자 아님)';
-  TEACHERS.filter(t=>!t.admin).forEach(t=>{ const o=document.createElement('option'); o.value=t.name; o.textContent=t.name; other.appendChild(o); });
-  sel.appendChild(other);
-  const saved=localStorage.getItem('mock_teacher'); if(saved) sel.value=saved;
-}
-function adminLogin(){
-  const pin=(document.getElementById('pin-input').value||'').trim();
-  const name=document.getElementById('teacher-select').value;
-  const err=document.getElementById('gate-err');
-  if(pin!==PRIVATE_KEY){ err.textContent='접근 코드가 맞지 않습니다.'; return; }
-  const me=TEACHERS.find(t=>t.name===name);
-  if(!me){ err.textContent='이름을 선택해 주세요.'; return; }
-  if(!me.admin){ err.textContent='관리자 전용 페이지입니다. 국장단·목사·총무만 들어올 수 있어요.'; return; }
-  err.textContent='';
-  localStorage.setItem('mock_teacher', name);
-  localStorage.setItem('access_pin', pin);
-  MY=me; enterApp();
-}
-function logout(){ localStorage.removeItem('mock_teacher'); document.getElementById('app-root').style.display='none'; document.getElementById('gate-root').style.display=''; }
 function enterApp(){
-  document.getElementById('gate-root').style.display='none';
   document.getElementById('app-root').style.display='';
   document.getElementById('admin-name').textContent=MY.name;
-  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); }
   Hub.logAccess(MY.name, 'admin');
   renderAll();
 }
@@ -865,11 +815,10 @@ function lgEdit(id){ LG_EDIT=id; return renderLogin(); }
 function lgSave(e,id){ e.preventDefault(); const f=e.target.elements; return lgRun(async()=>{ const ok=await RunnersAuth.rpc('hs_login_save',{teacher:id,name:f.nm.value,role:f.ro.value,rest:f.rest.checked,staff:f.staff.checked}); if(!ok) return '같은 이름이 이미 있어요.'; LG_EDIT=null; }); }
 
 /* ============ 초기화 ============ */
-fillSelect();
 (function(){
-  const pin=localStorage.getItem('access_pin'), name=localStorage.getItem('mock_teacher');
-  if(pin===PRIVATE_KEY && name){ const me=TEACHERS.find(t=>t.name===name); if(me && me.admin){ MY=me; enterApp(); return; } }
-  document.getElementById('pin-input').addEventListener('keydown', e=>{ if(e.key==='Enter') adminLogin(); });
+  const w=RunnersIn.who(); if(!w) return;
+  const me=TEACHERS.find(t=>t.name===w.name); if(!me || !me.admin) return RunnersIn.staff();
+  MY=me; enterApp();
 })();
 </script>
 </body>

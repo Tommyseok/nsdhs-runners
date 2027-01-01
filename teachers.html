@@ -210,13 +210,13 @@
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+<script src="assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-gate.js?v=3"></script>
 
-<div id="gate-root"></div>
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
   <main class="r-wrap">
@@ -228,7 +228,7 @@
     <section class="r-tile t-wrap-tools">
       <div class="t-meta" id="t-meta">학생별 케어 정보 포함</div>
       <div class="t-links">
-        <a class="nav-link relations" href="relations.html?key=runners2026@jesus" target="_blank"><span data-ic="link"></span>관계도 (1·3학기 토글)</a>
+        <a class="nav-link relations" href="relations.html" target="_blank"><span data-ic="link"></span>관계도 (1·3학기 토글)</a>
         <a class="nav-link public" href="serving-roster.html"><span data-ic="table"></span>편성표와 섬김표</a>
         <a class="nav-link attend" href="attendance-overview.html"><span data-ic="chart"></span>출석현황</a>
       </div>
@@ -262,7 +262,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/runners-contact.js"></script>
 <script>
@@ -334,71 +334,22 @@ Photos.load();
 Photos.enableLightbox();
 
 /* ====================================================================
- * 0. 비밀번호 게이트
+ * 0. 들어온 뒤 (로그인은 assets/runners-in.js)
  * ==================================================================== */
-const PRIVATE_KEY = 'runners2026@jesus';
-
-function showGate(err) {
-  document.getElementById('app-root').style.display = 'none';
-  document.getElementById('gate-root').innerHTML = `
-    <div class="r-gate">
-      <div class="r-gate-card">
-        <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-        <h1>셀편성</h1>
-        <p class="r-gate-sub">고등부 교사·사역자 전용 페이지예요. 접근 키를 넣어 주세요.</p>
-        <div class="r-field">
-          <label for="gate-input">접근 키</label>
-          <input id="gate-input" class="r-input" type="password" autocomplete="off" placeholder="접근 키" autofocus>
-        </div>
-        <button class="r-btn r-btn-accent r-btn-block" onclick="checkGate()">들어가기</button>
-        <div id="gate-err" class="r-err" style="margin-top:10px;text-align:center">${err || ''}</div>
-        <div class="r-gate-note">학생 가정·건강 정보가 있는 페이지예요. 한 번 들어오면 이 기기에서는 다시 묻지 않아요.</div>
-      </div>
-    </div>
-  `;
-  document.getElementById('gate-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') checkGate();
-  });
-}
-
-function checkGate() {
-  const v = document.getElementById('gate-input').value.trim();
-  if (v === PRIVATE_KEY) {
-    localStorage.setItem('teacher_key', v);
-    location.search = '?key=' + encodeURIComponent(v);
-  } else {
-    showGate('키가 일치하지 않습니다');
-  }
-}
-
-function logout() {
-  localStorage.removeItem('teacher_key');
-  location.href = location.pathname;
-}
 
 function showAppChrome() {
   if (!window.RunnersNav) return;
   let nm = '';
   try { nm = localStorage.getItem('mock_teacher') || ''; } catch (e) {}
   RunnersNav.setUser(nm ? { name: nm, admin: false } : null);
-  RunnersNav.onLogout = logout;
   document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = RunnersNav.icon(el.getAttribute('data-ic'), 16); });
 }
 
 function authorize() {
-  const params = new URLSearchParams(location.search);
-  const urlKey = params.get('key');
-  const saved = localStorage.getItem('teacher_key') || localStorage.getItem('access_pin'); // 승인받고 로그인한 기기는 다시 묻지 않는다
-  if (urlKey === PRIVATE_KEY) {
-    localStorage.setItem('teacher_key', urlKey);
-    document.getElementById('app-root').style.display = 'block';
-    showAppChrome();
-    loadTerm();
-  } else if (saved === PRIVATE_KEY) {
-    location.search = '?key=' + encodeURIComponent(saved);
-  } else {
-    showGate();
-  }
+  if (!RunnersIn.who()) return;
+  document.getElementById('app-root').style.display = 'block';
+  showAppChrome();
+  loadTerm();
 }
 
 /* ====================================================================

@@ -288,36 +288,13 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
-<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
-(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
-<style>html.r-in #gate-root { display: none !important; }</style>
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+<script src="assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-gate.js?v=4"></script>
-
-<div id="gate-root">
-  <div class="r-gate">
-    <div class="r-gate-card">
-      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>라인업 편성 스튜디오</h1>
-      <p class="r-gate-sub">2026년 라인업 기록 · 교육국장단 전용</p>
-      <div class="r-field">
-        <label for="pin-input">접근 코드</label>
-        <input id="pin-input" class="r-input" type="password" placeholder="접근 코드" autocomplete="off">
-      </div>
-      <div class="r-field">
-        <label for="teacher-select">이름</label>
-        <select id="teacher-select" class="r-select"></select>
-      </div>
-      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">입장하기</button>
-      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
-      <div class="r-gate-note">교육국장단만 쓸 수 있는 화면이에요.</div>
-    </div>
-  </div>
-</div>
 
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
@@ -480,14 +457,13 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=12"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script>
 /* ===== 상수 ===== */
 const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
 const REST = URL_BASE + '/rest/v1';
 const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' };
-const PRIVATE_KEY = 'runners2026@jesus';
 const ADMINS = ['안종범','조계웅','김광현','석준원','이유성','오덕현','양지현','송진우'];
 
 const STUDENTS = {
@@ -1630,32 +1606,12 @@ function sortRoster(arr) {
   return arr.slice().sort((a, b) => (STUDENTS[a].la ? 1 : 0) - (STUDENTS[b].la ? 1 : 0) || STUDENTS[a].g - STUDENTS[b].g || a.localeCompare(b, 'ko'));
 }
 
-/* ===== 인증 ===== */
-function fillSelect() {
-  const sel = document.getElementById('teacher-select');
-  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>' + ADMINS.slice().sort((a, b) => a.localeCompare(b, 'ko')).map(t => `<option value="${t}">${t}</option>`).join('');
-  const saved = localStorage.getItem('mock_teacher');
-  if (saved && ADMINS.includes(saved)) sel.value = saved;
-}
-function mockLogin() {
-  const pin = (document.getElementById('pin-input').value || '').trim();
-  const name = document.getElementById('teacher-select').value;
-  const err = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 일치하지 않습니다'; return; }
-  if (!name) { err.textContent = '본인 이름을 선택해 주세요'; return; }
-  if (!ADMINS.includes(name)) { err.textContent = '이 페이지는 교육국장단만 사용할 수 있습니다.'; return; }
-  localStorage.setItem('mock_teacher', name);
-  localStorage.setItem('access_pin', pin);
-  showApp();
-}
-function logout() { localStorage.removeItem('mock_teacher'); location.reload(); }
 async function showApp() {
   MY = localStorage.getItem('mock_teacher');
-  if (!MY || !ADMINS.includes(MY)) { document.getElementById('gate-root').style.display = ''; document.getElementById('app-root').style.display = 'none'; return; }
-  document.getElementById('gate-root').style.display = 'none';
+  if (!MY || !ADMINS.includes(MY)) return RunnersIn.staff();
   document.getElementById('app-root').style.display = '';
   document.getElementById('my-badge').textContent = MY;
-  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); RunnersNav.onLogout = logout; }
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); }
   logAccess(MY, 'lineup-studio');
   await Promise.all([Photos.load(), loadApps(), loadStageStatus()]);
   const rows = await loadDraftList();
@@ -1663,11 +1619,7 @@ async function showApp() {
   else { DRAFT = { id: null, name: '새 초안', status: 'draft', data: { classes: [{ nm: '1반', students: [], teachers: [] }], pool: Object.keys(STUDENTS).filter(n => !STUDENTS[n].ov), constraints: { sep: [], keep: [] } } }; render(); }
   setView('hub');
 }
-fillSelect();
-const savedPin = localStorage.getItem('access_pin');
-const savedName = localStorage.getItem('mock_teacher');
-if (savedPin === PRIVATE_KEY && savedName && ADMINS.includes(savedName)) showApp();
-document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
+if (RunnersIn.who()) showApp();
 </script>
 </body>
 </html>

@@ -205,32 +205,13 @@
   }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
-<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
-(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
-<style>html.r-in #gate-root { display: none !important; }</style>
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+<script src="assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-gate.js?v=4"></script>
-
-<!-- 로그인 화면 -->
-<div id="gate-root">
-  <div class="r-gate">
-    <div class="r-gate-card">
-      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>전체 출석현황</h1>
-      <p class="r-gate-sub">모든 반 학생의 출석률과 최근 4주 기록을 봅니다.</p>
-      <div class="r-field">
-        <label for="pin-input">접근 코드</label>
-        <input id="pin-input" class="r-input" type="password" placeholder="관리자가 카톡으로 안내한 코드" autocomplete="off">
-      </div>
-      <button class="r-btn r-btn-accent r-btn-block" onclick="login()">들어가기</button>
-      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
-    </div>
-  </div>
-</div>
 
 <!-- 메인 -->
 <div id="app-root" style="display:none">
@@ -299,7 +280,7 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script>
 /* ============================================================
@@ -415,8 +396,6 @@ const Hub = (function () {
 })();
 let REMOTE_ATT = {};
 
-const PRIVATE_KEY = 'runners2026@jesus';
-
 /* ===== 데이터 ===== */
 /* 이번 학기 반 (assets/runners-term.js). 로그인한 뒤 저장소에서 받는다. 그 전에는 null */
 let TERM = null;
@@ -457,14 +436,6 @@ const HISTORICAL_ATTENDANCE = {
   '최서윤':'XXXXXXXXXXXXXXXXXXXXX','윤성하':'OOXOOOOXOOOXOOXO-OO--','이서현':'XXXXXXXXXXXXXXXX-XX--','김은우':'OOOOOOOXOOOOXOXO-OX--',
   '심희은':'OOOOOOOOOOOOOOOO-OO--','이소민':'XXXXOXXXXXXXXXXX-XO--','이에녹':'OOOOOOOOOOOOOOOO-OO--','장세민':'XXXXXXOOXXXXXXXX-OO--',
 };
-
-/* ===== Auth ===== */
-function login() {
-  const pin = (document.getElementById('pin-input').value || '').trim();
-  if (pin !== PRIVATE_KEY) { document.getElementById('gate-err').textContent = '접근 코드가 맞지 않아요'; return; }
-  localStorage.setItem('access_pin', pin);
-  showApp();
-}
 
 /* ===== 출석 데이터 헬퍼 (localStorage + Supabase 공유 병합) ===== */
 /* 이번 학기 출석은 저장소가 기준이다. 다 받아 왔을 때만(full) 이 기기에 남은 옛 사본에서 저장소에 없는 것을 지운다. keep: 방금 눌러 보내는 중인 것('주|이름') */
@@ -1067,21 +1038,12 @@ async function delRiskNote(id) {
   } catch (e) { riskToast('삭제하지 못했어요'); }
 }
 
-function logout() {
-  localStorage.removeItem('mock_teacher');
-  // 접근 코드는 유지 (dashboard와 같은 방식)
-  closeRiskPanel();
-  document.getElementById('app-root').style.display = 'none';
-  document.getElementById('gate-root').style.display = '';
-}
-
 async function showApp() {
-  document.getElementById('gate-root').style.display = 'none';
   document.getElementById('app-root').style.display = '';
   if (window.RunnersNav) {
     const nm = localStorage.getItem('mock_teacher');
     RunnersNav.setUser(nm ? { name: nm, admin: ADMINS.includes(nm) } : null);
-    RunnersNav.onLogout = logout;
+   
   }
   document.getElementById('search').addEventListener('input', renderAll);
   Hub.logAccess(localStorage.getItem('mock_teacher'), 'overview');
@@ -1097,16 +1059,7 @@ async function showApp() {
   } catch (e) { console.warn(e); say('불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.'); }
 }
 
-function checkAutoLogin() {
-  if (localStorage.getItem('access_pin') === PRIVATE_KEY) showApp();
-  else {
-    document.getElementById('pin-input').addEventListener('keydown', e => {
-      if (e.key === 'Enter') login();
-    });
-  }
-}
-
-checkAutoLogin();
+if (RunnersIn.who()) showApp();
 </script>
 
 </body>

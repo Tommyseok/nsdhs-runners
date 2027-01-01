@@ -272,45 +272,14 @@
     #toast.show { transform: translateX(-50%); }
   }
   /* 입장 화면: 국장단이 아닌 선생님에게는 코드 칸 대신 편성표와 섬김표 보기를 보인다 */
-  .ga { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--r-line, #dfe6e9); text-align: center; }
-  .ga p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--r-ink); }
-  .ga a { text-decoration: none; }
-  .ga button { display: none; margin: 12px auto 0; padding: 8px 12px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--r-muted); text-decoration: underline; cursor: pointer; }
-  .teacher .r-gate-card > :not(.run-logo, h1, .ga) { display: none !important; }
-  .teacher .ga { border-top: 0; padding-top: 0; }
-  .teacher .ga a { background: var(--r-accent); color: #fff; }
-  .teacher .ga button { display: block; }
 </style>
 <link rel="stylesheet" href="lineup-run.css?v=4">
-<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 카카오 로그인을 확인한 뒤 showApp이 푼다 */
-(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher'))d.classList.add('r-in')}catch(e){}})(document.documentElement)</script>
-<style>html.r-in #gate-root { display: none !important; } #gate-wait { display: none; } html.r-in #gate-wait { display: block; padding: 38vh 20px 0; text-align: center; color: var(--r-muted); font-size: 15px; opacity: 0; animation: gw 0s .8s forwards; } @keyframes gw { to { opacity: 1; } }</style>
+<script src="../assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 
+<style>#gate-wait { display: none; } html.r-in #gate-wait { display: block; padding: 38vh 20px 0; text-align: center; color: var(--r-muted); font-size: 15px; opacity: 0; animation: gw 0s .8s forwards; } @keyframes gw { to { opacity: 1; } }</style>
 <p id="gate-wait" role="status">확인하고 있습니다</p>
-<div id="gate-root">
-  <div class="r-gate">
-    <div class="r-gate-card">
-      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>라인업 편성 스튜디오</h1>
-      <p class="r-gate-sub">2027년 1학기 라인업 구성 · 교육국장단 전용</p>
-      <div class="r-field">
-        <label for="pin-input">접근 코드</label>
-        <input id="pin-input" class="r-input" type="password" placeholder="접근 코드" autocomplete="off">
-      </div>
-      <div class="r-field">
-        <label for="teacher-select">이름</label>
-        <select id="teacher-select" class="r-select"></select>
-      </div>
-      <button class="r-btn r-btn-accent r-btn-block" onclick="mockLogin()">입장하기</button>
-      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
-      <div class="r-gate-note">교육국장단만 쓸 수 있는 화면이에요.</div>
-      <div class="ga"><p>선생님은 여기서 반 편성과 섬김 일정을 보세요.</p><a class="r-btn r-btn-block" href="../serving-roster.html">편성표와 섬김표 보기</a><button type="button" onclick="document.getElementById('gate-root').classList.remove('teacher')">국장단 입장</button></div>
-    </div>
-  </div>
-</div>
-
 <div id="app-root" style="display:none">
   <div data-r-nav></div>
   <div class="run-head"><div class="run-head-in"><h1>라인업 편성</h1><span>2027년 1학기</span><span id="my-badge" hidden></span></div></div>
@@ -515,7 +484,7 @@
 
 <script src="../assets/run/icons.js?v=1"></script>
 <script src="faces.js?v=2"></script>
-<script src="../assets/runners-nav.js?v=18"></script>
+<script src="../assets/runners-nav.js?v=31"></script>
 <script src="lineup-db.js?v=4"></script>
 <script>
 /* ===== 상수 ===== */
@@ -523,7 +492,6 @@ const URL_BASE = 'https://hycwzggbgnimuuhporwf.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
 const REST = URL_BASE + '/rest/v1';
 const H = { 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' };
-const PRIVATE_KEY = 'runners2026@jesus';
 const ADMINS = ['안종범','조계웅','김광현','석준원','이유성','오덕현','양지현','송진우'];
 
 const STUDENTS = {
@@ -2095,46 +2063,26 @@ function sortRoster(arr) {
   return arr.slice().sort((a, b) => (STUDENTS[a].la ? 1 : 0) - (STUDENTS[b].la ? 1 : 0) || STUDENTS[a].g - STUDENTS[b].g || a.localeCompare(b, 'ko'));
 }
 
-/* ===== 인증 ===== */
-function fillSelect() {
-  const sel = document.getElementById('teacher-select');
-  sel.innerHTML = '<option value="">— 본인 이름 선택 —</option>' + ADMINS.slice().sort((a, b) => a.localeCompare(b, 'ko')).map(t => `<option value="${t}">${t}</option>`).join('');
-  const saved = localStorage.getItem('mock_teacher');
-  if (saved && ADMINS.includes(saved)) sel.value = saved;
-}
-function mockLogin() {
-  const pin = (document.getElementById('pin-input').value || '').trim();
-  const name = document.getElementById('teacher-select').value;
-  const err = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { err.textContent = '접근 코드가 일치하지 않습니다'; return; }
-  if (!name) { err.textContent = '본인 이름을 선택해 주세요'; return; }
-  if (!ADMINS.includes(name)) { err.textContent = '이 페이지는 교육국장단만 사용할 수 있습니다.'; return; }
-  localStorage.setItem('mock_teacher', name);
-  localStorage.setItem('access_pin', pin);
-  showApp();
-}
-function logout() { localStorage.removeItem('mock_teacher'); location.reload(); }
 /* 편성표는 카카오로 로그인한 국장단·목사님·총무만 고친다(저장소도 같은 기준으로 막는다) */
 async function staffLogin() {
   try {
     const A = await RunnersNav.auth();
-    if (!(await A.session())) return '편성표는 카카오로 로그인해야 열립니다. 아래 카카오 로그인을 눌러 주세요.';
+    if (!(await A.session())) return '편성표는 카카오로 로그인해야 열립니다. 로그아웃한 뒤 다시 로그인해 주세요.';
     const me = await A.me();
     return me.linked && (me.admin || me.pastor || me.invite) ? '' : '이 카카오 계정은 국장단으로 등록되어 있지 않습니다. 총무에게 문의해 주세요.';
   } catch (e) { console.warn(e); return '로그인을 확인하지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.'; }
 }
 async function showApp() {
   MY = localStorage.getItem('mock_teacher');
-  if (!MY || !ADMINS.includes(MY)) { document.getElementById('gate-root').style.display = ''; document.getElementById('app-root').style.display = 'none'; return; }
+  if (!MY || !ADMINS.includes(MY)) return RunnersIn.no('교육국장단만 쓸 수 있는 화면이에요', '선생님은 여기서 반 편성과 섬김 일정을 보세요.', ['serving-roster.html', '편성표와 섬김표 보기']);
   document.documentElement.classList.add('r-in');
   const need = await Promise.race([staffLogin(), new Promise(ok => setTimeout(ok, 12000, '로그인을 확인하지 못했습니다. 인터넷을 확인하고 새로고침해 주세요.'))]);
   document.documentElement.classList.remove('r-in');
-  if (need) { document.getElementById('gate-err').textContent = need; return; }
-  document.getElementById('gate-root').style.display = 'none';
+  if (need) return RunnersIn.no('편성표를 열지 못했어요', need);
   document.getElementById('app-root').style.display = '';
   document.getElementById('my-badge').textContent = MY;
   document.getElementById('view-log-btn').hidden = MY !== LOG_OWNER;
-  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); RunnersNav.onLogout = logout; }
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY, admin: ADMINS.includes(MY) }); }
   logAccess(MY, 'lineup-studio');
   if (!LDB.ready()) showToast('라인업 저장소가 아직 연결되지 않았습니다 (설정 전)');
   loadAtt();
@@ -2147,15 +2095,7 @@ async function showApp() {
   setView('hub');
   if (!showApp.on) { showApp.on = true; setInterval(watchDraft, 20000); document.addEventListener('visibilitychange', watchDraft); }
 }
-fillSelect();
-const savedPin = localStorage.getItem('access_pin');
-const savedName = localStorage.getItem('mock_teacher');
-if (savedPin === PRIVATE_KEY && savedName && ADMINS.includes(savedName)) showApp();
-else {
-  document.documentElement.classList.remove('r-in');
-  if (savedName && !ADMINS.includes(savedName)) document.getElementById('gate-root').classList.add('teacher');
-}
-document.getElementById('pin-input').addEventListener('keydown', e => { if (e.key === 'Enter') mockLogin(); });
+if (RunnersIn.who()) showApp();
 </script>
 </body>
 </html>

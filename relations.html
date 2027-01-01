@@ -314,87 +314,28 @@
     .visit-btn-label { display: none; }
   }
 
-  /* ===== 로그인 ===== */
-  #gate-root { position: fixed; inset: 0; z-index: 9999; background: var(--r-bg); overflow-y: auto; }
-  #gate-root.hidden { display: none !important; }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
-<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
-(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
-<style>html.r-in #gate-root { display: none !important; }</style>
+<script src="assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-gate.js?v=3"></script>
 
-<!-- 로그인 화면 -->
-<div id="gate-root">
-  <div class="r-gate">
-    <div class="r-gate-card">
-      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>관계도</h1>
-      <p class="r-gate-sub">교사·사역자만 볼 수 있어요. 접근 키를 넣어 주세요.</p>
-      <div class="r-field">
-        <label for="gate-input">접근 키</label>
-        <input id="gate-input" class="r-input" type="password" autocomplete="off" placeholder="접근 키" autofocus>
-      </div>
-      <button class="r-btn r-btn-accent r-btn-block" onclick="checkGate()">들어가기</button>
-      <div class="r-err" id="gate-err" style="margin-top:10px;text-align:center"></div>
-      <div class="r-gate-note">학생 관계와 상황 메모가 있는 비공개 페이지예요. 화면을 밖으로 공유하지 마세요.</div>
-    </div>
-  </div>
-</div>
-
 <div data-r-nav></div>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 
 <script>
-const PRIVATE_KEY = 'runners2026@jesus';
-function showGate(msg) {
-  document.getElementById('gate-root').classList.remove('hidden');
-  document.getElementById('gate-err').textContent = msg || '';
-}
-function hideGate() {
-  document.getElementById('gate-root').classList.add('hidden');
+if (RunnersIn.who()) {
   const showTerm = () => { document.getElementById('term-bar').style.display = 'flex'; };
   if (document.getElementById('term-bar')) showTerm(); else document.addEventListener('DOMContentLoaded', showTerm);
   const me = localStorage.getItem('mock_teacher');
-  if (window.RunnersNav) { if (me) RunnersNav.setUser({ name: me, admin: false }); RunnersNav.onLogout = logout; }
+  if (window.RunnersNav) { if (me) RunnersNav.setUser({ name: me, admin: false }); }
 }
-function logout() {
-  localStorage.removeItem('teacher_key');
-  localStorage.removeItem('mock_teacher');
-  location.href = 'relations.html';
-}
-function checkGate() {
-  const v = document.getElementById('gate-input').value.trim();
-  if (v === PRIVATE_KEY) {
-    localStorage.setItem('teacher_key', v);
-    location.search = '?key=' + encodeURIComponent(v);
-  } else {
-    showGate('키가 맞지 않아요');
-  }
-}
-(function gate() {
-  const params = new URLSearchParams(location.search);
-  const urlKey = params.get('key');
-  const saved = localStorage.getItem('teacher_key') || localStorage.getItem('access_pin'); // 승인받고 로그인한 기기는 다시 묻지 않는다
-  if (urlKey === PRIVATE_KEY) {
-    localStorage.setItem('teacher_key', urlKey);
-    hideGate();
-  } else if (saved === PRIVATE_KEY) {
-    location.search = '?key=' + encodeURIComponent(saved);
-  } else {
-    showGate();
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'gate-input') checkGate();
-    });
-  }
-})();
 </script>
 
 <main class="r-wrap rel-main">

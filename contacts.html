@@ -47,6 +47,7 @@ dl{margin:0}.at{margin:0 2px 16px;font-size:13.5px;color:var(--r-muted)}
   .box.on { box-shadow: 0 0 0 2.5px var(--r-accent); }
 </style>
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+<script src="assets/runners-in.js?v=1" data-open></script>
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
@@ -56,7 +57,7 @@ dl{margin:0}.at{margin:0 2px 16px;font-size:13.5px;color:var(--r-muted)}
 <main class="r-wrap" id="m"><p class="d">불러오는 중</p></main>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-contact.js"></script>
 <script src="assets/contacts-sheet.js?v=2"></script>
 <script src="assets/contacts-old.js?v=1"></script>
@@ -225,7 +226,6 @@ async function load() {
   } catch (e) { console.warn('contacts', e.code); M.innerHTML = '<h1>학생 정보</h1><p class="d" role="alert">불러오지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.</p><button type="button" class="r-btn r-btn-soft" id="re">다시 불러오기</button>'; $('re').onclick = load; }
 }
 /* 로그아웃하면 카카오 로그인도 끊고 화면을 비운다. 뒤로 가기로 옛 화면이 살아나면 새로 확인한다 */
-RunnersNav.onLogout = async () => { D = null; dirty = false; M.innerHTML = ''; try { localStorage.removeItem('mock_teacher'); } catch (e) {} try { await RunnersAuth.signOut(); } catch (e) { console.warn('logout'); } location.replace('dashboard.html'); };
 addEventListener('pageshow', e => { if (e.persisted) { M.innerHTML = ''; location.reload(); } });
 RunnersGate.ready.then(load);
 </script>

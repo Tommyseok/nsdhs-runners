@@ -24,37 +24,14 @@
   .gh { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 4px; padding: 11px 15px; border-radius: 14px; font-size: 17px; font-weight: 800; letter-spacing: -.04em; } .gh:first-child { margin-top: 4px; } .gh span { font-size: 15px; font-weight: 600; } .gh.t { background: #DFECF3; color: #15587D; } .gh.s { background: #F8EBDD; color: #7A4A17; } .gh.m { background: #F0F4F6; color: #33383D; } .gh + .kn-card { border-top: 0; padding-top: 10px; }
 </style>
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
+<script src="assets/runners-in.js?v=1"></script>
 <script src="assets/pastor-look.js?v=1"></script>
-<script>/* 이미 들어온 분께는 입장 화면을 잠깐도 보이지 않게 한다. 화면 준비가 끝나면 페이지가 스스로 정한다 */
-(function(d){try{if(localStorage.getItem('access_pin')&&localStorage.getItem('mock_teacher')){d.classList.add('r-in');document.addEventListener('DOMContentLoaded',function(){d.classList.remove('r-in')})}}catch(e){}})(document.documentElement)</script>
-<style>html.r-in #gate-root { display: none !important; }</style>
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
 </head>
 <body class="r-body">
 <script src="assets/vendor/supabase-js-2.121.0.js"></script>
 <script src="assets/runners-auth.js?v=1"></script>
 <script src="assets/runners-gate.js?v=4"></script>
-
-<!-- 로그인 화면 -->
-<div id="gate-root">
-  <div class="r-gate">
-    <div class="r-gate-card">
-      <span class="run-logo"><small>내수동 교회 고등부 <b>경주자</b></small><strong aria-label="RUNNERS"><i aria-hidden="true">R</i><i aria-hidden="true">U</i><i aria-hidden="true">N</i><i aria-hidden="true">N</i><i aria-hidden="true">E</i><i aria-hidden="true">R</i><i aria-hidden="true">S</i></strong></span>
-      <h1>함께 기도</h1>
-      <p class="r-gate-sub">우리 반 학생의 상황과 기도제목을 적어요.</p>
-      <div class="r-field">
-        <label for="pin-input">접근 코드</label>
-        <input id="pin-input" class="r-input" type="password" autocomplete="off" placeholder="관리자가 카톡으로 안내한 코드">
-      </div>
-      <div class="r-field">
-        <label for="teacher-select">이름</label>
-        <select id="teacher-select" class="r-select"></select>
-      </div>
-      <button class="r-btn r-btn-accent r-btn-block" onclick="login()">들어가기</button>
-      <div id="gate-err" class="r-err gate-err" style="margin-top:10px;text-align:center"></div>
-    </div>
-  </div>
-</div>
 
 <!-- 메인 -->
 <div id="app-root" style="display:none">
@@ -75,7 +52,7 @@
 
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/kid-notes.js?v=15"></script>
 <script>
@@ -150,8 +127,6 @@ Photos.enableLightbox();
 let TERM = null, ALL_STUDENTS_FLAT = [];
 const genderOf = name => ((TERM && TERM.info[name]) || {}).gender;
 const cellNow = name => (TERM && TERM.of[name]) || '';
-
-const PRIVATE_KEY = 'runners2026@jesus';
 
 /* ===== 데이터 ===== */
 const TEACHERS = [
@@ -238,9 +213,9 @@ const older = () => KidNotes.more() ? '<button type="button" class="r-btn r-btn-
 
 async function showApp() {
   if (!MY) MY = TEACHERS.find(t => t.name === localStorage.getItem('mock_teacher')) || null;
-  if (!MY) { logout(); return; }
-  $('gate-root').style.display = 'none'; $('app-root').style.display = '';
-  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); RunnersNav.onLogout = logout; }
+  if (!MY) return RunnersIn.no();
+  $('app-root').style.display = '';
+  if (window.RunnersNav) { RunnersNav.setUser({ name: MY.name, admin: !!MY.admin }); }
   $('my-name').textContent = MY.position === '목사' ? MY.name + ' 목사님' : MY.name + ' 선생님'; logAccess(MY.name, 'prayer');
   try {
     await RunnersGate.ready; const wk = sunday(), got = await Promise.all([RunnersTerm.load(), KidNotes.load(MY.name), get('prayers?select=id,date,student,teacher,text&active=eq.true&order=date.desc').catch(() => []), get('attendance?select=student,status&week=eq.' + wk).catch(() => null)]);
@@ -256,35 +231,6 @@ document.addEventListener('click', async e => {
   else { t.disabled = true; try { const n = await KidNotes.rpc('hs_fam_nudge', { room: t.dataset.nudge }); KidNotes.toast(n ? t.dataset.nudge + ' 선생님께 알림을 보냈어요' : '이번 주에는 이미 알림을 보냈거나 출석이 들어왔어요'); t.textContent = '보냈어요'; } catch (x) { console.warn(x); t.disabled = false; KidNotes.toast('보내지 못했어요. 다시 눌러 주세요'); } }
 });
 
-/* ===== 로그인 ===== */
-function fillSelect() {
-  const sel = document.getElementById('teacher-select');
-  sel.innerHTML = '<option value="">— 본인 선택 —</option>';
-  TEACHERS.forEach(t => {
-    const opt = document.createElement('option');
-    opt.value = t.name;
-    opt.textContent = t.name;
-    sel.appendChild(opt);
-  });
-  const saved = localStorage.getItem('mock_teacher');
-  if (saved) sel.value = saved;
-}
-
-function login() {
-  const pin = (document.getElementById('pin-input').value || '').trim();
-  const name = document.getElementById('teacher-select').value;
-  const errEl = document.getElementById('gate-err');
-  if (pin !== PRIVATE_KEY) { errEl.textContent = '접근 코드가 맞지 않아요'; return; }
-  if (!name) { errEl.textContent = '이름을 선택해 주세요'; return; }
-  const me = TEACHERS.find(t => t.name === name);
-  if (!me) { errEl.textContent = '목록에 없는 이름이에요'; return; }
-  errEl.textContent = '';
-  localStorage.setItem('mock_teacher', name);
-  localStorage.setItem('access_pin', pin);
-  MY = me;
-  showApp();
-}
-
 function logAccess(teacher, page) {
   if (!teacher) return;
   const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Y3d6Z2diZ25pbXV1aHBvcndmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg0NTQzMTAsImV4cCI6MjA5NDAzMDMxMH0.NeypbxUYf5xoBagDBUPvhit3UOp6k_-_SN32JGgbEJg';
@@ -292,30 +238,7 @@ function logAccess(teacher, page) {
   fetch('https://hycwzggbgnimuuhporwf.supabase.co/rest/v1/access_log', { method: 'POST', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ teacher: teacher, page: page }) }).catch(function () {});
 }
 
-function logout() {
-  localStorage.removeItem('mock_teacher');
-  // PIN은 유지 (한 번 입력하면 학기 동안 유효)
-  MY = null;
-  document.getElementById('app-root').style.display = 'none';
-  document.getElementById('gate-root').style.display = '';
-  fillSelect();
-}
-
-function checkAutoLogin() {
-  const pin = localStorage.getItem('access_pin');
-  const name = localStorage.getItem('mock_teacher');
-  if (pin === PRIVATE_KEY && name) {
-    const me = TEACHERS.find(t => t.name === name);
-    if (me) { MY = me; showApp(); return; }
-  }
-  fillSelect();
-  document.getElementById('pin-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') login();
-  });
-}
-
-fillSelect();
-checkAutoLogin();
+if (RunnersIn.who()) showApp();
 </script>
 </body>
 </html>

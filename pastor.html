@@ -75,6 +75,7 @@
 <link rel="stylesheet" href="assets/run/pages.css?v=1">
 <link rel="stylesheet" href="assets/kid-notes.css?v=12">
 <style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+<script src="assets/runners-in.js?v=1"></script>
 </head>
 <body class="r-body">
 <script src="assets/pastor-look.js?v=1"></script>
@@ -114,12 +115,10 @@
 <script src="assets/pastor-calc.js?v=1"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=30"></script>
+<script src="assets/runners-nav.js?v=31"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/kid-notes.js?v=15"></script>
 <script>
-const PRIVATE_KEY = 'runners2026@jesus';
-
 const TEACHERS = [
   // 관리자 (국장단 + 부장 + 목사 + 총무)
   {name:'안종범', cell:null,    role:'부장집사',   position:'부장집사',   admin:true},
@@ -217,16 +216,15 @@ async function get(path) { const r = await fetch(REST + '/' + path, { headers: a
 let ME = null, BASE = '', ATT = {}, PRAYERS = [], NOTES = [], CARE = [], ROWS = [];
 
 function boot() {
-  const pin = localStorage.getItem('access_pin');
   const name = localStorage.getItem('mock_teacher');
-  if (pin !== PRIVATE_KEY || !name) { location.replace('dashboard.html?next=pastor.html'); return; }
+  if (!name) return;
   const me = TEACHERS.find(t => t.name === name);
-  if (!me) { location.replace('dashboard.html?next=pastor.html'); return; }
+  if (!me) return RunnersIn.no();
   if (me.position !== '목사') { document.getElementById('deny-root').style.display = ''; return; }
   ME = me;
   Vault.tryRestore().catch(() => {});
   document.getElementById('app-root').style.display = '';
-  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); RunnersNav.onLogout = () => { localStorage.removeItem('mock_teacher'); location.replace('dashboard.html'); }; }
+  if (window.RunnersNav) { RunnersNav.setUser({ name: me.name, admin: !!me.admin }); }
   BASE = PastorCalc.baseSunday(new Date()); if (BASE < RunnersTerm.START) BASE = RunnersTerm.START; // 새 학기 첫 주일 전에는 첫 주일을 이번 주로 연다
   const today = PastorCalc.ymd(new Date());
   document.getElementById('hello-sub').textContent = today === BASE ? md(BASE) + ' 주일' : '기준 ' + md(BASE) + ' 주일';
