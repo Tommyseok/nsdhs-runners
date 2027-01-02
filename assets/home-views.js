@@ -9,7 +9,7 @@ window.Views = (function () {
   const MAIL = 'M3.5 6H20.5V18.5H3.5ZM4 6.5L12 13L20 6.5', CHECK = 'M5.5 12.5L10 17L18.5 7.5';
   /* 안부를 나누지 않은 선생님: 얼굴 없는 그림. 안 적은 것인지 목사님께만 나눈 것인지는 드러내지 않는다 */
   const BLANK = '<svg class="v-f" viewBox="0 0 76 76" aria-hidden="true"><rect width="76" height="76" fill="#E4EBEF"/><circle cx="38" cy="30" r="13" fill="#B3C3CC"/><path d="M12 76Q12 48 38 48Q64 48 64 76Z" fill="#B3C3CC"/></svg>', DRAWN = '<span class="v-f v-ps"></span>';
-  const face = n => !n ? BLANK : (KidNotes.mood(n.body) || KidNotes.mood('기도가 필요해요')).replace('class="kn-mood"', 'class="v-f"'); // 직접 적은 글은 기도제목이다
+  const face = n => !n ? BLANK : (KidNotes.mood(KidNotes.moodOf(n)) || KidNotes.mood('기도가 필요해요')).replace('class="kn-mood"', 'class="v-f"'); // 직접 적은 글은 기도제목이다
   const pastor = () => { const s = window.TeacherFaces ? TeacherFaces.pastor() : ''; return s ? `<img class="v-f" src="${s}" alt="">` : DRAWN; }; // 목사님 사진이 있으면 사진, 없으면 그림
   /* 선생님 자리의 얼굴: 사진이 있으면 사진, 그 주의 안부는 옆에 작은 표정으로. 없으면 표정 그림 그대로 */
   const shot = (t, n, bare) => { const s = window.TeacherFaces ? TeacherFaces.of(t) : ''; return s ? `<img class="v-f" src="${s}" alt="">${n && !bare ? `<q class="v-md">${face(n)}</q>` : ''}` : face(n); };
@@ -93,7 +93,7 @@ window.Views = (function () {
   function journey() {
     const box = $('journey'), D = KidNotes.data(); if (view() !== 'journey') return; if (!root.classList.contains('has-self') || !D) { box.innerHTML = '<p class="v-wait">' + (term() && term().kind === 'lead' ? '안부를 적은 선생님께 보이는 화면이에요.' : '불러오는 중이에요.') + '</p>'; return; }
     const M = KidNotes.moods, l = []; for (let w = week(); w >= START && l.length < 60; w = add(w, -7)) l.push(w); if (!l.length) l.push(week());
-    const rows = l.map(w => { const n = mine(w)[0], i = n ? M.indexOf(n.body) : -1; return { w, n, lane: !n ? -1 : i < 0 ? 2 : i, P: [...prayers(w).keys()], L: n ? n.replies.filter(r => !r.mine) : [] }; }), pts = rows.map((r, i) => r.lane < 0 ? '' : `${r.lane * 100 + 50},${i * 100 + 50}`).filter(Boolean).join(' ');
+    const rows = l.map(w => { const n = mine(w)[0], i = n ? M.indexOf(KidNotes.moodOf(n)) : -1; return { w, n, lane: !n ? -1 : i < 0 ? 2 : i, P: [...prayers(w).keys()], L: n ? n.replies.filter(r => !r.mine) : [] }; }), pts = rows.map((r, i) => r.lane < 0 ? '' : `${r.lane * 100 + 50},${i * 100 + 50}`).filter(Boolean).join(' ');
     box.innerHTML = `<a class="v-back" href="#teachers">‹ 선생님</a><h1>달려온 길 돌아보기</h1><div class="v-j-h" aria-hidden="true">${M.map(t => `<span>${t.replace(' ', '<br>')}</span>`).join('')}</div><div class="v-j"><svg class="v-j-l" viewBox="0 0 300 ${rows.length * 100}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>${rows.map(r => {
       const nu = r.L.filter(isNew).length, no = Math.round((new Date(r.w) - new Date(START)) / 6048e5) + 1;
       return `<a class="v-j-r" href="#teachers${r.w === week() ? '' : '/' + r.w}"><span class="p">${r.lane < 0 ? '<i class="none"></i>' : `<span style="left:${r.lane * 33.333 + 16.667}%">${face(r.n)}</span>`}</span><span class="t"><b>${+r.w.slice(5, 7)}월 ${+r.w.slice(8)}일</b><em>${r.w === week() ? '이번 주' : no + '주차'}</em>${r.n ? `<q>${E(r.n.body)}</q>` : `<q class="no">${r.w === week() ? '아직 안부를 적지 않았어요' : '안부를 적지 않은 주예요'}</q>`}${r.P.length ? `<small>${HANDS}${NUM[r.P.length] || r.P.length} 분이 나를 위해 기도</small>` : ''}${r.L.length ? `<small class="${nu ? 'new' : ''}">${line(MAIL, 2)}${E(who(r.L[r.L.length - 1]))}${r.L.length > 1 ? ` 외 ${r.L.length - 1}` : ''}의 말</small>` : ''}</span></a>`; }).join('')}</div>`;
@@ -120,15 +120,16 @@ window.Views = (function () {
   /* ---------- 아래에서 올라오는 판 ---------- */
   const sh = document.createElement('div'); sh.className = 'v-sh'; sh.hidden = true; document.body.append(sh); let cur = null, from = null;
   function open(o) { from = document.activeElement; cur = o; sh.hidden = false; document.documentElement.classList.add('vs-on'); history.pushState({ vs: 1 }, ''); paint(true); sh.querySelector('.v-x').focus({ preventScroll: true }); }
-  function shut() { const f = from && (from.dataset.fk ? `[data-fk="${CSS.escape(from.dataset.fk)}"]` : from.dataset.who ? `[data-who="${CSS.escape(from.dataset.who)}"]` : from.hasAttribute('data-me') ? '[data-me]' : ''); sh.hidden = true; sh.innerHTML = ''; cur = null; document.documentElement.classList.remove('vs-on'); draw(); const b = f && (from.dataset.fk ? $('fam-go') : $('ring')).querySelector(f); if (b) b.focus({ preventScroll: true }); }
+  function shut() { const f = from && (from.dataset.fk ? `[data-fk="${CSS.escape(from.dataset.fk)}"]` : from.dataset.who ? `[data-who="${CSS.escape(from.dataset.who)}"]` : from.hasAttribute('data-me') ? '[data-me]' : from.hasAttribute('data-mine') ? '[data-mine]' : ''); sh.hidden = true; sh.innerHTML = ''; cur = null; document.documentElement.classList.remove('vs-on'); draw(); const b = f && (from.dataset.fk ? $('fam-go') : from.hasAttribute('data-mine') ? $('self') : $('ring')).querySelector(f); if (b) b.focus({ preventScroll: true }); }
   const close = () => { if (history.state && history.state.vs) history.back(); else shut(); };
   addEventListener('popstate', e => { if (!sh.hidden && !(e.state && e.state.vs)) shut(); });
+  const said = n => { const m = KidNotes.moodOf(n), t = KidNotes.words(n); return (m ? `<p class="v-mood">${E(m)}</p>` : '') + (t ? `<p class="v-mood txt">${E(t)}</p>` : ''); }; // 고른 안부, 그리고 적은 글
   const letter = r => `<div class="v-let"><p>${E(r.body)}</p><small>${E(who(r))}${r.at ? ', ' + E(r.at) : ''}${r.only ? '. 나에게만 온 말이에요' : ''}</small></div>`;
   function paint(first) {
     if (!cur) return; const top = (sh.querySelector('.v-in') || {}).scrollTop || 0, L = letters(); let pic, name, h = '';
     if (cur.me) {
       const my = mine(at())[0], P = [...prayers().keys()]; pic = shot(me(), my); name = W ? `${+W.slice(5, 7)}월 ${+W.slice(8)}일의 나` : my ? '내가 작성한 내용' : '이번 주 어떠셨어요?';
-      h = `${W ? (my ? `<p class="v-mood txt">${E(my.body)}</p>` : '<p class="v-sub">이 주에 적은 안부가 없어요.</p>') : `<div class="v-self h-self"><div>${selfHtml(true)}</div></div>`}${P.length ? `<h3>나를 위해 기도하고 있는 분</h3><div class="v-me">${crew(P)}<p>${P.map(n => E(full(n))).join(', ')}</p></div>` : ''}`;
+      h = `${W ? (my ? said(my) : '<p class="v-sub">이 주에 적은 안부가 없어요.</p>') : `<div class="v-self h-self"><div>${selfHtml(true)}</div></div>`}${P.length ? `<h3>나를 위해 기도하고 있는 분</h3><div class="v-me">${crew(P)}<p>${P.map(n => E(full(n))).join(', ')}</p></div>` : ''}`;
     } else if (cur.kid) { // 대가족의 다른 반 아이: 이번 주에 만났는지와 함께 보기로 한 기도제목
       const T = term(), s = T && (T.cells[cur.cls] || []).find(x => x.name === cur.kid); if (!s) return close();
       const w = week(), st = ((loadAttendanceFromStorage()[w] || {})[s.name] || {}).status || '', look = st ? KidNotes.famLook(s.name, cur.cls, w, st) : '', N = (KidNotes.data() || { list: [] }).list.filter(n => !n.mine && (n.fam || T.pastor) && n.student === s.name && n.cls === cur.cls && (!n.done || n.week === w)).slice(0, 3);
@@ -138,7 +139,7 @@ window.Views = (function () {
     } else {
       const n = cur.who === '목사님' ? null : noteOf(cur.who), T = term(), cell = T && T.order.find(c => (T.teachers[c] || []).includes(cur.who)), my = L.filter(r => who(r) === full(cur.who)); read(my);
       pic = cur.who === '목사님' ? pastor() : shot(cur.who, n); name = full(cur.who);
-      h = (cell ? `<p class="v-sub">${E(cell)}</p>` : '') + (prayers().has(cur.who) ? `<p class="v-for">${HANDS}나를 위해 기도하고 있어요</p>` : '') + (n ? `<p class="v-mood${KidNotes.moods.includes(n.body) ? '' : ' txt'}">${E(n.body)}</p>` : cur.who === '목사님' ? '' : '<p class="v-sub">' + (W ? '이 주에 나눈 안부가 없어요.' : '이번 주에 나눈 안부가 아직 없어요.') + '</p>');
+      h = (cell ? `<p class="v-sub">${E(cell)}</p>` : '') + (prayers().has(cur.who) ? `<p class="v-for">${HANDS}나를 위해 기도하고 있어요</p>` : '') + (n ? said(n) : cur.who === '목사님' ? '' : '<p class="v-sub">' + (W ? '이 주에 나눈 안부가 없어요.' : '이번 주에 나눈 안부가 아직 없어요.') + '</p>');
       if (n) h += `<div class="v-ac"><button type="button" class="p" data-kn-pray="${n.id}" aria-pressed="${!!n.prayed}"><span${n.prayed ? ' class="in"' : ''}>${n.prayed ? mini(me()) + `<u>${HANDS}</u>` : HANDS}</span>${n.prayed ? '내가 기도하고<br>있어요' : '기도할게요'}</button><button type="button" data-kn-reply="${n.id}"><span>${line(MAIL)}</span>${T && T.pastor ? '답 쓰기' : '한마디'}</button></div><p class="v-sub">${T && T.pastor ? '(답은 이 글을 함께 보는 분들께도 보여요)' : '(한마디는 선생님께만 전달됩니다)'}</p>` + (o => o.length ? `<p class="v-with">${crew(n.prayed ? [me(), ...o] : o)}<span>${n.prayed ? '나와 ' : ''}${E(o.slice(0, 2).map(full).join(', '))}${o.length > 2 ? ` 외 ${o.length - 2}명` : ''}이<br>함께 기도하고 있어요</span></p>` : '')((n.prays || []).filter(x => x.n !== me()).map(x => x.p ? '목사님' : x.n)) +
         n.replies.filter(r => r.mine).map(r => `<div class="v-let out"><p>${E(r.body)}</p><small>내가 전한 말${r.at ? ', ' + E(r.at) : ''} <button type="button" data-kn-del="${r.id}">지우기</button></small></div>`).join('');
       if (my.length) h += '<h3>나에게 온 말</h3>' + my.map(letter).join('');
@@ -187,5 +188,5 @@ window.Views = (function () {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
     el.classList.add('hit'); setTimeout(() => { go(); el.classList.remove('hit'); }, 130);
   }
-  return { below, draw, tap, face, shot, kid(n, cls) { open({ kid: n, cls }); }, teacher(n) { open({ who: n }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
+  return { below, draw, tap, face, shot, kid(n, cls) { open({ kid: n, cls }); }, teacher(n) { open({ who: n }); }, mine() { open({ me: 1 }); }, hands: HANDS, check: line(CHECK, 2.4), date: when, NAMES };
 })();

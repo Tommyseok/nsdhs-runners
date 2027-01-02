@@ -234,3 +234,4 @@ dialog.v-bday { width: min(100% - 48px, 342px); max-height: calc(100% - 32px); b
 @keyframes hl { from { transform: translateX(-7px) rotate(-22deg); } } @keyframes hr { from { transform: translateX(7px) rotate(22deg); } }
 .v-cr u .v-hands path, .v-ac .in .v-hands path { transform-origin: 50% 100%; animation: hl .5s cubic-bezier(.3,1.5,.5,1) both; } .v-cr u .v-hands path:nth-of-type(2), .v-ac .in .v-hands path:nth-of-type(2) { animation-name: hr; } @media (prefers-reduced-motion: reduce) { .v-cr .v-hands path, .v-ac .in .v-hands path { animation: none !important; } }
 @media (max-width: 340px) { .v-kb .p[aria-pressed=true] > .v-hands { display: none; } }
+.s-my { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } #app-root .h-self .s-my.s-my { color: var(--r-ink); font-weight: 500; }

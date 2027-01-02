@@ -54,7 +54,7 @@
 <script src="assets/run/faces.js?v=2"></script>
 <script src="assets/runners-nav.js?v=32"></script>
 <script src="assets/runners-term.js?v=6"></script>
-<script src="assets/kid-notes.js?v=17"></script>
+<script src="assets/kid-notes.js?v=18"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -174,7 +174,7 @@ function sunday() { const w = realSunday(); return w < RunnersTerm.START ? Runne
 
 /* 선생님의 기도제목과 학생의 기도제목은 나누어 보인다. 안부 단추만 누른 것은 맨 아래 */
 function parts(l, html) {
-  const mood = n => !n.student && KidNotes.moods.includes(n.body) && n.body !== '기도가 필요해요', g = (k, t, a) => a.length ? `<h3 class="gh ${k}">${t}<span>${a.length}개</span></h3>${a.map(html).join('')}` : '';
+  const mood = n => !n.student && KidNotes.greet(n), g = (k, t, a) => a.length ? `<h3 class="gh ${k}">${t}<span>${a.length}개</span></h3>${a.map(html).join('')}` : '';
   return g('t', '선생님 기도제목', l.filter(n => !n.student && !mood(n))) + g('s', '학생 기도제목', l.filter(n => n.student)) + g('m', '선생님 안부', l.filter(mood));
 }
 function weeks(list, html, split) { // 주마다 묶는다

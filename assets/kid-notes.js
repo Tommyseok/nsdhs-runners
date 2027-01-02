@@ -86,13 +86,17 @@ window.KidNotes = (function () {
   /* 버튼 하나로 남기는 선생님의 안부와 그 그림 */
   var MOOD = { '잘 지냈어요': 'well', '조금 지쳤어요': 'tired', '기도가 필요해요': 'pray' };
   function mood(t) { return MOOD[t] ? '<img class="kn-mood" src="assets/run/mood/teacher-' + MOOD[t] + '.webp" width="288" height="288" alt="">' : ''; }
+  /* 고른 안부. 글을 적어도 남는다. 안부와 글을 따로 두기 전(2027-01-02)의 글에는 없을 수 있다 */
+  function moodOf(n) { return !n || n.student ? '' : MOOD[n.mood] ? n.mood : MOOD[n.body] ? n.body : ''; }
+  function words(n) { return n && !MOOD[n.body] ? n.body : ''; }
+  function greet(n) { var m = moodOf(n); return m === '잘 지냈어요' || (m === '조금 지쳤어요' && !words(n)); } // 기도제목이 아니라 안부로 세는 것
   function tag(n) { return n.fam ? '대가족까지' : '목사님께만'; }
   function seen(n) { var x = n.student && (L || []).filter(function (y) { return y.student === n.student && y.week === n.week && y.by === n.by; })[0]; return x ? '<em class="kl-t">' + LOOK[x.look] + '</em>' : ''; }
   /* 선생님의 안부와 기도제목에 선생님이 남기는 말은 그 선생님께만 간다. 목사님 답과 아이 글의 답은 그대로 함께 본다 */
   function toOne(n) { return !n.student && !D.pastor; }
   /* 함께 기도 카드 */
   function card(n, face, slim) {
-    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + (n.lead ? '대가족장' : esc(n.cls)) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : MOOD[n.body] ? ' · 선생님 안부' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
+    return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(moodOf(n))) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + (n.lead ? '대가족장' : esc(n.cls)) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : MOOD[n.body] ? ' · 선생님 안부' : moodOf(n) ? ' · ' + moodOf(n) : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
       (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 내가 기도하고 있어요' : '기도할게요') + '</button>' + (n.prayed && !toOne(n) ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>' + (n.prayed && toOne(n) ? '<button type="button" class="kn-tell" data-kn-reply="' + n.id + '">선생님께 해 주고 싶은 말이 있으면 적어 주셔도 좋아요.<small>(이 메시지는 선생님께만 전달됩니다)</small></button>' : '')) + '</div>';
   }
@@ -133,7 +137,7 @@ window.KidNotes = (function () {
     if (o.reply) { n = one(o.reply); if (!n) return; cur = { reply: n.id, was: '', one: toOne(n), by: n.by }; head = '<span><b>' + (cur.one ? '선생님께 한마디' : '답 쓰기') + '</b><small>' + esc(n.by) + ' 선생님께</small></span>'; last = '<div class="kn-l"><b>' + esc(n.student || n.by + ' 선생님') + '</b> ' + esc(n.body) + '</div>'; }
     else {
       var all = mine(o.kid), now = all.filter(function (x) { return x.week === o.week; })[0], old = all.filter(function (x) { return x.week < o.week; })[0], d; f = famOf(o.cls);
-      cur = { kid: o.kid || null, cls: o.cls, week: o.week, key: me + '|' + o.week + '|' + (o.kid || ''), was: now ? now.body : '', id: now && now.id, fam: now ? now.fam : !!f }; if (!now && o.fam === false) cur.fam = false; cur.wasFam = cur.fam; d = drafts()[cur.key];
+      cur = { kid: o.kid || null, cls: o.cls, week: o.week, key: me + '|' + o.week + '|' + (o.kid || ''), was: !now ? '' : o.kid ? now.body : words(now), mood: moodOf(now), id: now && now.id, fam: now ? now.fam : !!f }; if (!now && o.fam === false) cur.fam = false; cur.wasFam = cur.fam; d = drafts()[cur.key];
       val = d ? d.body : cur.was; if (d) cur.fam = !!d.fam && !!f; // 처음에는 대가족까지. 대가족이 없는 반은 목사님께만
       head = (o.face || '') + '<span><b>' + esc(o.kid || '내 기도제목') + '</b><small>' + esc(o.sub || '') + '</small></span>';
       var prev = now && answer(now) ? now : old; last = prev ? '<div class="kn-l">' + (prev === now ? '' : '<b>' + day(prev.week) + '</b> ' + esc(prev.body)) + answer(prev) + '</div>' : '';
@@ -153,10 +157,10 @@ window.KidNotes = (function () {
   async function send() {
     var c = cur, t = box.querySelector('textarea').value.trim(), b = box.querySelector('.kn-sv'); if (b.disabled) return;
     if (!t && (c.reply || !c.id)) return fail('적은 글이 없어요.');
-    if (!t && !confirm('글을 비우고 저장하면 지워져요. 지울까요?')) return;
+    if (!t && c.mood ? c.was && !confirm('글을 지울까요? 고르신 안부는 남아요.') : !t && !confirm('글을 비우고 저장하면 지워져요. 지울까요?')) return;
     b.disabled = true; b.textContent = c.reply ? '보내는 중' : '저장 중';
     try {
-      if (c.reply) await rpc(c.one ? 'hs_note_tell' : 'hs_note_reply', { note: c.reply, txt: t }); else { await rpc('hs_note_save', { kid: c.kid, wk: c.week, txt: t, to_fam: !!c.fam }); var k = c.kid && t && look(c.kid, c.week); if (k && k.fam !== !!c.fam) setLook(c.kid, c.cls, c.week, k.look, !!c.fam); keep(c.key, null); }
+      if (c.reply) await rpc(c.one ? 'hs_note_tell' : 'hs_note_reply', { note: c.reply, txt: t }); else { await rpc('hs_note_save', { kid: c.kid, wk: c.week, txt: t || c.mood || '', to_fam: !!c.fam }); var k = c.kid && t && look(c.kid, c.week); if (k && k.fam !== !!c.fam) setLook(c.kid, c.cls, c.week, k.look, !!c.fam); keep(c.key, null); }
     } catch (e) {
       console.warn(e); if (cur !== c) return; b.disabled = false; b.textContent = c.reply ? '보내기' : '저장';
       return fail(e.code === '42501' ? '지금은 저장할 수 없어요. 총무에게 알려 주세요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
@@ -178,6 +182,8 @@ window.KidNotes = (function () {
       await rpc('hs_note_save', { kid: null, wk: week, txt: txt, to_fam: !!fam }); await load(); toast(!txt ? '지웠어요' : was && was !== txt ? '바꿨어요' : fam ? '목사님과 대가족이 함께 봐요' : '목사님만 보실 수 있어요');
     } catch (e) { console.warn(e); tell(); toast('저장하지 못했어요. 다시 눌러 주세요'); }
   }
+  /* 글은 그대로 두고 안부만 바꾼다 */
+  async function setMood(week, m) { try { await rpc('hs_note_mood', { wk: week, m: m }); await load(); toast('안부를 바꿨어요'); } catch (e) { console.warn(e); tell(); toast('저장하지 못했어요. 다시 눌러 주세요'); } }
   async function again(id, week) { var n = one(id); if (!n) return; try { await rpc('hs_note_save', { kid: n.student || null, wk: week, txt: n.body, to_fam: !!n.fam }); await load(); toast('이번 주에도 함께 기도할게요'); } catch (e) { console.warn(e); toast('저장하지 못했어요. 다시 눌러 주세요'); } }
   async function unreply(id) { if (!confirm('이 글을 지울까요?')) return; try { await rpc('hs_note_unreply', { reply: +id }); await load(); } catch (e) { console.warn(e); toast('지우지 못했어요. 다시 눌러 주세요'); } }
   var tt; function toast(t) { var e = document.getElementById('kn-toast'); if (!e) { e = document.createElement('div'); e.id = 'kn-toast'; e.setAttribute('role', 'status'); document.body.append(e); } e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 2600); }
@@ -186,5 +192,5 @@ window.KidNotes = (function () {
     if (b.dataset.knDone) { b.disabled = true; return done(b.dataset.knDone, b.dataset.yes !== '0'); } if (b.dataset.knAgain) { b.disabled = true; return again(b.dataset.knAgain, b.dataset.week); }
     if (b.dataset.knPray) pray(b.dataset.knPray); else if (b.dataset.knReply) open({ reply: b.dataset.knReply }); else unreply(b.dataset.knDel);
   });
-  return { near: near, seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, famLook: famLook, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, call: call, justPrayed: justPrayed, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
+  return { moodOf: moodOf, words: words, greet: greet, setMood: setMood, near: near, seg: seg, seeText: seeText, look: look, looks: looks, lookText: lookText, famLook: famLook, setLook: setLook, fitLook: fitLook, lookRows: lookRows, writeBtn: writeBtn, call: call, justPrayed: justPrayed, save: save, keepDraft: keepDraft, pen: PEN, hasLooks: function () { return !!L; }, more: more, loadAll: loadAll, load: load, data: function () { return D; }, on: function (f) { changed.push(f); }, mine: mine, fresh: fresh, famOf: famOf, range: range, who: who, done: done, again: again, quick: quick, moods: Object.keys(MOOD), mood: mood, answer: answer, card: card, tag: tag, open: open, draft: draft, toast: toast, rpc: rpc, esc: esc, day: day };
 })();

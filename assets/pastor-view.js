@@ -13,9 +13,9 @@ window.PastorView = (function () {
     const D = KidNotes.data(), T = term(), w = week(), by = new Map(), where = {}; T.order.forEach(c => (T.teachers[c] || []).forEach(n => { where[n] = where[n] || c; }));
     D.fams.forEach(f => [...f.cells.flatMap(c => T.teachers[c] || []), ...(f.members || [])].forEach(n => by.set(n, null)));
     D.list.forEach(n => { if (!n.mine && !n.student && n.week === w && !by.get(n.by)) by.set(n.by, n); }); by.delete(T.name);
-    const g = { pray: [], tired: [], well: [], none: [] }; by.forEach((n, t) => g[!n ? 'none' : n.body === TIRED ? 'tired' : n.body === WELL ? 'well' : 'pray'].push({ t, n, c: where[t] || '섬김' })); g.total = by.size; return g;
+    const g = { pray: [], tired: [], well: [], none: [] }; by.forEach((n, t) => g[!n ? 'none' : KidNotes.moodOf(n) === TIRED ? 'tired' : KidNotes.moodOf(n) === WELL ? 'well' : 'pray'].push({ t, n, c: where[t] || '섬김' })); g.total = by.size; return g;
   }
-  const asks = () => { const l = KidNotes.data().list.filter(n => !n.mine && n.week === week()); return { t: l.filter(n => !n.student && n.body !== TIRED && n.body !== WELL), s: l.filter(n => n.student) }; };
+  const asks = () => { const l = KidNotes.data().list.filter(n => !n.mine && n.week === week()); return { t: l.filter(n => !n.student && !KidNotes.greet(n)), s: l.filter(n => n.student) }; };
   function kids() {
     const rows = RunnersTerm.week(term(), termStarted() ? loadAttendanceFromStorage()[week()] : null).filter(r => r.total), sum = f => rows.reduce((n, r) => n + f(r), 0), o = { rows, total: sum(r => r.total), met: sum(r => r.came), miss: sum(r => r.absent.length) }; o.left = o.total - o.met - o.miss; return o;
   }
@@ -49,9 +49,9 @@ window.PastorView = (function () {
   function folks() {
     const D = KidNotes.data(); if (!D) return typeof NOTES_BAD !== 'undefined' && NOTES_BAD ? FAIL : WAIT;
     const g = teachers(), faces = l => `<div class="pv-g">${l.map(x => `<button type="button" data-pw="${E(x.t)}">${Views.shot(x.t, x.n, 1)}<span>${E(x.t)}</span></button>`).join('')}</div>`, sec = (t, l, h) => l.length ? `<h2 class="pv-h">${t} <small>${l.length}명</small></h2>${h(l)}` : '';
+    const rows = l => l.map(x => `<div class="pv-r"><button type="button" class="w" data-pw="${E(x.t)}">${Views.shot(x.t, x.n, 1)}<span><b>${E(x.t)} 선생님<small>${E(x.c)}</small></b><em>${x.n.body === PRAY ? '따로 적은 글은 없어요' : E(x.n.body)}</em></span></button><button type="button" class="p" data-kn-pray="${x.n.id}" aria-pressed="${!!x.n.prayed}">${x.n.prayed ? '기도하고<br>있어요' : '기도할게요'}</button></div>`).join(''), mix = l => { const t = l.filter(x => KidNotes.words(x.n)), m = l.filter(x => !KidNotes.words(x.n)); return rows(t) + (m.length ? faces(m) : ''); }; // 글을 적은 분은 글이 보이게, 안부만 고른 분은 얼굴만
     return `<p class="pv-s">${md(week())} 주, 선생님 ${g.total}명</p>` + nums([[g.pray.length, 'b', '기도가<br>필요해요'], [g.tired.length, 'd', '조금<br>지쳤어요'], [g.well.length, 'a', '잘<br>지냈어요'], [g.none.length, 'c', '아직<br>안 남김']]) + bar([[g.pray.length, 'b'], [g.tired.length, 'd'], [g.well.length, 'a'], [g.none.length, 'c']]) +
-      sec(PRAY, g.pray, l => l.map(x => `<div class="pv-r"><button type="button" class="w" data-pw="${E(x.t)}">${Views.shot(x.t, x.n, 1)}<span><b>${E(x.t)} 선생님<small>${E(x.c)}</small></b><em>${x.n.body === PRAY ? '따로 적은 글은 없어요' : E(x.n.body)}</em></span></button><button type="button" class="p" data-kn-pray="${x.n.id}" aria-pressed="${!!x.n.prayed}">${x.n.prayed ? '기도하고<br>있어요' : '기도할게요'}</button></div>`).join('')) +
-      sec(TIRED, g.tired, faces) + sec(WELL, g.well, faces) +
+      sec(PRAY, g.pray, rows) + sec(TIRED, g.tired, mix) + sec(WELL, g.well, mix) +
       (g.none.length ? `<button type="button" class="pv-o" data-pn aria-expanded="${names}"><span>아직 안 남기신 분 ${g.none.length}명</span><i aria-hidden="true">${names ? '⌃' : '⌄'}</i></button>${names ? `<p class="pv-w">${g.none.map(x => E(x.t)).join(', ')}</p>` : ''}` : '') +
       `<a class="pv-o" href="prayer.html"><span>기도제목 모두 보기</span><i aria-hidden="true">›</i></a>`;
   }
