@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko" data-theme="run" data-page="sermon" class="rg-on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<link rel="icon" type="image/svg+xml" href="assets/runners-logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="경주자">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Runners · 말씀 카드</title>
+<meta name="theme-color" content="#EFF5F8">
+<link rel="stylesheet" href="assets/runners.css?v=4">
+<link rel="stylesheet" href="assets/runners-run.css?v=10">
+<style>
+  [hidden] { display: none !important; } html { scroll-padding: 60px 0 120px; } html.card { scroll-padding-top: calc(38vh + 80px); } /* 붙어 있는 미리보기와 아래 단추에 가리지 않게 */
+  .sm { max-width: 520px; margin: 0 auto; padding: 18px 0 130px; word-break: keep-all; font-size: 16.5px; line-height: 1.6; }
+  .sm h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.3; letter-spacing: -.045em; } .sm h2 { margin: 22px 0 9px; font-size: 17px; letter-spacing: -.03em; } .sm p { margin: 0; } .sm .d { color: var(--r-muted); text-wrap: pretty; }
+  .sm button { font: inherit; color: inherit; cursor: pointer; } .sm :focus-visible { outline: 3px solid var(--r-accent); outline-offset: 2px; }
+  .sm .r-btn { min-height: 54px; font-size: 17px; font-weight: 700; } .sm .r-btn-accent { color: #fff; } .sm .r-btn-soft { color: var(--r-ink); } .two { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; } .bar .r-btn { min-height: 56px; padding: 10px 8px; font-size: 17px; letter-spacing: -.03em; } .bar .r-btn-soft { color: var(--r-ink); } .sm .col { display: grid; gap: 10px; margin-top: 20px; }
+  .todo { display: block; width: 100%; margin: 0 0 18px; padding: 18px; border: 0; border-radius: 18px; background: #FFE27A; color: #2B2314 !important; text-align: left; } .todo b { display: block; font-size: 19px; letter-spacing: -.03em; } .todo span { display: block; margin-top: 2px; font-size: 15.5px; }
+  .pv { position: sticky; top: 52px; z-index: 2; margin: 0 -16px; padding: 6px 16px 12px; background: #fff; } .pv canvas { display: block; height: min(38vh, 400px); aspect-ratio: 4/5; margin: 0 auto; border-radius: 8px; box-shadow: 0 10px 24px -14px #1c2a3488, 0 0 0 1px #1c2a3410; } .pv.big { position: static; margin: 12px 0 0; padding: 0; } .pv.big canvas { width: 100%; height: auto; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { min-height: 48px; padding: 0 16px; border: 2.5px solid transparent; border-radius: 13px; background: var(--r-sunken); font-weight: 600; } .chips [aria-pressed="true"] { border-color: var(--r-accent); background: var(--r-accent-soft); } .chips .c { width: 50px; min-height: 50px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 3px #fff; } .chips small { margin-left: 5px; font-size: 13.5px; font-weight: 600; color: var(--r-accent-ink); } .chips .ab { color: #B03A22; } .chips + input { margin-top: 10px !important; }
+  .sm label { display: block; margin: 16px 0 0; font-weight: 700; } .sm label.h { margin-top: 22px; font-size: 17px; letter-spacing: -.03em; } .sm label.h textarea { font-size: 16.5px; letter-spacing: 0; } .sm label small { margin-left: 6px; font-size: 14.5px; font-weight: 500; color: var(--r-muted); } .sm input:not([type=file]), .sm textarea, .sm select { box-sizing: border-box; width: 100%; margin-top: 6px; padding: 13px 14px; border: 1.5px solid #C9D3D9; border-radius: 13px; background: #fff; color: inherit; font: inherit; font-weight: 500; resize: none; } .sm label input + input { margin-top: 8px !important; }
+  .bar { position: fixed; inset: auto 0 0; z-index: 40; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--r-line); } .bar > div { max-width: 520px; margin: 0 auto; } .bar p { margin-bottom: 8px; font-size: 15px; text-align: center; text-wrap: balance; word-break: keep-all; color: var(--r-ink2); } .bar p:empty { display: none; }
+  .note { margin: 14px 0 0; padding: 15px 17px; border-radius: 15px; background: #FDE9E3; color: #7A2A17; white-space: pre-line; } .note b { display: block; } .stat { margin: 14px 0; padding: 15px 17px; border-radius: 15px; background: var(--r-accent-soft); } .err { color: #B03A22; font-weight: 600; }
+  .txt { margin: 16px 0 0; padding: 0; list-style: none; } .txt dt { margin-top: 12px; font-size: 14.5px; font-weight: 700; color: var(--r-muted); } .txt dd { margin: 0; font-size: 18px; line-height: 1.6; white-space: pre-line; }
+  dialog.sd { box-sizing: border-box; width: min(440px, calc(100vw - 32px)); margin: auto; padding: 20px; border: 0; border-radius: 22px; color: var(--r-ink); } dialog.sd::backdrop { background: rgba(20, 28, 34, .6); } dialog.sd b { display: block; font-size: 19px; line-height: 1.45; } dialog.sd p { margin: 6px 0 0; color: var(--r-ink2); } dialog.sd img { display: block; width: 100%; margin: 12px 0; border-radius: 8px; } dialog.sd .col { display: grid; gap: 8px; margin-top: 16px; } dialog.sd .r-btn { min-height: 52px; font-size: 16.5px; } dialog.sd .r-btn-soft { color: var(--r-ink); } dialog.sd textarea { box-sizing: border-box; width: 100%; margin-top: 12px; padding: 13px; border: 1.5px solid #C9D3D9; border-radius: 13px; font: inherit; font-size: 16.5px; }
+</style>
+<style>html.rg-on body>*:not(#rg){display:none!important}.rg-in{max-width:420px;margin:0 auto;padding:22vh 0 40px;display:grid;gap:10px}.rg-in h1{margin:0;font-size:22px;line-height:1.4;word-break:keep-all}.rg-in p{margin:0 0 12px;color:var(--r-muted);font-size:15px;line-height:1.65;word-break:keep-all}.rg-in [hidden]{display:none!important}</style>
+<script src="assets/runners-in.js?v=1" data-open></script>
+<script src="assets/pastor-look.js?v=2"></script>
+</head>
+<body class="r-body">
+<script src="assets/vendor/supabase-js-2.121.0.js"></script>
+<script src="assets/runners-auth.js?v=1"></script>
+<script src="assets/runners-gate.js?v=3"></script>
+<div data-r-nav></div>
+<main class="r-wrap"><div class="sm" id="sm"><p class="d" role="status">불러오고 있어요.</p></div></main>
+<div class="bar" id="bar" hidden><div></div></div>
+<script src="assets/run/icons.js?v=1"></script>
+<script src="assets/run/faces.js?v=2"></script>
+<script src="assets/runners-nav.js?v=32"></script>
+<script src="assets/runners-term.js?v=6"></script>
+<script src="assets/sermon-pop.js?v=1"></script>
+<script src="assets/sermon-card.js?v=1"></script>
+<script>
+/* 말씀 카드. 말씀 요약을 맡은 선생님이 쓰고(#write) 카드로 다시 본 뒤 목사님께 보낸다. 목사님이 승인하시면(#ok) 선생님들이 카드를 꾸며 학생에게 보낸다(첫 화면)
+   누가 무엇을 할 수 있는지는 저장소가 정한다(hs_sermon). 학생 이름과 덧붙인 말은 이 화면에서 그림을 그리는 데만 쓰고 저장하거나 보내지 않는다 */
+const $ = q => document.querySelector(q), E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), C = SermonCard, P = SermonPop, sm = $('#sm'), bar = $('#bar');
+const GREET = ['보고 싶었어', '잘 지내고 있어?', '와 줘서 반가웠어', '힘내', '사랑해', '기도할게', '화이팅'], DRAFT = 'nsdhs-hs-sermon-draft', ymd = w => `${w.slice(0, 4)}년 ${P.md(w)}`, now = P.last() < P.START ? P.START : P.last();
+let R = null, ME = null, T = null, DAY = {}, CUR = null, OTHER = false, MORE = false, OWN = false, SENT = new Set(), busy = false;
+const rpc = (n, a) => RunnersAuth.rpc(n, a), push = () => RunnersAuth.session().then(x => fetch('https://hycwzggbgnimuuhporwf.supabase.co/functions/v1/push', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (x || {}).access_token }, body: '{"action":"sermon"}' })).catch(e => console.warn('push', e)); // 누구에게 보낼지는 저장소가 정한다
+const WHY = e => e.message === 'changed' ? '그사이에 글이 바뀌었어요. 새로 불러왔으니 다시 확인해 주세요.' : e.message === 'empty' ? '제목과 요약은 꼭 있어야 해요.' : e.code === '42501' ? '이 일을 할 수 있는 분이 아니에요. 총무에게 알려 주세요.' : e.message === 'PREVIEW' || e.code === 'PREVIEW' ? '미리보기라서 저장되지 않아요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
+const foot = (h, say) => { bar.hidden = !h; bar.firstElementChild.innerHTML = h ? `<p role="status" id="say">${say || ''}</p>${h}` : ''; }, say = (t, bad) => { const p = $('#say'); if (p) { p.textContent = t; p.classList.toggle('err', !!bad); } };
+function dlg(h) { const d = document.createElement('dialog'); d.className = 'sd'; d.innerHTML = h; d.onclose = () => d.remove(); d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); }; document.body.append(d); d.showModal(); return d; }
+const fill = (s, who) => { Object.assign(C.D, { date: ymd(s.week), title: s.title, ref: s.ref, sub: s.sub, verse: s.verse, body: s.body }); C.M.who = who; };
+let DRAWN = Promise.resolve(); const big = () => { const c = $('#cv'), p = C.load().then(() => { if (p === DRAWN && c) C.paint(c, C.O.look, C.O.col); }); DRAWN = p; return p; }; // 빨리 이어서 바꾸면 마지막 것만 그린다
+const words = s => `<dl class="txt">${[['제목', s.title], ['서브타이틀', s.sub], ['성경 본문', s.ref], ['말씀 구절', s.verse], ['요약', s.body]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${E(b)}</dd>`).join('')}</dl>`;
+
+/* ---------- 첫 화면: 카드 꾸며서 보내기 ---------- */
+function todo() {
+  const w = R.work[0]; if (R.ok && w) return `<a class="todo" href="#ok"><b>말씀 요약이 올라왔습니다</b><span>${P.md(w.week)} 주일. 눌러서 확인해 주세요.</span></a>`;
+  if (!R.write) return ''; const t = !w ? [`말씀 요약 쓰기`, turn()] : w.state === 'back' ? ['목사님이 고칠 곳을 알려 주셨어요', '눌러서 고쳐 주세요.'] : w.state === 'sent' ? ['목사님이 확인하고 계세요', `${P.md(w.week)} 주일 말씀`] : ['쓰던 말씀 요약이 있어요', '눌러서 이어 써 주세요.'];
+  return `<a class="todo" href="#write"><b>${t[0]}</b><span>${E(t[1])}</span></a>`;
+}
+const turn = () => { const m = +now.slice(5, 7), n = R.writers.filter(x => (x.m || []).includes(m)).map(x => x.n); return n.length ? `${m}월은 ${n.join(', ')} 선생님 차례예요.` : '주일 말씀을 짧게 정리해 주세요.'; };
+function home() {
+  RunnersNav.back(); CUR = CUR && R.list.find(x => x.id === CUR.id) || R.list[0];
+  if (!CUR) { foot(''); sm.innerHTML = `${todo()}<h1>말씀 카드</h1><p class="d">아직 나온 카드가 없어요. 목사님이 승인하시면 여기에서 카드를 꾸며 학생에게 보낼 수 있어요.</p>`; return; }
+  fill(CUR, C.M.who); C.M.from = ME.pastor ? '목사님이' : `${ME.name} 선생님이`;
+  sm.innerHTML = `${todo()}<h1>말씀 카드 보내기</h1>${R.list.length > 1 ? `<select id="wk" aria-label="주일 고르기">${R.list.map(x => `<option value="${x.id}"${x === CUR ? ' selected' : ''}>${P.md(x.week)} ${E(x.title)}</option>`).join('')}</select>` : `<p class="d">${P.md(CUR.week)} 주일</p>`}
+    <div class="pv"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="카드 미리보기"></canvas></div>
+    <div id="pick"></div>`;
+  foot('<div class="two"><button type="button" class="r-btn r-btn-soft" id="save">이미지 저장</button><button type="button" class="r-btn r-btn-accent" id="share">카톡으로 보내기</button></div>'); if (!C.M.who && !C.M.name && !OTHER) { const n = kids()[0]; if (n) to(n); else OTHER = true; } pick();
+}
+/* 우리 반 학생. 그 주에 못 만난 학생이 먼저 */
+const met = n => (DAY[CUR.week] || {})[n], kids = () => !T ? [] : T.mine.flatMap(c => T.cells[c].map(s => s.name)).map((n, i) => [met(n) === 'absent' ? 0 : met(n) ? 2 : 1, i, n]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+function to(n) { const M = C.M; M.who = 0; OTHER = false; M.full = n; M.name = n.length > 2 ? n.slice(1) : n; if (!OWN) M.greet = met(n) && met(n) !== 'absent' ? '와 줘서 반가웠어' : '보고 싶었어'; } // 온 학생이면 인사말도 맞게
+/* 누구에게 → 인사말 → 한마디 → 색. 위에서 아래로 한 번에 */
+function pick() {
+  const M = C.M, O = C.O, on = v => ` aria-pressed="${!!v}"`, more = MORE || OWN || GREET.indexOf(M.greet) > 2;
+  $('#pick').innerHTML = `<h2>누구에게 보낼까요?</h2><div class="chips">${kids().map(n => `<button type="button" data-kid="${E(n)}"${on(!M.who && !OTHER && M.full === n)}>${E(n)}${SENT.has(CUR.id + n) ? '<small>보냄</small>' : met(n) === 'absent' ? '<small class="ab">못 만남</small>' : ''}</button>`).join('')}<button type="button" data-other${on(!M.who && OTHER)}>${kids().length ? '다른 이름' : '이름 쓰기'}</button><button type="button" data-all${on(M.who)}>모두에게</button></div>${!M.who && OTHER ? `<input id="nm" maxlength="10" value="${E(M.name)}" placeholder="부를 이름 (예: 지우)" aria-label="부를 이름" autocomplete="off">` : ''}
+    ${M.who ? '' : `<h2>인사말</h2><div class="chips">${GREET.slice(0, more ? 9 : 3).map(g => `<button type="button" data-greet="${g}"${on(!OWN && M.greet === g)}>${g}</button>`).join('')}${more ? `<button type="button" data-own${on(OWN)}>직접 쓰기</button>` : '<button type="button" data-more>다른 말</button>'}</div>${OWN ? `<input id="gr" maxlength="20" value="${E(M.greet)}" placeholder="20자까지 (예: 시험 보느라 수고했어)" aria-label="인사말" autocomplete="off">` : ''}
+    <label class="h">내가 더할 한마디<small>비워도 돼요</small><textarea id="my" rows="2" maxlength="50" placeholder="예: 다음 주에는 얼굴 보자">${E(M.my)}</textarea></label>`}
+    <h2>색</h2><div class="chips">${C.K[O.look].cols.map((q, i) => `<button type="button" class="c" data-col="${i}"${on(i === O.col)} aria-label="${['분홍', '파랑', '초록', '노랑', '보라'][i]}" style="background:${q[0]}"></button>`).join('')}</div>
+    <p class="d" style="margin-top:20px">말씀 부분은 목사님이 승인하신 그대로 들어가요.</p>`;
+  big();
+}
+/* 그림으로 내보내기. 카톡 안에서 연 화면처럼 공유와 저장이 막힌 곳에서는 그림을 띄워 길게 눌러 저장하게 한다 */
+const blob = async () => { await DRAWN; return new Promise(ok => $('#cv').toBlob(ok, 'image/png')); }, mark = () => { if (!C.M.who && C.M.full) { SENT.add(CUR.id + C.M.full); pick(); } };
+function hold(b) { const u = URL.createObjectURL(b), f = new FileReader(); f.onload = () => { const d = dlg(`<b>그림을 길게 눌러 저장해 주세요</b><p>저장한 뒤 카톡에서 사진으로 보내면 돼요.</p><img alt="말씀 카드" src="${f.result}"><div class="col"><button type="button" class="r-btn r-btn-soft" data-x>닫기</button></div>`); d.addEventListener('close', () => URL.revokeObjectURL(u)); }; f.readAsDataURL(b); }
+function save(b) { if (/KAKAOTALK|; wv\)/i.test(navigator.userAgent)) { hold(b); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '말씀카드.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); say('이미지를 저장했어요. 카톡에서 사진으로 보내 주세요.'); }
+async function share() { const b = await blob(), f = new File([b], 'sermon-card.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); mark(); } catch (e) { if (e.name !== 'AbortError') save(b); } } else { save(b); mark(); } }
+
+/* ---------- 쓰기: 1 쓰고 저장, 2 카드로 보고 목사님께 보내기 ---------- */
+const keep = v => { try { v ? localStorage.setItem(DRAFT, JSON.stringify(v)) : localStorage.removeItem(DRAFT); } catch (e) {} }, kept = () => { try { return JSON.parse(localStorage.getItem(DRAFT)); } catch (e) { return null; } };
+const weeks = () => { const l = []; for (let i = 0; i < 5; i++) { const w = new Date(Date.parse(now) - i * 6048e5).toISOString().slice(0, 10); if (w >= P.START && !R.list.some(x => x.week === w)) l.push(w); } return l; };
+let WK = '', EDIT = null; // EDIT: 목사님이 바로 고치는 글
+const read = () => ({ title: $('#f-title').value, ref: $('#f-ref').value, sub: $('#f-sub').value, verse: $('#f-verse').value, body: $('#f-body').value });
+function form(s, k) { const v = k || s || { title: '', ref: '', sub: '', verse: '', body: '' }; return `<label>말씀 제목<input id="f-title" maxlength="25" value="${E(v.title)}"></label><label>서브타이틀<small>비워도 돼요</small><input id="f-sub" maxlength="40" value="${E(v.sub)}" placeholder="말씀을 한 줄로"></label><label>성경 본문<input id="f-ref" maxlength="25" value="${E(v.ref)}" placeholder="예: 히브리서 12:1-3"></label><label>말씀 구절<small>비워도 돼요</small><textarea id="f-verse" rows="3" maxlength="120">${E(v.verse)}</textarea></label>
+  <label>요약<small id="f-n">${v.body.length}/250</small><textarea id="f-body" rows="9" maxlength="250" placeholder="자유롭게 써 주세요. 줄을 바꾸면 카드에도 그대로 나와요.">${E(v.body)}</textarea></label>`; }
+const FOOT1 = '<div class="two"><button type="button" class="r-btn r-btn-soft" id="w-save">저장</button><button type="button" class="r-btn r-btn-accent" id="w-next">다음: 카드로 보기</button></div>';
+function write() {
+  if (!R.write) return go(''); const l = weeks(); WK = l.includes(WK) ? WK : (R.work[0] && l.includes(R.work[0].week) ? R.work[0].week : l[0] || ''); RunnersNav.back('말씀 카드로 돌아가기', () => go(''));
+  if (!WK) { foot(''); sm.innerHTML = '<h1>말씀 요약 쓰기</h1><p class="d">이번 주일 말씀 카드는 이미 나왔어요. 고칠 곳이 있으면 목사님께 말씀해 주세요.</p>'; return; }
+  const s = R.work.find(x => x.week === WK), k = kept(); if (s && s.state === 'sent') return sent(s);
+  sm.innerHTML = `<h1>말씀 요약 쓰기</h1><p class="d">${turn()} 저장한 글은 보내기 전까지 몇 번이든 고칠 수 있어요.</p>${s && s.state === 'back' ? `<div class="note"><b>목사님이 알려 주신 고칠 곳</b>${E(s.note || '따로 적으신 말은 없어요.')}</div>` : ''}<label>주일<select id="f-wk">${l.map(w => `<option value="${w}"${w === WK ? ' selected' : ''}>${P.md(w)}${R.work.some(x => x.week === w) ? ' (쓰던 글)' : ''}</option>`).join('')}</select></label>${form(s, k && k.week === WK && k.rev === (s ? s.rev : null) ? k : null)}`;
+  foot(FOOT1);
+}
+async function put(week, rev) { const d = read(), s = await rpc('hs_sermon_save', { wk: week, rev_: rev, d }); keep(null); const i = R.work.findIndex(x => x.week === week), j = R.list.findIndex(x => x.week === week); if (j >= 0) R.list[j] = s; else if (i >= 0) R.work[i] = s; else R.work.unshift(s); return s; }
+function check(s) {
+  RunnersNav.back('고치러 돌아가기', () => go('write')); fill(s, 1); const lack = !s.title || !s.body;
+  sm.innerHTML = `<h1>이렇게 나가요</h1><p class="d">아직 목사님께 보내지 않았어요. 천천히 읽어 보고 보내 주세요.</p><div class="pv big"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="카드 미리보기"></canvas></div>${words(s)}`;
+  foot(`<div class="two" style="grid-template-columns:1fr 2.1fr"><button type="button" class="r-btn r-btn-soft" id="w-edit">더 고치기</button><button type="button" class="r-btn r-btn-accent" id="w-send"${lack ? ' disabled' : ''}>목사님께 보내서 승인받기</button></div>`, lack ? '제목과 요약이 있어야 보낼 수 있어요.' : ''); big(); scrollTo(0, 0);
+}
+function sent(s) {
+  fill(s, 1); sm.innerHTML = `<h1>목사님께 보냈어요</h1><p class="stat">목사님이 승인하시면 선생님들께 알림과 함께 나가요.</p><div class="pv big"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="보낸 카드"></canvas></div>`;
+  foot('<button type="button" class="r-btn r-btn-soft r-btn-block" id="w-pull">거두어서 다시 고치기</button>'); big(); scrollTo(0, 0);
+}
+
+/* ---------- 목사님: 확인하고 승인 ---------- */
+function pastor() {
+  if (!R.ok) return go(''); const s = R.work[0]; RunnersNav.back('말씀 카드로 돌아가기', () => go(''));
+  if (!s) { foot(''); sm.innerHTML = '<h1>말씀 요약 확인</h1><p class="d">지금 확인하실 글이 없습니다.</p>'; return; }
+  fill(s, 1); sm.innerHTML = `<h1>${P.md(s.week)} 말씀 요약</h1><p class="d">${E(s.by)} 선생님이 썼습니다. 승인하셔야 선생님들께 나갑니다.</p>${words(s)}<h2>카드로 보면</h2><div class="pv big"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="카드 미리보기"></canvas></div><div class="col"><button type="button" class="r-btn r-btn-soft r-btn-block" id="p-edit">직접 고치기</button><button type="button" class="r-btn r-btn-soft r-btn-block" id="p-back">고칠 곳 알려 주기</button></div>`;
+  foot('<button type="button" class="r-btn r-btn-accent r-btn-block" id="p-ok">승인하고 선생님들께 내보내기</button>'); big();
+}
+function fix(s) { EDIT = s; RunnersNav.back('고치지 않고 돌아가기', () => { EDIT = null; route(); }); sm.innerHTML = `<h1>직접 고치기</h1><p class="d">${P.md(s.week)} 주일. 저장하면 이 글로 바뀝니다.</p>${form(s)}`; foot('<button type="button" class="r-btn r-btn-accent r-btn-block" id="p-save">저장</button>'); scrollTo(0, 0); }
+
+/* ---------- 흐름 ---------- */
+function go(h) { if (location.hash.slice(1) !== h) history.pushState(null, '', h ? '#' + h : location.pathname + location.search); route(); }
+function route() { const h = location.hash.slice(1); EDIT = null; document.documentElement.classList.toggle('card', !['write', 'check', 'ok'].includes(h)); h === 'write' ? write() : h === 'check' && R.write && R.work.find(x => x.week === WK && x.state !== 'sent') ? check(R.work.find(x => x.week === WK)) : h === 'check' ? go('write') : h === 'ok' ? pastor() : home(); scrollTo(0, 0); }
+addEventListener('hashchange', () => { RunnersNav.close && RunnersNav.close(); if (R) route(); });
+async function load() { R = await rpc('hs_sermon'); P.flag(R, ME.name); }
+async function act(f) { // 누르는 동안 두 번 눌리지 않게
+  if (busy) return; busy = true; const b = [...document.querySelectorAll('.bar button, .sd button')]; b.forEach(x => { x.disabled = true; });
+  try { await f(); } catch (e) { console.warn('sermon', e.code, e.message); const t = WHY(e); if (e.message === 'changed') { try { await load(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); route(); } catch (x) {} } b.forEach(x => { x.disabled = false; }); say(t, true); } finally { busy = false; }
+}
+const step = (s, k, t) => rpc('hs_sermon_step', { wk: s.week, rev_: s.rev, step: k, say: t || '' });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.sm button, .bar button'); if (!b) return; const d = b.dataset, O = C.O, M = C.M, w = () => R.work.find(x => x.week === WK);
+  if (d.kid) { to(d.kid); pick(); } else if (d.all !== undefined) { M.who = 1; pick(); }
+  else if (d.other !== undefined) { M.who = 0; if (!OTHER) { OTHER = true; M.name = M.full = ''; } pick(); $('#nm').focus(); }
+  else if (d.greet) { OWN = false; M.greet = d.greet; pick(); } else if (d.more !== undefined) { MORE = true; pick(); } else if (d.own !== undefined) { OWN = true; if (GREET.includes(M.greet)) M.greet = ''; pick(); $('#gr').focus(); }
+  else if (d.col) { O.col = +d.col; pick(); }
+  else if (b.id === 'save') blob().then(save); else if (b.id === 'share') share();
+  else if (b.id === 'w-save') act(async () => { const s = w(); await put(WK, s ? s.rev : null); write(); say('저장했어요. 언제든 이어서 쓸 수 있어요.'); P.flag(R, ME.name); });
+  else if (b.id === 'w-next') act(async () => { const s = w(); await put(WK, s ? s.rev : null); go('check'); });
+  else if (b.id === 'w-edit') go('write');
+  else if (b.id === 'w-send') act(async () => { const s = await step(w(), 'send'); R.work[R.work.findIndex(x => x.week === s.week)] = s; push(); P.flag(R, ME.name); go('write'); });
+  else if (b.id === 'w-pull') act(async () => { const s = await step(w(), 'pull'); R.work[R.work.findIndex(x => x.week === s.week)] = s; P.flag(R, ME.name); write(); });
+  else if (b.id === 'p-edit') fix(R.work[0]); else if (b.id === 'p-save') act(async () => { await put(EDIT.week, EDIT.rev); EDIT = null; route(); say('고친 글로 저장했습니다.'); });
+  else if (b.id === 'p-back') { const x = dlg('<b>고칠 곳을 알려 주세요</b><p>쓴 선생님께 알림이 갑니다.</p><textarea rows="4" maxlength="300" aria-label="고칠 곳"></textarea><div class="two" style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:10px"><button type="button" class="r-btn r-btn-soft" data-x>닫기</button><button type="button" class="r-btn r-btn-accent" data-go>보내기</button></div>'); x.querySelector('[data-go]').onclick = () => act(async () => { await step(R.work[0], 'back', x.querySelector('textarea').value); push(); x.close(); await load(); pastor(); sm.querySelector('.d').textContent = '고칠 곳을 보냈습니다. 고친 글이 올라오면 다시 알려 드립니다.'; }); }
+  else if (b.id === 'p-ok') { const s = R.work[0], x = dlg(`<b>${P.md(s.week)} 말씀 카드를 내보낼까요?</b><p>선생님 모두에게 알림이 갑니다.</p><div class="two" style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:16px"><button type="button" class="r-btn r-btn-soft" data-x>닫기</button><button type="button" class="r-btn r-btn-accent" data-go>승인하기</button></div>`); x.querySelector('[data-go]').onclick = () => act(async () => { await step(s, 'ok'); push(); x.close(); await load(); CUR = null; go(''); say('승인하셨습니다. 선생님들께 나갔습니다.'); }); }
+});
+document.addEventListener('input', e => {
+  const t = e.target, M = C.M; if (t.id === 'nm') { M.name = t.value; M.full = ''; big(); } else if (t.id === 'gr') { M.greet = t.value; big(); } else if (t.id === 'my') { M.my = t.value.replace(/\s+/g, ' '); big(); }
+  if (t.id === 'f-body') $('#f-n').textContent = t.value.length + '/250';
+  if (/^f-/.test(t.id) && t.id !== 'f-wk' && !EDIT) { const s = R.work.find(x => x.week === WK); keep(Object.assign(read(), { week: WK, rev: s ? s.rev : null })); say(''); } // 저장을 누르기 전에 화면이 닫혀도 남게
+});
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'wk') { CUR = R.list.find(x => x.id === +t.value); attend().then(() => { if (C.M.full) to(C.M.full); home(); }); } else if (t.id === 'f-wk') { WK = t.value; write(); } });
+async function attend() { // 고른 주의 우리 반 출석
+  const s = CUR || R.list[0]; if (!s || !T || !T.mine.length || DAY[s.week]) return; const names = T.mine.flatMap(c => T.cells[c].map(x => x.name)); if (!names.length) return;
+  const g = await RunnersAuth.client.from('attendance').select('student,status').eq('week', s.week).in('student', names); if (g.error) { console.warn('attendance', g.error.code); return; } DAY[s.week] = {}; g.data.forEach(r => { if (r.status) DAY[s.week][r.student] = r.status; });
+}
+RunnersGate.ready.then(async me => {
+  ME = me; let n = ''; try { n = localStorage.getItem('mock_teacher') || ''; } catch (e) {} RunnersNav.setUser({ name: n || me.name, admin: !!me.admin });
+  try { await Promise.all([load(), RunnersTerm.load().then(x => { T = x && x.order ? x : null; }, e => console.warn('term', e.code))]); await attend(); } catch (e) { console.warn(e); sm.innerHTML = '<h1>말씀 카드</h1><p class="d">불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</p>'; return; }
+  route();
+});
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@
   P.removeItem = function (k) { if (!mine(this, k)) return del.call(this, k); mem[k] = null; };
 
   /* 저장소: 읽기만 지나간다. 모르는 요청은 막는다 */
-  var real = window.fetch.bind(window), READ = /^hs_(banners|birthdays|contacts|covers|docs_can|event|face_list|face_mine|faces|home_words|inbox|inbox_count|intros|keep_apart|lesson_editor|looks|me|meeting|notes|ok|page|pastor_post|pastor_posts|poll_anon|profile|retreat|retreat_can|serve|serve_family|serve_roster|serve_vers|staff|student_cards|student_contacts|teacher_list|vote_mine|vote_pick|vote_see)$/;
+  var real = window.fetch.bind(window), READ = /^hs_(banners|birthdays|contacts|covers|docs_can|event|face_list|face_mine|faces|home_words|inbox|inbox_count|intros|keep_apart|lesson_editor|looks|me|meeting|notes|ok|page|pastor_post|pastor_posts|poll_anon|profile|retreat|retreat_can|serve|serve_family|serve_roster|serve_vers|sermon|staff|student_cards|student_contacts|teacher_list|vote_mine|vote_pick|vote_see)$/;
   var json = function (x, r) { return new Response(JSON.stringify(x), { status: r ? r.status : 200, headers: { 'content-type': 'application/json' } }); };
   function fams(R, own) { // 대가족 이름과 반. 글은 더 받지 않는다
     if (!R || !R.rooms) return own; var order = R.rooms.map(function (c) { return c.nm; }), L = R.leads || {}, out = window.RunnersTerm ? RunnersTerm.families(order, L).map(function (f) { return { name: f.name, cells: f.cells, lead: f.lead || null, mine: false }; }) : own;
@@ -27,11 +27,12 @@
     if (!/\.supabase\.co$/.test(u.hostname) || p.indexOf('/auth/v1/') === 0) return real(i, o);
     var ok = n ? READ.test(n) : p.indexOf('/rest/v1/') === 0 ? m === 'GET' || m === 'HEAD' : p.indexOf('/storage/v1/') === 0 ? m === 'GET' || m === 'HEAD' || /\/object\/(sign|list)\//.test(p) : false;
     if (!ok) { if (!/access_log|hs_inbox_read/.test(p)) said(); return new Response('{"code":"PREVIEW","message":"preview"}', { status: 403, headers: { 'content-type': 'application/json' } }); }
-    var r = await real(i, o); if (!r.ok || !/^hs_(me|notes|looks|pastor_posts?)$/.test(n || '')) return r;
+    var r = await real(i, o); if (!r.ok || !/^hs_(me|notes|looks|sermon|pastor_posts?)$/.test(n || '')) return r;
     var x = await r.json();
     if (n === 'hs_me') { if (!x.invite) { end(); return json(x, r); } return json(Object.assign({}, x, { name: pastor() || '목사님', pastor: true, admin: true, invite: false }), r); }
     if (n === 'hs_notes') { var R = null; try { var g = await real(u.origin + '/rest/v1/rpc/hs_serve_roster', Object.assign({}, o, { body: '{}' })); R = g.ok ? await g.json() : null; } catch (e) {}
       x.pastor = true; x.cls = []; x.self = null; x.fams = fams(R, x.fams); x.list.forEach(function (y) { y.mine = false; y.prayed = y.pastor; y.replies = (y.replies || []).filter(function (z) { return !z.only; }); y.replies.forEach(function (z) { z.mine = z.pastor; }); }); return json(x, r); } // 둘만 보는 한마디는 목사님도 못 보신다
+    if (n === 'hs_sermon') { x.ok = true; x.write = x.duty = false; x.pop = null; x.work = x.work.filter(function (y) { return y.state === 'sent'; }); return json(x, r); }
     if (n === 'hs_looks') { x.forEach(function (y) { y.mine = false; }); return json(x, r); }
     if (x && typeof x === 'object' && 'can' in x) x.can = true; return json(x, r);
   };

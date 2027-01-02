@@ -54,11 +54,11 @@
 </div></main>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=31"></script>
+<script src="assets/runners-nav.js?v=32"></script>
 <script>
 /* 내 알림함. 저장소(hs_inbox)가 로그인한 본인 것만 준다. 누르면 읽음이 되고, 갈 곳이 있는 알림은 그 화면으로 넘어간다 */
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const ICON = { notice: 'horn', manual: 'horn', reminder: 'watch', duty: 'flag', join: 'bib', apart: 'key', serve: 'bib', event: 'cal', birthday: 'heart' }, KST = { timeZone: 'Asia/Seoul' };
+const ICON = { notice: 'horn', manual: 'horn', reminder: 'watch', duty: 'flag', join: 'bib', apart: 'key', serve: 'bib', event: 'cal', birthday: 'heart', sermon: 'heart' }, KST = { timeZone: 'Asia/Seoul' };
 const okUrl = u => /^[a-z0-9-]+\.html([?#][\w=&-]*)?$/i.test(u || '') ? u : '';
 const ymd = d => new Date(d).toLocaleDateString('sv-SE', KST);
 function dayName(at) {

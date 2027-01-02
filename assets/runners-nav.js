@@ -62,6 +62,7 @@
       ['serving-roster.html', '편성표·섬김표', 'table'],
       ['serving-roster.html#pdf', '2027년 1학기 섬김표 PDF', 'table'],
       ['pastor-letters.html', '목사님 메시지', 'users'],
+      ['sermon.html', '말씀 카드', 'book'],
       ['lessons.html', '공과공부', 'book'],
       ['teacher-list.html', '선생님 명단', 'users'],
       ['prayer.html', '함께 기도', 'pray'],
@@ -116,6 +117,14 @@
       '<span style="flex:1;min-width:0"><b style="display:block;font-size:17px;letter-spacing:-.03em">' + CAMP.title + '</b><span style="display:block;margin-top:2px;font-size:13px;line-height:1.45;opacity:.9">' + sub + '</span></span>' +
       (now ? '<b style="flex:none;font-size:15px">' + (d > 0 ? 'D-' + d : '진행 중') + '</b>' : '') + '</a>';
   }
+  /* 말씀 요약을 맡은 선생님께만: 전체 메뉴 맨 위에 크게. 맡은 분인지는 저장소가 정하고 sermon-pop.js가 적어 둔다 */
+  function sermonCard() {
+    var u = readUser(), v = ''; try { v = localStorage.getItem('nav_sermon') || ''; } catch (e) {} if (!u || v.indexOf(u.name + '|') !== 0) return '';
+    return '<a href="' + BASE + 'sermon.html#write" style="display:flex;flex-direction:column;gap:16px;margin:6px 0 12px;padding:22px 20px 20px;border-radius:20px;background:#FFE27A;color:#2B2314;text-decoration:none">' +
+      '<span style="display:flex;align-items:center;gap:14px"><svg width="58" height="58" viewBox="0 0 58 58" fill="none" stroke="#2B2314" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 8l32-2 3 44-34 2z" fill="#fff"/><path d="M16 18l20-1M17 26l19-1M17 34l11-.6"/><path d="M50 21L33 41l-6 3 2-7 17-20z" fill="#F0705A"/></svg>' +
+      '<span style="min-width:0"><b style="display:block;font-size:25px;line-height:1.25;letter-spacing:-.04em">말씀 요약 쓰기</b><span style="display:block;margin-top:4px;font-size:15px;line-height:1.5;word-break:keep-all">' + esc(v.slice(u.name.length + 1)) + '</span></span></span>' +
+      '<span style="display:block;padding:14px;border-radius:14px;background:#2B2314;color:#fff;font-size:17px;font-weight:700;text-align:center">쓰러 가기</span></a>';
+  }
   var ADMIN = ['admin.html', '관리자', 'key'], LOOK = ['dashboard.html?as=pastor', '목사님 화면 보기', 'users'];
 
   /* ---- 새 테마(<html data-theme="run">)일 때만 쓰는 모양 ---- */
@@ -126,7 +135,7 @@
     users: 'M9 11A3.5 3.5 0 1 0 9 4A3.5 3.5 0 1 0 9 11M3 20Q3 14 9 14Q15 14 15 20M16 4.5Q19.5 5 19.5 8Q19.5 11 16 11M21 20Q21 15.5 17.5 14.5',
     pray: 'M12 20Q4 15 4.5 9.5Q5 5 9 5Q11 5 12 7.5Q13 5 15 5Q19.5 5 19.5 9.5Q20 15 12 20Z', grid: 'M4 7H20M4 12H20M4 17H20'
   };
-  var RUN_ICON = { 'pastor.html': 'podium', 'dashboard.html?as=pastor': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'members.html': 'cup', 'teacher-list.html': 'bib', 'pastor-letters.html': 'podium', 'lessons.html': 'book', 'worship-duty.html': 'flag',
+  var RUN_ICON = { 'pastor.html': 'podium', 'dashboard.html?as=pastor': 'podium', 'attendance.html': 'watch', 'prayer.html': 'heart', 'students.html': 'shoe', 'contacts.html': 'shoe', 'members.html': 'cup', 'teacher-list.html': 'bib', 'pastor-letters.html': 'podium', 'lessons.html': 'book', 'sermon.html': 'heart', 'worship-duty.html': 'flag',
     'council.html': 'whistle', 'meeting-2027.html': 'horn', 'serving.html': 'bib', 'my-info.html': 'shoe', 'serving-roster.html': 'table', 'menu.html': 'cup', '2027-1/lineup-studio.html': 'baton', 'lineup-studio.html': 'cal', 'term3.html': 'cal', 'retreat.html': 'tent',
     'teachers.html': 'bib', 'relations.html': 'link', 'attendance-overview.html': 'oval', 'dashboard.html#students/past': 'watch', 'photos.html': 'camera', 'outings.html': 'map', 'assignments.html': 'table', 'admin.html': 'key' };
   function tabIc(k) { return RUN ? '<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + RUN_TAB[k] + '"/></svg>' : ic(k); }
@@ -300,7 +309,7 @@
         '<div class="r-sheet-grip"></div>' +
         '<div class="r-sheet-head"><b>전체 메뉴</b>' + (u ? '<span class="r-sheet-who">' + esc(u.name) + (isPastor() ? ' 목사님' : ' 선생님') + '</span>' : '') +
           '<button type="button" class="r-sheet-close" data-r-close aria-label="닫기">' + ic('close', 18) + '</button></div>' +
-        finGroup() + campCard() + groups +
+        sermonCard() + finGroup() + campCard() + groups +
         ((u || !STANDALONE) ? '<div class="r-sheet-foot r-sheet-foot-wrap">' +
           (STANDALONE ? '' : '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('phone', 18) + '홈 화면에 앱 추가</a>') +
           (u && state.push === 'ios' ? '<a class="r-btn r-btn-soft r-btn-block" href="' + BASE + 'install.html">' + ic('bell', 18) + PUSH_LABEL.ios + '</a>' : '') +
