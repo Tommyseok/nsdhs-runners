@@ -15,13 +15,22 @@
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
 <style>
-  [hidden] { display: none !important; } html { scroll-padding: 60px 0 120px; } html.card { scroll-padding-top: calc(38vh + 80px); } html.form { scroll-padding-top: calc(var(--pv) + 82px); } /* 붙어 있는 미리보기와 아래 단추에 가리지 않게 */
+  [hidden] { display: none !important; } html { scroll-padding: 60px 0 120px; } html.card { scroll-padding-top: calc(38vh + 80px); } /* 붙어 있는 미리보기와 아래 단추에 가리지 않게 */
   .sm { max-width: 520px; margin: 0 auto; padding: 18px 0 130px; word-break: keep-all; font-size: 16.5px; line-height: 1.6; }
   .sm h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.3; letter-spacing: -.045em; } .sm h2 { margin: 22px 0 9px; font-size: 17px; letter-spacing: -.03em; } .sm p { margin: 0; } .sm .d { color: var(--r-muted); text-wrap: pretty; }
   .sm button { font: inherit; color: inherit; cursor: pointer; } .sm :focus-visible { outline: 3px solid var(--r-accent); outline-offset: 2px; }
   .sm .r-btn { min-height: 54px; font-size: 17px; font-weight: 700; } .sm .r-btn-accent { color: #fff; } .sm .r-btn-soft { color: var(--r-ink); } .two { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; } .bar .r-btn { min-height: 56px; padding: 10px 8px; font-size: 17px; letter-spacing: -.03em; } .bar .r-btn-soft { color: var(--r-ink); } .sm .col { display: grid; gap: 10px; margin-top: 20px; }
   .todo { display: block; width: 100%; margin: 0 0 18px; padding: 18px; border: 0; border-radius: 18px; background: #FFE27A; color: #2B2314 !important; text-align: left; } .todo b { display: block; font-size: 19px; letter-spacing: -.03em; } .todo span { display: block; margin-top: 2px; font-size: 15.5px; }
-  .pv { position: sticky; top: 52px; z-index: 2; margin: 0 -16px; padding: 6px 16px 12px; background: #fff; } .pv canvas { display: block; height: min(38vh, 400px); aspect-ratio: 4/5; margin: 0 auto; border-radius: 8px; box-shadow: 0 10px 24px -14px #1c2a3488, 0 0 0 1px #1c2a3410; } .pv.w { top: max(52px, var(--vt, 0px)); margin-top: 14px; } .pv.w canvas { height: var(--pv); cursor: pointer; } .pv.big { position: static; margin: 12px 0 0; padding: 0; } .pv.big canvas { width: 100%; height: auto; }
+  .pv { position: sticky; top: 52px; z-index: 2; margin: 0 -16px; padding: 6px 16px 12px; background: #fff; } .pv canvas { display: block; height: min(38vh, 400px); aspect-ratio: 4/5; margin: 0 auto; border-radius: 8px; box-shadow: 0 10px 24px -14px #1c2a3488, 0 0 0 1px #1c2a3410; } .pv.big { position: static; margin: 12px 0 0; padding: 0; } .pv.big canvas { width: 100%; height: auto; }
+  /* 한 칸씩 쓰기: 윗줄 아래를 모두 쓴다. 높이는 자판을 뺀 만큼(fit) */
+  html.form, html.form body { overflow: hidden; overscroll-behavior: none; }
+  .fm { position: fixed; left: 50%; top: var(--ft, 52px); height: var(--fh, 80vh); z-index: 20; display: flex; flex-direction: column; width: min(560px, 100vw); transform: translateX(-50%); background: #fff; }
+  .fm .tp { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 16px 0; } .fm h1 { flex: 1; margin: 0; font-size: 18px; white-space: nowrap; } .fm .tp select { width: auto; max-width: 132px; margin: 0; padding: 7px 8px; font-size: 16px; font-weight: 600; } .fm .tp button { min-height: 40px; padding: 0 13px; border: 0; border-radius: 11px; background: var(--r-accent-soft); color: var(--r-accent-ink); font-weight: 700; white-space: nowrap; } .fm.lo .tp { display: none; }
+  .fm .note { flex: none; display: block; margin: 4px 16px 0; padding: 9px 14px; border: 0; text-align: left; } .fm .note span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; } .fm.kb .note span { -webkit-line-clamp: 1; } .fm.kb .note b, .fm.lo .note { display: none; }
+  .fm .win { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; cursor: pointer; } .fm canvas { position: absolute; left: 50%; top: 0; border-radius: 8px; box-shadow: 0 10px 24px -14px #1c2a3488, 0 0 0 1px #1c2a3410; transition: transform .2s; }
+  .fm .pan { flex: none; padding: 11px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--r-line); background: #fff; } .fm.kb .pan { padding-bottom: 10px; } .fm .pan label { margin: 0; } .fm .pan { position: relative; } .fm .ct { position: absolute; right: 17px; top: 11px; font-style: normal; font-size: 15px; font-weight: 600; color: var(--r-muted); } .fm #w-ok { margin-right: 9px; color: var(--r-accent-ink); } .fm .pan label textarea { height: 78px; overflow: auto; } .fm .pan p { margin-top: 7px; font-size: 15px; } .fm .pan p:empty { display: none; }
+  .fm .stp { display: flex; gap: 9px; margin-top: 10px; } .fm .stp .r-btn { flex: 1; min-height: 50px; padding: 8px; letter-spacing: -.03em; } .fm .stp .r-btn-accent { flex: 1.9; } .fm .stp .r-btn:disabled { opacity: .4; }
+  @media (prefers-reduced-motion: reduce) { .fm canvas { transition: none; } }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; } .chips button { min-height: 48px; padding: 0 16px; border: 2.5px solid transparent; border-radius: 13px; background: var(--r-sunken); font-weight: 600; } .chips [aria-pressed="true"] { border-color: var(--r-accent); background: var(--r-accent-soft); } .chips .c { width: 50px; min-height: 50px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 3px #fff; } .chips small { margin-left: 5px; font-size: 13.5px; font-weight: 600; color: var(--r-accent-ink); } .chips .ab { color: #B03A22; } .chips + input { margin-top: 10px !important; }
   .sm label { display: block; margin: 16px 0 0; font-weight: 700; } .sm label.h { margin-top: 22px; font-size: 17px; letter-spacing: -.03em; } .sm label.h textarea { font-size: 16.5px; letter-spacing: 0; } .sm label small { margin-left: 6px; font-size: 14.5px; font-weight: 500; color: var(--r-muted); } .sm input:not([type=file]), .sm textarea, .sm select { box-sizing: border-box; width: 100%; margin-top: 6px; padding: 13px 14px; border: 1.5px solid #C9D3D9; border-radius: 13px; background: #fff; color: inherit; font: inherit; font-weight: 500; resize: none; } .sm label input + input { margin-top: 8px !important; }
   .bar { position: fixed; inset: auto 0 0; z-index: 40; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--r-line); } .bar > div { max-width: 520px; margin: 0 auto; } .bar p { margin-bottom: 8px; font-size: 15px; text-align: center; text-wrap: balance; word-break: keep-all; color: var(--r-ink2); } .bar p:empty { display: none; }
@@ -54,10 +63,10 @@ const GREET = ['보고 싶었어', '잘 지내고 있어?', '와 줘서 반가�
 let R = null, ME = null, T = null, DAY = {}, CUR = null, OTHER = false, MORE = false, OWN = false, SENT = new Set(), busy = false;
 const rpc = (n, a) => RunnersAuth.rpc(n, a), push = () => RunnersAuth.session().then(x => fetch('https://hycwzggbgnimuuhporwf.supabase.co/functions/v1/push', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (x || {}).access_token }, body: '{"action":"sermon"}' })).catch(e => console.warn('push', e)); // 누구에게 보낼지는 저장소가 정한다
 const WHY = e => e.message === 'changed' ? '그사이에 글이 바뀌었어요. 새로 불러왔으니 다시 확인해 주세요.' : e.message === 'empty' ? '제목과 요약은 꼭 있어야 해요.' : e.code === '42501' ? '이 일을 할 수 있는 분이 아니에요. 총무에게 알려 주세요.' : e.message === 'PREVIEW' || e.code === 'PREVIEW' ? '미리보기라서 저장되지 않아요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.';
-const foot = (h, say) => { bar.hidden = !h; bar.firstElementChild.innerHTML = h ? `<p role="status" id="say">${say || ''}</p>${h}` : ''; }, say = (t, bad) => { const p = $('#say'); if (p) { p.textContent = t; p.classList.toggle('err', !!bad); } };
+const foot = (h, say) => { document.documentElement.classList.remove('form'); bar.hidden = !h; bar.firstElementChild.innerHTML = h ? `<p role="status" id="say">${say || ''}</p>${h}` : ''; }, say = (t, bad) => { const p = $('#say'); if (p) { p.textContent = t; p.classList.toggle('err', !!bad); } };
 function dlg(h) { const d = document.createElement('dialog'); d.className = 'sd'; d.innerHTML = h; d.onclose = () => d.remove(); d.onclick = e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); }; document.body.append(d); d.showModal(); return d; }
 const fill = (s, who) => { Object.assign(C.D, { date: ymd(s.week), title: s.title, ref: s.ref, sub: s.sub, verse: s.verse, body: s.body }); C.M.who = who; };
-let DRAWN = Promise.resolve(); const big = () => { const c = $('#cv'), p = C.load().then(() => { if (p === DRAWN && c) { C.G.on = c.closest('.w') ? 1 : 0; C.paint(c, C.O.look, C.O.col); } }); DRAWN = p; return p; }; // 빨리 이어서 바꾸면 마지막 것만 그린다
+let DRAWN = Promise.resolve(); const big = () => { const c = $('#cv'), p = C.load().then(() => { if (p === DRAWN && c) { const f = !!c.closest('.fm'); C.G.on = f ? 1 : 0; C.paint(c, C.O.look, C.O.col); if (f) place(); } }); DRAWN = p; return p; }; // 빨리 이어서 바꾸면 마지막 것만 그린다
 const words = s => `<dl class="txt">${[['제목', s.title], ['성경 본문', s.ref], ['서브타이틀', s.sub], ['말씀 구절', s.verse], ['요약', s.body]].filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${E(b)}</dd>`).join('')}</dl>`;
 
 /* ---------- 첫 화면: 카드 꾸며서 보내기 ---------- */
@@ -68,7 +77,7 @@ function todo() {
 }
 const turn = () => { const m = +now.slice(5, 7), n = R.writers.filter(x => (x.m || []).includes(m)).map(x => x.n); return n.length ? `${m}월은 ${n.join(', ')} 선생님 차례예요.` : '주일 말씀을 짧게 정리해 주세요.'; };
 function home() {
-  RunnersNav.back(); CUR = CUR && R.list.find(x => x.id === CUR.id) || R.list[0];
+  AT = 0; RunnersNav.back(); CUR = CUR && R.list.find(x => x.id === CUR.id) || R.list[0];
   if (!CUR) { foot(''); sm.innerHTML = `${todo()}<h1>말씀 카드</h1><p class="d">아직 나온 카드가 없어요. 목사님이 승인하시면 여기에서 카드를 꾸며 학생에게 보낼 수 있어요.</p>`; return; }
   fill(CUR, C.M.who); C.M.from = ME.pastor ? '목사님이' : `${ME.name} 선생님이`;
   sm.innerHTML = `${todo()}<h1>말씀 카드 보내기</h1>${R.list.length > 1 ? `<select id="wk" aria-label="주일 고르기">${R.list.map(x => `<option value="${x.id}"${x === CUR ? ' selected' : ''}>${P.md(x.week)} ${E(x.title)}</option>`).join('')}</select>` : `<p class="d">${P.md(CUR.week)} 주일</p>`}
@@ -100,20 +109,45 @@ const keep = v => { try { v ? localStorage.setItem(DRAFT, JSON.stringify(v)) : l
 const weeks = () => { const l = []; for (let i = 0; i < 5; i++) { const w = new Date(Date.parse(now) - i * 6048e5).toISOString().slice(0, 10); if (w >= P.START && !R.list.some(x => x.week === w)) l.push(w); } return l; };
 let WK = '', EDIT = null; // EDIT: 목사님이 바로 고치는 글
 const read = () => ({ title: $('#f-title').value, ref: $('#f-ref').value, sub: $('#f-sub').value, verse: $('#f-verse').value, body: $('#f-body').value });
-/* 쓰는 동안 위에 붙어 있는 카드. 빈 칸은 이름이 흐리게 나오고, 쓰고 있는 칸의 자리가 칠해진다. 카드에서 자리를 누르면 그 칸으로 간다 */
-const live = () => { fill(Object.assign(read(), { week: EDIT ? EDIT.week : WK }), 1); return big(); }, vv = window.visualViewport;
-const fit = () => { const h = vv ? vv.height : innerHeight, r = document.documentElement.style; r.setProperty('--pv', Math.round(Math.min(300, Math.max(150, h * .37))) + 'px'); r.setProperty('--vt', (vv ? Math.round(vv.offsetTop) : 0) + 'px'); }; fit(); addEventListener('resize', fit); if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); } // 자판이 올라오면 카드를 줄인다
-function form(s, k) { const v = k || s || { title: '', ref: '', sub: '', verse: '', body: '' }; C.G.at = ''; return `<div class="pv w"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="쓰고 있는 카드 미리보기"></canvas></div><label>말씀 제목<input id="f-title" maxlength="25" value="${E(v.title)}"></label><label>성경 본문<input id="f-ref" maxlength="25" value="${E(v.ref)}" placeholder="예: 히브리서 12:1-3"></label><label>서브타이틀<small>비워도 돼요</small><input id="f-sub" maxlength="40" value="${E(v.sub)}" placeholder="말씀을 한 줄로"></label><label>말씀 구절<small>비워도 돼요</small><textarea id="f-verse" rows="3" maxlength="120">${E(v.verse)}</textarea></label>
-  <label>요약<small id="f-n">${v.body.length}/250</small><textarea id="f-body" rows="9" maxlength="250" placeholder="자유롭게 써 주세요. 줄을 바꾸면 카드에도 그대로 나와요.">${E(v.body)}</textarea></label>`; }
-const FOOT1 = '<div class="two"><button type="button" class="r-btn r-btn-soft" id="w-save">저장</button><button type="button" class="r-btn r-btn-accent" id="w-next">다음: 카드로 보기</button></div>';
+/* 한 칸씩 쓴다. 위에는 카드, 아래에는 지금 쓸 칸 하나와 이전·다음. 빈 칸은 카드에 이름이 흐리게 나오고 지금 칸의 자리가 칠해진다. 카드에서 자리를 누르면 그 칸으로 간다 */
+const FD = [['title', '말씀 제목', 25, ''], ['ref', '성경 본문', 25, '예: 히브리서 12:1-3'], ['sub', '서브타이틀', 40, '말씀을 한 줄로', 1], ['verse', '말씀 구절', 120, '', 1], ['body', '요약', 250, '자유롭게 써 주세요. 줄을 바꾸면 카드에도 그대로 나와요.']], vv = window.visualViewport;
+let AT = 0; const fm = () => $('.fm'), cur = () => $('#f-' + FD[AT][0]), live = () => { fill(Object.assign(read(), { week: EDIT ? EDIT.week : WK }), 1); return big(); };
+function fit() { // 자판이 올라오면 남은 높이에 맞춘다
+  const f = fm(); if (!f) return; const h = vv ? vv.height : innerHeight, o = vv ? vv.offsetTop : 0, b = $('.r-backbar'), t = Math.max(b ? b.getBoundingClientRect().bottom : 0, o), r = document.documentElement.style; r.setProperty('--ft', t + 'px'); r.setProperty('--fh', o + h - t + 'px');
+  f.classList.toggle('kb', h < 560); f.classList.toggle('lo', o + h - t < 330); grow(); place();
+}
+function grow() { const t = cur(), w = $('.fm .win'); if (!t || t.tagName !== 'TEXTAREA') return; const top = t.scrollTop, room = w.clientHeight + t.offsetHeight - (fm().classList.contains('kb') ? 120 : 230); t.style.height = '0'; t.style.height = Math.max(fm().classList.contains('lo') ? 62 : 78, Math.min(Math.max(t.id === 'f-body' ? 128 : 78, t.scrollHeight + 3), room)) + 'px'; t.scrollTop = top; } // 길게 쓰면 칸이 늘어나되 카드 자리는 남긴다
+function place() { // 지금 쓰는 자리가 보이게 카드를 옮긴다. 다 보일 만큼 넓으면 카드 전체
+  const w = $('.fm .win'), c = $('#cv'); if (!w || !c) return; const h = w.clientHeight, wide = Math.min(340, w.clientWidth - 32) / C.W, all = (h - 20) / C.H, z = all * C.W >= 215 ? Math.min(wide, all) : wide, H = C.H * z, b = C.BOX[FD[AT][0]], t = cur(); let y = (h - H) / 2;
+  if (b && H > h - 12) { const a = b[0] * z, e = b[1] * z, n = t.value.length, m = e - a < h - 30 ? (a + e) / 2 : Math.max(a + h / 2 - 14, Math.min(e - h / 2 + 14, a + (e - a) * (n ? t.selectionEnd / n : 0))); y = Math.max(h - H - 10, Math.min(10, h / 2 - m)); }
+  c.style.width = C.W * z + 'px'; c.style.transform = `translate(${-C.W * z / 2}px, ${y}px)`;
+}
+function tell() { // 단추와 안내
+  const d = read(), v = d[FD[AT][0]].trim(), last = AT === FD.length - 1, nx = $('#w-nx'); $('#w-pv').disabled = !AT; $('#w-n').textContent = `${AT + 1} / ${FD.length}`; if (EDIT) { nx.disabled = last; return; } nx.textContent = last ? '카드로 확인하기' : FD[AT][4] && !v ? '비워 두고 다음' : '다음'; $('#w-see').hidden = last || !d.title.trim() || !d.body.trim();
+}
+function at(n, f) { AT = n; C.G.at = FD[n][0]; const t = cur(); t.closest('label').hidden = false; if (f) { t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length); } document.querySelectorAll('.fm label').forEach((l, i) => { l.hidden = i !== n; }); tell(); grow(); live(); } // 새 칸을 먼저 열고 옮겨야 자판이 내려가지 않는다
+const move = (n, f) => { if (n < 0 || n >= FD.length) return; auto(); say(''); at(n, f); };
+function form(v, head, note, foot) {
+  document.documentElement.classList.add('form'); return `<div class="fm"><div class="tp">${head}</div>${note || ''}<div class="win"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="쓰고 있는 카드 미리보기"></canvas></div><div class="pan"><i class="ct"><span id="w-ok" role="status"></span><span id="w-n"></span></i>${FD.map(([k, n, m, h, o], i) => `<label hidden>${n}${k === 'body' ? `<small id="f-n">${v.body.length}/250</small>` : o ? '<small>비워도 돼요</small>' : ''}${m > 40 ? `<textarea id="f-${k}" maxlength="${m}" placeholder="${h}">${E(v[k])}</textarea>` : `<input id="f-${k}" maxlength="${m}" value="${E(v[k])}" placeholder="${h}" enterkeyhint="next" autocomplete="off">`}</label>`).join('')}<p role="status" id="say"></p><div class="stp"><button type="button" class="r-btn r-btn-soft" id="w-pv">이전</button>${foot}</div></div></div>`;
+}
+/* 칸을 옮길 때마다 저장한다. 저장하지 못해도 쓴 글은 이 휴대폰에 남는다(DRAFT) */
+let Q = Promise.resolve(true); const same = (s, d) => !!s && Object.keys(d).every(k => s[k] === d[k].replace(/\r/g, '').trim()), here = w => WK === w && !EDIT && fm();
+function auto() {
+  if (EDIT || !fm()) return Q; const d = read(), w = WK; if (!Object.values(d).some(x => x.trim())) return Q;
+  return Q = Q.then(async () => {
+    const s = R.work.find(x => x.week === w); if (same(s, d)) return true;
+    try { const n = await rpc('hs_sermon_save', { wk: w, rev_: s ? s.rev : null, d }), i = R.work.findIndex(x => x.week === w); if (i >= 0) R.work[i] = n; else R.work.unshift(n); const k = kept(); if (k && k.week === w) same(n, { title: k.title, ref: k.ref, sub: k.sub, verse: k.verse, body: k.body }) ? keep(null) : keep(Object.assign(k, { rev: n.rev })); P.flag(R, ME.name); if (here(w)) $('#w-ok').textContent = '저장됨'; return true; }
+    catch (e) { console.warn('sermon', e.code, e.message); if (e.message === 'changed') { try { await load(); if (here(w)) route(); } catch (x) {} } if (here(w)) say(e.message === 'changed' || /PREVIEW/.test(e.message + e.code) || e.code === '42501' ? WHY(e) : '저장하지 못했어요. 쓴 글은 이 휴대폰에 남아 있어요.', true); return false; }
+  });
+}
 function write() {
-  if (!R.write) return go(''); const l = weeks(); WK = l.includes(WK) ? WK : (R.work[0] && l.includes(R.work[0].week) ? R.work[0].week : l[0] || ''); RunnersNav.back('말씀 카드로 돌아가기', () => go(''));
+  if (!R.write) return go(''); const l = weeks(); WK = l.includes(WK) ? WK : (R.work[0] && l.includes(R.work[0].week) ? R.work[0].week : l[0] || ''); RunnersNav.back('말씀 카드로 돌아가기', () => { auto(); go(''); });
   if (!WK) { foot(''); sm.innerHTML = '<h1>말씀 요약 쓰기</h1><p class="d">이번 주일 말씀 카드는 이미 나왔어요. 고칠 곳이 있으면 목사님께 말씀해 주세요.</p>'; return; }
   const s = R.work.find(x => x.week === WK), k = kept(); if (s && s.state === 'sent') return sent(s);
-  sm.innerHTML = `<h1>말씀 요약 쓰기</h1><p class="d">${turn()} 저장한 글은 보내기 전까지 몇 번이든 고칠 수 있어요.</p>${s && s.state === 'back' ? `<div class="note"><b>목사님이 알려 주신 고칠 곳</b>${E(s.note || '따로 적으신 말은 없어요.')}</div>` : ''}<label>주일<select id="f-wk">${l.map(w => `<option value="${w}"${w === WK ? ' selected' : ''}>${P.md(w)}${R.work.some(x => x.week === w) ? ' (쓰던 글)' : ''}</option>`).join('')}</select></label>${form(s, k && k.week === WK && k.rev === (s ? s.rev : null) ? k : null)}`;
-  foot(FOOT1); live();
+  const v = k && k.week === WK && k.rev === (s ? s.rev : null) ? k : s || { title: '', ref: '', sub: '', verse: '', body: '' }, wk = l.length > 1 ? `<select id="f-wk" aria-label="주일">${l.map(w => `<option value="${w}"${w === WK ? ' selected' : ''}>${P.md(w)}${R.work.some(x => x.week === w) ? ' (쓰던 글)' : ''}</option>`).join('')}</select>` : `<span class="d">${P.md(WK)}</span>`;
+  foot(''); sm.innerHTML = form(v, `<h1>말씀 요약 쓰기</h1>${wk}<button type="button" id="w-see" hidden>카드로 보기</button>`, s && s.state === 'back' ? `<button type="button" class="note" id="w-note"><b>목사님이 알려 주신 고칠 곳</b><span>${E(s.note || '따로 적으신 말은 없어요.')}</span></button>` : '', '<button type="button" class="r-btn r-btn-accent" id="w-nx">다음</button>'); fit(); at(AT);
 }
-async function put(week, rev) { const d = read(), s = await rpc('hs_sermon_save', { wk: week, rev_: rev, d }); keep(null); const i = R.work.findIndex(x => x.week === week), j = R.list.findIndex(x => x.week === week); if (j >= 0) R.list[j] = s; else if (i >= 0) R.work[i] = s; else R.work.unshift(s); return s; }
+async function put(week, rev) { const d = read(), z = R.work.find(x => x.week === week); if (same(z, d)) { keep(null); return z; } const s = await rpc('hs_sermon_save', { wk: week, rev_: rev, d }); keep(null); const i = R.work.findIndex(x => x.week === week), j = R.list.findIndex(x => x.week === week); if (j >= 0) R.list[j] = s; else if (i >= 0) R.work[i] = s; else R.work.unshift(s); return s; }
 function check(s) {
   RunnersNav.back('고치러 돌아가기', () => go('write')); fill(s, 1); const lack = !s.title || !s.body;
   sm.innerHTML = `<h1>이렇게 나가요</h1><p class="d">아직 목사님께 보내지 않았어요. 천천히 읽어 보고 보내 주세요.</p><div class="pv big"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="카드 미리보기"></canvas></div>${words(s)}`;
@@ -131,15 +165,15 @@ function pastor() {
   fill(s, 1); sm.innerHTML = `<h1>${P.md(s.week)} 말씀 요약</h1><p class="d">${E(s.by)} 선생님이 썼습니다. 승인하셔야 선생님들께 나갑니다.</p>${words(s)}<h2>카드로 보면</h2><div class="pv big"><canvas id="cv" width="${C.W}" height="${C.H}" role="img" aria-label="카드 미리보기"></canvas></div><div class="col"><button type="button" class="r-btn r-btn-soft r-btn-block" id="p-edit">직접 고치기</button><button type="button" class="r-btn r-btn-soft r-btn-block" id="p-back">고칠 곳 알려 주기</button></div>`;
   foot('<button type="button" class="r-btn r-btn-accent r-btn-block" id="p-ok">승인하고 선생님들께 내보내기</button>'); big();
 }
-function fix(s) { EDIT = s; RunnersNav.back('고치지 않고 돌아가기', () => { EDIT = null; route(); }); sm.innerHTML = `<h1>직접 고치기</h1><p class="d">${P.md(s.week)} 주일. 저장하면 이 글로 바뀝니다.</p>${form(s)}`; foot('<button type="button" class="r-btn r-btn-accent r-btn-block" id="p-save">저장</button>'); document.documentElement.classList.add('form'); live(); scrollTo(0, 0); }
+function fix(s) { EDIT = s; RunnersNav.back('고치지 않고 돌아가기', () => { EDIT = null; route(); }); foot(''); sm.innerHTML = form(s, `<h1>직접 고치기</h1><span class="d">카드에서 고칠 곳을 누르세요</span>`, '', '<button type="button" class="r-btn r-btn-soft" id="w-nx">다음</button><button type="button" class="r-btn r-btn-accent" id="p-save">저장</button>'); scrollTo(0, 0); fit(); at(0); }
 
 /* ---------- 흐름 ---------- */
 function go(h) { if (location.hash.slice(1) !== h) history.pushState(null, '', h ? '#' + h : location.pathname + location.search); route(); }
-function route() { const h = location.hash.slice(1); EDIT = null; document.documentElement.classList.toggle('card', !['write', 'check', 'ok'].includes(h)); document.documentElement.classList.toggle('form', h === 'write'); h === 'write' ? write() : h === 'check' && R.write && R.work.find(x => x.week === WK && x.state !== 'sent') ? check(R.work.find(x => x.week === WK)) : h === 'check' ? go('write') : h === 'ok' ? pastor() : home(); scrollTo(0, 0); }
+function route() { const h = location.hash.slice(1); EDIT = null; document.documentElement.classList.toggle('card', !['write', 'check', 'ok'].includes(h)); h === 'write' ? write() : h === 'check' && R.write && R.work.find(x => x.week === WK && x.state !== 'sent') ? check(R.work.find(x => x.week === WK)) : h === 'check' ? go('write') : h === 'ok' ? pastor() : home(); scrollTo(0, 0); }
 addEventListener('hashchange', () => { RunnersNav.close && RunnersNav.close(); if (R) route(); });
 async function load() { R = await rpc('hs_sermon'); P.flag(R, ME.name); }
 async function act(f) { // 누르는 동안 두 번 눌리지 않게
-  if (busy) return; busy = true; const b = [...document.querySelectorAll('.bar button, .sd button')]; b.forEach(x => { x.disabled = true; });
+  if (busy) return; busy = true; const b = [...document.querySelectorAll('.bar button, .sd button, .fm button')].filter(x => !x.disabled); b.forEach(x => { x.disabled = true; });
   try { await f(); } catch (e) { console.warn('sermon', e.code, e.message); const t = WHY(e); if (e.message === 'changed') { try { await load(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); route(); } catch (x) {} } b.forEach(x => { x.disabled = false; }); say(t, true); } finally { busy = false; }
 }
 const step = (s, k, t) => rpc('hs_sermon_step', { wk: s.week, rev_: s.rev, step: k, say: t || '' });
@@ -150,8 +184,9 @@ document.addEventListener('click', e => {
   else if (d.greet) { OWN = false; M.greet = d.greet; pick(); } else if (d.more !== undefined) { MORE = true; pick(); } else if (d.own !== undefined) { OWN = true; if (GREET.includes(M.greet)) M.greet = ''; pick(); $('#gr').focus(); }
   else if (d.col) { O.col = +d.col; pick(); }
   else if (b.id === 'save') blob().then(save); else if (b.id === 'share') share();
-  else if (b.id === 'w-save') act(async () => { const s = w(); await put(WK, s ? s.rev : null); write(); say('저장했어요. 언제든 이어서 쓸 수 있어요.'); P.flag(R, ME.name); });
-  else if (b.id === 'w-next') act(async () => { const s = w(); await put(WK, s ? s.rev : null); go('check'); });
+  else if (b.id === 'w-pv') move(AT - 1, 1); else if (b.id === 'w-note') dlg(`<b>목사님이 알려 주신 고칠 곳</b><p style="white-space:pre-line">${E(w().note || '따로 적으신 말은 없어요.')}</p><div class="col"><button type="button" class="r-btn r-btn-soft" data-x>닫기</button></div>`);
+  else if (b.id === 'w-nx' && (EDIT || AT < FD.length - 1)) move(AT + 1, 1);
+  else if (b.id === 'w-nx' || b.id === 'w-see') act(async () => { await Q; const s = w(); await put(WK, s ? s.rev : null); P.flag(R, ME.name); go('check'); });
   else if (b.id === 'w-edit') go('write');
   else if (b.id === 'w-send') act(async () => { const s = await step(w(), 'send'); R.work[R.work.findIndex(x => x.week === s.week)] = s; push(); P.flag(R, ME.name); go('write'); });
   else if (b.id === 'w-pull') act(async () => { const s = await step(w(), 'pull'); R.work[R.work.findIndex(x => x.week === s.week)] = s; P.flag(R, ME.name); write(); });
@@ -161,14 +196,16 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const t = e.target, M = C.M; if (t.id === 'nm') { M.name = t.value; M.full = ''; big(); } else if (t.id === 'gr') { M.greet = t.value; big(); } else if (t.id === 'my') { M.my = t.value.replace(/\s+/g, ' '); big(); }
-  if (/^f-/.test(t.id) && t.id !== 'f-wk') live();
+  if (/^f-/.test(t.id) && t.id !== 'f-wk') { tell(); grow(); live(); }
   if (t.id === 'f-body') $('#f-n').textContent = t.value.length + '/250';
-  if (/^f-/.test(t.id) && t.id !== 'f-wk' && !EDIT) { const s = R.work.find(x => x.week === WK); keep(Object.assign(read(), { week: WK, rev: s ? s.rev : null })); say(''); } // 저장을 누르기 전에 화면이 닫혀도 남게
+  if (/^f-/.test(t.id) && t.id !== 'f-wk' && !EDIT) { const s = R.work.find(x => x.week === WK); keep(Object.assign(read(), { week: WK, rev: s ? s.rev : null })); say(''); $('#w-ok').textContent = ''; } // 저장을 누르기 전에 화면이 닫혀도 남게
 });
-const spot = e => { const k = e.type === 'focusin' && /^f-(title|ref|sub|verse|body)$/.exec(e.target.id || ''), at = k ? k[1] : ''; if (C.G.at !== at && $('.pv.w')) { C.G.at = at; big(); } };
-document.addEventListener('focusin', spot); document.addEventListener('focusout', e => { if (!e.relatedTarget) spot(e); });
-sm.addEventListener('click', e => { if (!e.target.closest('.pv.w canvas')) return; const r = e.target.getBoundingClientRect(), y = (e.clientY - r.top) / r.height * C.H, k = Object.keys(C.BOX).sort((a, b) => Math.abs(y - (C.BOX[a][0] + C.BOX[a][1]) / 2) - Math.abs(y - (C.BOX[b][0] + C.BOX[b][1]) / 2)).find(q => y > C.BOX[q][0] - 20 && y < C.BOX[q][1] + 20); if (k) $('#f-' + k).focus(); });
-document.addEventListener('change', e => { const t = e.target; if (t.id === 'wk') { CUR = R.list.find(x => x.id === +t.value); attend().then(() => { if (C.M.full) to(C.M.full); home(); }); } else if (t.id === 'f-wk') { WK = t.value; write(); } });
+sm.addEventListener('click', e => { if (!e.target.closest('.fm .win')) return; const r = $('#cv').getBoundingClientRect(), y = (e.clientY - r.top) / r.height * C.H, far = k => Math.max(C.BOX[k][0] - y, y - C.BOX[k][1], 0), k = Object.keys(C.BOX).filter(q => C.BOX[q]).sort((a, b) => far(a) - far(b))[0]; if (k) move(FD.findIndex(f => f[0] === k), 1); });
+sm.addEventListener('mousedown', e => { if (e.target.closest('.fm button, .fm .win')) e.preventDefault(); }); // 단추를 눌러도 자판이 내려가지 않게
+sm.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && e.target.matches('.fm input')) { e.preventDefault(); move(AT + 1, 1); } });
+document.addEventListener('selectionchange', () => { if (fm()) place(); });
+addEventListener('resize', fit); if (vv) { vv.addEventListener('resize', () => { if (fm() && vv.offsetTop) scrollTo(0, 0); fit(); }); vv.addEventListener('scroll', fit); }
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'wk') { CUR = R.list.find(x => x.id === +t.value); attend().then(() => { if (C.M.full) to(C.M.full); home(); }); } else if (t.id === 'f-wk') { auto(); WK = t.value; AT = 0; write(); } });
 async function attend() { // 고른 주의 우리 반 출석
   const s = CUR || R.list[0]; if (!s || !T || !T.mine.length || DAY[s.week]) return; const names = T.mine.flatMap(c => T.cells[c].map(x => x.name)); if (!names.length) return;
   const g = await RunnersAuth.client.from('attendance').select('student,status').eq('week', s.week).in('student', names); if (g.error) { console.warn('attendance', g.error.code); return; } DAY[s.week] = {}; g.data.forEach(r => { if (r.status) DAY[s.week][r.student] = r.status; });
