@@ -31,7 +31,7 @@
     var x = await r.json();
     if (n === 'hs_me') { if (!x.invite) { end(); return json(x, r); } return json(Object.assign({}, x, { name: pastor() || '목사님', pastor: true, admin: true, invite: false }), r); }
     if (n === 'hs_notes') { var R = null; try { var g = await real(u.origin + '/rest/v1/rpc/hs_serve_roster', Object.assign({}, o, { body: '{}' })); R = g.ok ? await g.json() : null; } catch (e) {}
-      x.pastor = true; x.cls = []; x.self = null; x.fams = fams(R, x.fams); x.list.forEach(function (y) { y.mine = false; y.prayed = y.pastor; y.replies = (y.replies || []).filter(function (z) { return !z.only; }); y.replies.forEach(function (z) { z.mine = z.pastor; }); }); return json(x, r); } // 둘만 보는 한마디는 목사님도 못 보신다
+      x.pastor = true; x.cls = []; x.self = '목사님'; x.all = false; x.every = null; x.fams = fams(R, x.fams); x.list.forEach(function (y) { y.mine = y.cls === '목사님'; y.prayed = y.pastor; y.replies = (y.replies || []).filter(function (z) { return !z.only; }); y.replies.forEach(function (z) { z.mine = z.pastor; }); }); return json(x, r); } // 둘만 보는 한마디는 목사님도 못 보신다
     if (n === 'hs_sermon') { x.ok = true; x.write = x.duty = false; x.pop = null; x.work = x.work.filter(function (y) { return y.state === 'sent'; }); return json(x, r); }
     if (n === 'hs_looks') { x.forEach(function (y) { y.mine = false; }); return json(x, r); }
     if (x && typeof x === 'object' && 'can' in x) x.can = true; return json(x, r);

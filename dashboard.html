@@ -15,9 +15,9 @@
 <meta name="theme-color" content="#FFFFFF">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
-<link rel="stylesheet" href="assets/kid-notes.css?v=14">
-<link rel="stylesheet" href="assets/home-views.css?v=21">
-<link rel="stylesheet" href="assets/pastor-view.css?v=2">
+<link rel="stylesheet" href="assets/kid-notes.css?v=15">
+<link rel="stylesheet" href="assets/home-views.css?v=23">
+<link rel="stylesheet" href="assets/pastor-view.css?v=3">
 <link rel="preload" as="image" href="assets/run/pair.webp">
 <style>
   /* Home 전용 */
@@ -162,7 +162,7 @@
     .has-self .h-hero h1 { font-size: 30px; } .has-self.has-bn .h-hero-in { padding-bottom: 76px; } .has-self #banner { margin-top: -58px; } }
 </style>
 <script src="assets/runners-in.js?v=1"></script>
-<script src="assets/pastor-look.js?v=2"></script>
+<script src="assets/pastor-look.js?v=3"></script>
 </head>
 <body class="r-body">
 <script>
@@ -247,12 +247,13 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=32"></script>
+<script src="assets/runners-nav.js?v=33"></script>
 <script src="assets/runners-seen.js?v=1"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/runners-duty.js?v=3"></script>
 <script src="assets/runners-banner.js?v=7"></script>
-<script src="assets/kid-notes.js?v=18"></script>
+<script src="assets/kid-notes.js?v=19"></script>
+<script src="assets/talks.js?v=1"></script>
 <script src="assets/covers.js?v=1"></script>
 <script>
 /* ============================================================
@@ -666,13 +667,14 @@ function renderNewcomer(me) {
 /* ===== 우리 반: 출석을 누르고 그 자리에서 상황과 기도제목을 적는다 (assets/kid-notes.js) ===== */
 let NOTES_BAD = false; 
 KidNotes.on(() => { renderSelf(); renderKids(CURRENT_ME); renderFam(); });
+Talks.on(() => { if (window.Views) Views.draw(); });
 /* 화면을 그리는 파일(home-views.js 등)은 아래쪽에서 온다. 인터넷이 느려 자료가 먼저 오면 기다린다 */
 const viewsReady = () => window.Views || document.readyState !== 'loading' ? Promise.resolve() : new Promise(f => addEventListener('DOMContentLoaded', () => f(), { once: true }));
 const loadFaces = () => viewsReady().then(() => TeacherFaces.load()).then(() => Views.draw());
 async function loadNotes(me) {
   if (!TERM || !TERM.order) return;
   loadFaces();
-  try { await KidNotes.load(me.name); NOTES_BAD = false; } catch (e) { console.warn('notes', e); NOTES_BAD = true; renderSelf(); renderKids(CURRENT_ME); renderFam(); }
+  Talks.load(); try { await KidNotes.load(me.name); NOTES_BAD = false; } catch (e) { console.warn('notes', e); NOTES_BAD = true; renderSelf(); renderKids(CURRENT_ME); renderFam(); }
 }
 const kidFace = n => Photos.avatarImg(n, STUDENT_GENDER[n], 42);
 function kidStreak(name) {
@@ -719,16 +721,16 @@ const isOther = n => !(KidNotes.data() || {}).pastor && !n.mine && !n.student &&
 const EYE = k => `data-kid="${escapeHtml(k)}"`;
 /* 안부 고르기. 홈과 선생님 화면(나를 누르면)에서 함께 쓴다 */
 function selfHtml(sheet) { // sheet: 선생님 화면에서 '나'를 눌러 연 판
-  const D = KidNotes.data(), week = getRecentWeeks(1)[0], now = KidNotes.mine('').find(n => n.week === week), d = KidNotes.draft('', week), f = D && KidNotes.famOf(D.self || CURRENT_ME.cell), fam = !!f && (now ? now.fam : !d || !!d.fam), mood = now && MOOD.includes(now.body), pick = KidNotes.moodOf(now), text = KidNotes.words(now).replace(/\s+/g, ' ');
+  const D = KidNotes.data(), week = getRecentWeeks(1)[0], now = KidNotes.mine('').find(n => n.week === week), d = KidNotes.draft('', week), f = D && KidNotes.famOf(D.self || CURRENT_ME.cell), fam = !!f && (now ? now.fam : !d || !!d.fam), mood = now && MOOD.includes(now.body), pick = KidNotes.moodOf(now), text = KidNotes.words(now).replace(/\s+/g, ' '), lock = !!(pick && text); // 글을 적은 뒤에는 고른 안부를 바꾸지 않는다(총무 요청 1/2). 글을 비우면 다시 고를 수 있다
   const more = `<button type="button" ${EYE('')}>${d ? '쓰던 글 이어 쓰기' : mood ? MORE[now.body][1] : now ? (sheet ? '내용 바꾸기' : '고치기') : '내 이야기 적기'}</button>`;
-  const moods = `<div class="s-mood" role="group" aria-label="이번 주 안부">${MOOD.map(t => `<button type="button" data-mood="${t}" aria-pressed="${pick === t}"${D ? '' : ' disabled'}>${KidNotes.mood(t)}<span>${t}</span></button>`).join('')}</div>`, see = `<p class="s-see">${now ? '' : '누르시면 '}${escapeHtml(KidNotes.seeText(f, fam))}.</p>`;
-  return !now ? `${moods}<div class="s-an no"><div class="s-tx">${see}</div>${d ? `<div class="s-b">${more}</div>` : ''}</div>` : mood ? `${moods}${sheet ? '<p class="s-ch">다른 얼굴을 누르시면 안부가 바뀌어요.</p>' : ''}<div class="s-an"><div class="s-tx"><p>${MORE[now.body][0]}</p>${see}</div><div class="s-b">${more}</div></div>` : sheet ? `${moods}<p class="s-ch">${pick ? '다른 얼굴을 누르시면 안부가 바뀌어요.' : '얼굴을 누르시면 안부도 함께 보여요.'} 글은 그대로 남아요.</p><p class="s-now">${escapeHtml(now.body)}</p><div class="s-b">${more}</div>${see}` : `${moods}<div class="s-an"><div class="s-tx"><p class="s-my">${escapeHtml(text)}</p>${see}</div><div class="s-b">${!d && text.length > 34 ? '<button type="button" data-mine>전체 보기</button>' : more}</div></div>`;
+  const moods = `<div class="s-mood${lock ? ' lock' : ''}" role="group" aria-label="이번 주 안부">${MOOD.map(t => `<button type="button" data-mood="${t}" aria-pressed="${pick === t}"${D && !lock ? '' : ' disabled'}>${KidNotes.mood(t)}<span>${t}</span></button>`).join('')}</div>`, see = `<p class="s-see">${escapeHtml(KidNotes.seeText(f, fam))}.</p>`;
+  return !now ? `${moods}<div class="s-an no"><div class="s-tx">${see}</div>${d ? `<div class="s-b">${more}</div>` : ''}</div>` : mood ? `${moods}${sheet ? '<p class="s-ch">다른 얼굴을 누르시면 안부가 바뀌어요.</p>' : ''}<div class="s-an"><div class="s-tx"><p>${MORE[now.body][0]}</p>${see}</div><div class="s-b">${more}</div></div>` : sheet ? `${moods}${pick ? '' : '<p class="s-ch">얼굴을 누르시면 안부도 함께 보여요. 글은 그대로 남아요.</p>'}<p class="s-now">${escapeHtml(now.body)}</p><div class="s-b">${more}</div>${see}` : `${moods}<div class="s-an"><div class="s-tx"><p class="s-my">${escapeHtml(text)}</p>${see}</div><div class="s-b">${!d && text.length > 34 ? '<button type="button" data-mine>전체 보기</button>' : more}</div></div>`;
 }
 function renderSelf() {
   const root = document.getElementById('app-root'), box = document.getElementById('self'), past = document.getElementById('past'), D = KidNotes.data(), T = TERM && TERM.order ? TERM : null, me = CURRENT_ME;
-  const on = !!T && (T.kind === 'class' || (T.kind === 'serve' && !(D && !D.self))); root.classList.toggle('has-self', on); box.hidden = !on; past.hidden = true; if (!on) return;
-  document.getElementById('hello-title').textContent = `${me.name} 선생님, 안녕하세요`; { const f = D && KidNotes.famOf(D.self || me.cell); root.classList.toggle('aud-long', !!f && KidNotes.seeText(f, true).length > 28); } // 함께 보는 반 이름이 길어 안내가 두 줄이 되는 대가족
-  box.innerHTML = `<div><div class="s-in"><h1 class="s-q">${escapeHtml(me.name)} 선생님,<br>이번 주 어떠셨어요?</h1>` + (KidNotes.mine('').some(n => n.week === getRecentWeeks(1)[0] && !MOOD.includes(n.body)) ? '' : '<p class="s-gd">선생님의 한 주를 살짝 나눠 주세요.</p>') + (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : selfHtml()) + '</div></div>';
+  const on = !!T && (T.kind === 'class' || (T.kind === 'serve' && !(D && !D.self)) || (T.kind === 'lead' && !!D && !!D.self)); /* 부장과 목사님은 저장소가 자리를 줄 때만 */ root.classList.toggle('has-self', on); box.hidden = !on; past.hidden = true; if (!on) return;
+  document.getElementById('hello-title').textContent = `${KidNotes.hon(me.name)}, 안녕하세요`; { const f = D && KidNotes.famOf(D.self || me.cell); root.classList.toggle('aud-long', !!f && KidNotes.seeText(f, true).length > 28); } // 함께 보는 반 이름이 길어 안내가 두 줄이 되는 대가족
+  box.innerHTML = `<div><div class="s-in"><h1 class="s-q">${escapeHtml(KidNotes.hon(me.name))},<br>이번 주 어떠셨어요?</h1>` + (KidNotes.mine('').some(n => n.week === getRecentWeeks(1)[0] && !MOOD.includes(n.body)) ? '' : `<p class="s-gd">${D && D.pastor ? '목사님' : KidNotes.chief(me.name) ? '부장집사님' : '선생님'}의 한 주를 살짝 나눠 주세요.</p>`) + (NOTES_BAD ? '<div class="d-alert">적은 글을 불러오지 못했어요. 인터넷을 확인하고 다시 열어 주세요.</div>' : selfHtml()) + '</div></div>';
   const week = getRecentWeeks(1)[0], all = KidNotes.mine(''), now = all.find(n => n.week === week), old = all.find(n => n.week < week && !n.done && KidNotes.moodOf(n) !== MOOD[0] && (!now || n.body !== now.body)); past.hidden = !old || NOTES_BAD; if (past.hidden) return;
   past.innerHTML = `<div class="s-old"><h3>지난번에 내가 적은 기도제목 <small>${KidNotes.day(old.week)}</small></h3><p>${escapeHtml(old.body)}</p><p class="q">이 기도제목은 지금 어떠세요?</p><div class="s-b">${now ? '' : `<button type="button" data-kn-again="${old.id}" data-week="${week}">이번 주에도 기도 부탁하기</button>`}<button type="button" data-kn-done="${old.id}">좋아졌어요</button></div></div>`;
 }
@@ -776,7 +778,7 @@ document.getElementById('fam-go').addEventListener('click', e => {
 /* 대가족(목사님은 전체)의 새 글. 아직 기도 표시를 하지 않은 것만 */
 function renderFam() {
   const box = document.getElementById('fam-tile'), row = document.getElementById('fam-go'), D = KidNotes.data(), rank = n => n.student ? 1 : n.body === MOOD[0] ? 2 : 0, list = KidNotes.fresh().sort((a, b) => rank(a) - rank(b)), P = D && D.pastor;
-  box.hidden = !P || !D.list.some(n => !n.mine); row.hidden = !D || P || !D.fams.length;
+  box.hidden = !P || !D.list.some(n => !n.mine); row.hidden = !D || P || D.all || !D.fams.length;
   if (!row.hidden) famRow(row, D.fams[0], list.filter(x => x.student && KidNotes.near(x)));
   if (box.hidden) return;
   box.innerHTML = `<h2 class="r-tile-h">선생님들이 적은 글 <small>${list.length ? '새 글 ' + list.length + '개' : '모두 함께 기도하고 있어요'}</small><a class="r-more" href="prayer.html">모두 보기</a></h2><div>${KidNotes.justPrayed(list, 5).map(n => KidNotes.card(n, kidFace)).join('')}</div>` + (list.length > 5 ? `<a class="r-btn r-btn-soft r-btn-block" href="prayer.html">${list.length - 5}개 더 보기</a>` : '');
@@ -803,7 +805,7 @@ document.getElementById('self').addEventListener('click', e => { if (e.target.cl
 function pickMood(b) {
   if (b.disabled) return; const week = getRecentWeeks(1)[0], D = KidNotes.data(), now = KidNotes.mine('').find(n => n.week === week), on = b.getAttribute('aria-pressed') === 'true', fam = !!KidNotes.famOf(D && D.self || CURRENT_ME.cell), d = KidNotes.draft('', week);
   const back = `${b.closest('#self') ? '#self' : '.v-sh'} [data-mood="${b.dataset.mood}"]`, done = () => { const x = document.querySelector(back); if (x && (document.activeElement === document.body || !document.activeElement)) x.focus({ preventScroll: true }); };
-  if (now && KidNotes.words(now)) { if (on) return KidNotes.toast('이미 고르신 안부예요'); document.querySelectorAll('[data-mood]').forEach(x => { x.disabled = true; x.setAttribute('aria-pressed', String(x.dataset.mood === b.dataset.mood)); }); return KidNotes.setMood(week, b.dataset.mood).then(done); } // 적은 글은 그대로 두고 안부만
+  if (now && KidNotes.words(now)) { if (KidNotes.moodOf(now)) return; document.querySelectorAll('[data-mood]').forEach(x => { x.disabled = true; x.setAttribute('aria-pressed', String(x.dataset.mood === b.dataset.mood)); }); return KidNotes.setMood(week, b.dataset.mood).then(done); } // 안부 없이 글만 남은 분(1/2 전에 적은 글)이 한 번 고른다
   if (on && now && (now.pray || (now.replies || []).length)) return KidNotes.toast('함께 기도한 분이 있어요. 다른 안부로 바꿀 수는 있어요'); // 기도와 답이 함께 사라지지 않게
   document.querySelectorAll('[data-mood]').forEach(x => { x.disabled = true; x.setAttribute('aria-pressed', String(x.dataset.mood === b.dataset.mood && !on)); }); // 먼저 보여 주고, 저장하지 못하면 다시 그려진다
   KidNotes.quick(week, on ? '' : b.dataset.mood, now ? now.fam : fam && (!d || !!d.fam), now && now.body).then(done);
@@ -1253,8 +1255,8 @@ if (RunnersIn.who() && !goNext()) showApp();
 </script>
 <script src="assets/sermon-pop.js?v=1"></script>
 <script src="assets/teacher-faces.js?v=2"></script>
-<script src="assets/home-views.js?v=26"></script>
-<script src="assets/pastor-view.js?v=4"></script>
+<script src="assets/home-views.js?v=27"></script>
+<script src="assets/pastor-view.js?v=5"></script>
 
 
 </body>

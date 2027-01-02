@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#EFF5F8">
 <link rel="stylesheet" href="assets/runners.css?v=4">
 <link rel="stylesheet" href="assets/runners-run.css?v=10">
-<link rel="stylesheet" href="assets/kid-notes.css?v=14">
+<link rel="stylesheet" href="assets/kid-notes.css?v=15">
 <style>
   /* 출석 입력 — 페이지 전용 (색은 runners.css · runners-run.css 변수 사용) */
   html, body { overscroll-behavior-y: none; }
@@ -94,10 +94,10 @@
 <script src="assets/janggyeol.js"></script>
 <script src="assets/run/icons.js?v=1"></script>
 <script src="assets/run/faces.js?v=2"></script>
-<script src="assets/runners-nav.js?v=32"></script>
+<script src="assets/runners-nav.js?v=33"></script>
 <script src="assets/runners-term.js?v=6"></script>
 <script src="assets/covers.js?v=1"></script>
-<script src="assets/kid-notes.js?v=18"></script>
+<script src="assets/kid-notes.js?v=19"></script>
 <script>
 /* ============================================================
  * 학생 사진 헬퍼 (Supabase Storage, SDK 없이 REST · 표시 전용)
@@ -458,7 +458,7 @@ async function saveBox() {
     console.warn(e); if (ED !== c) return; b.disabled = false; b.textContent = '저장'; const p = document.querySelector('.wr-e'); p.hidden = false;
     p.textContent = e.code === '42501' ? '지금은 저장할 수 없어요. 총무에게 알려 주세요.' : '저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'; return seeBox();
   }
-  if (ED === c) { ED = null; OPEN = ''; renderStudents(); } showToast(!txt && c.was ? '지웠어요' : c.fam ? '저장했어요. 목사님과 대가족이 함께 봐요' : '저장했어요. 목사님만 보실 수 있어요');
+  if (ED === c) { ED = null; OPEN = ''; renderStudents(); } showToast(!txt && c.was ? '지웠어요' : c.fam ? '저장했어요. 목사님, 부장집사님, 대가족이 함께 봐요' : '저장했어요. 목사님만 보실 수 있어요');
 }
 KidNotes.on(() => { if (!MY || !CURRENT_WEEK) return; if (ED) { const r = rowEl(ED.name), g = r && r.querySelector('.kl-g'); if (g) g.outerHTML = KidNotes.looks(ED.name, ED.week, shownRec(ED.name).status) || g.outerHTML; } else renderStudents(); });
 

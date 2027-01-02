@@ -185,7 +185,7 @@
   function alarmN() { try { return stored() ? +localStorage.getItem(ALARM) || 0 : 0; } catch (e) { return 0; } }
   function bell() {
     var n = alarmN();
-    return '<a class="run-bell"' + (on('alarms.html') ? ' aria-current="page"' : '') + ' href="' + BASE + 'alarms.html" aria-label="알림' + (n ? ', 안 읽은 알림 ' + n + '개' : '') + '">' +
+    return '<a class="run-bell"' + (on('alarms.html') ? ' aria-current="page"' : '') + ' href="' + BASE + 'alarms.html" aria-label="소식함' + (n ? ', 안 읽은 소식 ' + n + '개' : '') + '">' +
       '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P.bell + '</svg>' + (n ? '<i aria-hidden="true">' + (n > 9 ? '9+' : n) + '</i>' : '') + '</a>';
   }
   /* ---- 회계 앱 데나리온으로 가기. 카카오로 로그인한 기기면 데나리온도 카카오로 바로 연다 ---- */
@@ -496,7 +496,7 @@
   window.RunnersNav = {
     isPastor: isPastor,
     setUser: function (u) { state.user = u ? { name: u.name || '', admin: !!u.admin } : null; render(); if (state.user) { movePush().then(pushState); RunnersIn.check(token, ANON).catch(function () {}); } },
-    auth: auth, setAlarm: setAlarm, readAlarm: function (what) { return alarmCall('hs_inbox_read', what); },
+    auth: auth, setAlarm: setAlarm, lessAlarm: function (n) { setAlarm(Math.max(0, alarmN() - n)); setTimeout(function () { alarmCall('hs_inbox_count').catch(function (e) { console.warn('alarm', e); }); }, 2500); }, readAlarm: function (what) { return alarmCall('hs_inbox_read', what); },
     back: function (name, go) { BACK = name ? [name, go] : null; backBar(); },
     art: art, refresh: render, open: open, close: close, icon: ic, base: BASE
   };
