@@ -506,11 +506,12 @@ function renderStudents() {
   document.getElementById('att-title').innerHTML = `${escapeHtml(SELECTED_CELL)} 아이들은<br>${CURRENT_WEEK > ymd(new Date()) ? '주일에 만나요' : when + ' 어땠나요?'}`;
   document.getElementById('student-list').innerHTML = sorted.map(row).join('') || '<div class="no-class"><b>아직 학생이 없어요</b></div>';
 }
-/* 선생님이 두 분인 반에서만: 누가 적었는지, 함께 맡은 분이 나눈 글 */
+/* 누가 적었는지: 선생님이 두 분인 반과, 담임이 아닌 분이 대신 적은 학생에만. 함께 맡은 분이 나눈 글은 두 분인 반에서만 */
 const pair = () => isTerm() && !!TERM && ((TERM.teachers || {})[SELECTED_CELL] || []).length > 1;
+const standIn = t => isTerm() && !!TERM && !!TERM.teachers && !!TERM.teachers[SELECTED_CELL] && !TERM.teachers[SELECTED_CELL].includes(t);
 function row(name) {
   const rec = shownRec(name), E = escapeHtml, tell = canTell(), open = tell && OPEN === name && rec.status, came = rec.status === 'full' || rec.status === 'partial', n = tell ? noteOf(name, CURRENT_WEEK) : null;
-  const two = pair(), by = two && rec.status && rec.teacher ? `<small class="by">${E(rec.teacher)} 적음</small>` : '', mate = two && tell && KidNotes.data() ? KidNotes.data().list.filter(x => !x.mine && x.fam && x.student === name && x.cls === SELECTED_CELL && x.week === CURRENT_WEEK && TERM.teachers[SELECTED_CELL].includes(x.by)) : [];
+  const two = pair(), by = rec.status && rec.teacher && (two || standIn(rec.teacher)) ? `<small class="by">${E(rec.teacher)} 적음</small>` : '', mate = two && tell && KidNotes.data() ? KidNotes.data().list.filter(x => !x.mine && x.fam && x.student === name && x.cls === SELECTED_CELL && x.week === CURRENT_WEEK && TERM.teachers[SELECTED_CELL].includes(x.by)) : [];
   const look = tell && !open ? KidNotes.lookText(name, CURRENT_WEEK, rec.status) || (two ? KidNotes.famLook(name, SELECTED_CELL, CURRENT_WEEK, rec.status) : '') : '', sub = look || (rec.status === 'partial' ? '부분 출석' : ''), who = `<b>${E(name)}</b>${sub ? `<small>${sub}</small>` : isLong(name) && !open ? '<small class="q">장결</small>' : ''}${by}`;
   const btn = (v, on, t) => `<button type="button" data-st="${v}" aria-pressed="${on}">${t}</button>`, draft = tell && KidNotes.draft(name, CURRENT_WEEK);
   return `<div class="at-r${open ? ' open' : ''}" data-name="${E(name)}"><div class="at-l">${Photos.avatarImg(name, infoOf(name).s, 50)}${tell && rec.status ? `<button type="button" class="at-n" data-fold aria-expanded="${!!open}">${who}</button>` : `<div class="at-n">${who}</div>`}
