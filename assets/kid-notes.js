@@ -73,7 +73,7 @@ window.KidNotes = (function () {
   /* 목사님 기도와 답, 대가족의 기도. 열지 않아도 글 바로 아래에 보인다 */
   /* slim: 첫 화면. 목사님 답은 그대로 보이고, 선생님들 답은 몇 개인지만 보이고 함께 기도 화면에서 읽는다 */
   function answer(n, slim) {
-    var others = n.pray - (n.pastor ? 1 : 0), h = '', more = 0, my = n.mine && !n.student ? '나를 위해 ' : '함께 ';
+    var others = n.pray - (n.pastor ? 1 : 0) - (n.prayed && !(D && D.pastor) ? 1 : 0), h = '', more = 0, my = n.mine && !n.student ? '나를 위해 ' : '함께 ';
     if (n.pastor) h += '<div class="kn-p"><b>목사님이 ' + my + '기도하고 있어요</b></div>';
     n.replies.forEach(function (r) { if (slim && !r.pastor && !(r.only && r.mine)) { more++; return; } h += '<div class="kn-r' + (r.pastor ? ' p' : '') + '"><b>' + (r.only && r.mine ? '내가 전한 말' : r.pastor ? '목사님' : esc(r.by) + ' 선생님') + '</b> ' + esc(r.body) + (r.only ? ' <small class="kn-only">선생님께만</small>' : '') + (r.mine ? ' <button type="button" data-kn-del="' + r.id + '">지우기</button>' : '') + '</div>'; });
     if (others > 0) h += '<div class="kn-c">' + names(n, others) + '이 ' + my + '기도하고 있어요</div>';
@@ -82,7 +82,7 @@ window.KidNotes = (function () {
     return h ? '<div class="kn-a">' + h + '</div>' : '';
   }
   /* 기도한 선생님 이름. 저장소가 이름을 주지 않으면 수만 */
-  function names(n, others) { var l = (n.prays || []).filter(function (x) { return !x.p; }).map(function (x) { return esc(x.n); }); return !l.length ? '선생님 ' + others + '명' : l.slice(0, 4).join(', ') + ' 선생님' + (l.length > 4 ? ' 외 ' + (l.length - 4) + '명' : ''); }
+  function names(n, others) { var l = (n.prays || []).filter(function (x) { return !x.p && x.n !== me; }).map(function (x) { return esc(x.n); }); return !l.length ? '선생님 ' + others + '명' : l.slice(0, 4).join(', ') + ' 선생님' + (l.length > 4 ? ' 외 ' + (l.length - 4) + '명' : ''); }
   /* 버튼 하나로 남기는 선생님의 안부와 그 그림 */
   var MOOD = { '잘 지냈어요': 'well', '조금 지쳤어요': 'tired', '기도가 필요해요': 'pray' };
   function mood(t) { return MOOD[t] ? '<img class="kn-mood" src="assets/run/mood/teacher-' + MOOD[t] + '.webp" width="288" height="288" alt="">' : ''; }
@@ -94,7 +94,7 @@ window.KidNotes = (function () {
   function card(n, face, slim) {
     return '<div class="kn-card" data-kn="' + n.id + '"><div class="kn-h">' + (n.student ? face(n.student) : mood(n.body)) + '<span><b>' + esc(n.student || (n.by + ' 선생님')) + '</b><small>' + (n.lead ? '대가족장' : esc(n.cls)) + (n.student ? ' · ' + esc(n.by) + ' 선생님' : MOOD[n.body] ? ' · 선생님 안부' : ' · 선생님 기도제목') + ' · ' + day(n.week) + '</small></span>' + seen(n) + '</div>' +
       '<p class="kn-t">' + esc(n.body) + '</p>' + answer(n, slim) +
-      (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 기도하고 있어요' : '기도할게요') + '</button>' + (n.prayed && !toOne(n) ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>' + (n.prayed && toOne(n) ? '<button type="button" class="kn-tell" data-kn-reply="' + n.id + '">선생님께 해 주고 싶은 말이 있으면 적어 주셔도 좋아요.<small>(이 메시지는 선생님께만 전달됩니다)</small></button>' : '')) + '</div>';
+      (n.mine ? '' : '<div class="kn-b"><button type="button" class="kn-pray' + (n.prayed ? ' on' : '') + '" aria-pressed="' + !!n.prayed + '" data-kn-pray="' + n.id + '">' + (n.prayed ? '✓ 내가 기도하고 있어요' : '기도할게요') + '</button>' + (n.prayed && !toOne(n) ? '<button type="button" data-kn-reply="' + n.id + '">답 쓰기</button>' : '') + '</div>' + (n.prayed && toOne(n) ? '<button type="button" class="kn-tell" data-kn-reply="' + n.id + '">선생님께 해 주고 싶은 말이 있으면 적어 주셔도 좋아요.<small>(이 메시지는 선생님께만 전달됩니다)</small></button>' : '')) + '</div>';
   }
 
   /* ---------- 쓰던 글: 저장하지 않고 닫아도 이 기기에 남는다 (2주) ---------- */
